@@ -20,9 +20,7 @@
         <p class="text-[clamp(0.9375rem,1.5vw,1.125rem)] text-text-primary leading-relaxed">Solve complex problems pragmatically.</p>
         <p class="text-[clamp(0.9375rem,1.5vw,1.125rem)] text-text-secondary leading-relaxed mt-3">Pull Requests on weekdays. Personal Records on weekends.</p>
 
-        <p class="mt-[clamp(1.5rem,3vw,2rem)] text-[clamp(0.8125rem,1.25vw,0.9375rem)] text-text-secondary italic leading-relaxed opacity-70">
-          Cambridge, UK<template v-if="looking"> · Open to relocation · Visa sponsorship required</template>
-        </p>
+        <p class="mt-[clamp(1.5rem,3vw,2rem)] text-[clamp(0.8125rem,1.25vw,0.9375rem)] text-text-secondary italic leading-relaxed opacity-70">London, UK</p>
       </div>
 
       <!-- Scroll indicator — fades out on scroll, clicks to projects -->

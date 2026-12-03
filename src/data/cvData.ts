@@ -15,7 +15,7 @@ export const cvData: CV = {
     email: env?.VITE_CV_EMAIL || undefined,
     phone: env?.VITE_CV_PHONE || undefined,
     url: "https://yaqinhasan.com",
-    location: { city: "Cambridge", countryCode: "UK" },
+    location: { city: "London", countryCode: "UK" },
     profiles: [
       { network: "LinkedIn", username: "yaqinhasan", url: "https://linkedin.com/in/yaqinhasan" },
       { network: "GitHub", username: "yaq1n0", url: "https://github.com/yaq1n0" }
@@ -41,7 +41,19 @@ export const cvData: CV = {
     { name: "Languages", keywords: ["Java", "Python", "TypeScript", "C#", "SQL", "Rust", "Swift"] },
     {
       name: "AI & Agents",
-      keywords: ["Agentic Systems", "Strands Agents", "LiteLLM", "MCP", "AG-UI", "LLM Tool Calling", "Agent Evals", "LLM Classifiers"]
+      keywords: [
+        "Agentic Systems",
+        "Strands Agents",
+        "LiteLLM",
+        "MCP",
+        "AG-UI",
+        "LLM Tool Calling",
+        "LLM Evals",
+        "LLM Guardrails & Classifiers",
+        "Prompt Engineering",
+        "Model Selection & Inference Cost",
+        "Agentic Coding (Claude Code)"
+      ]
     },
     {
       name: "Backend",
@@ -49,15 +61,23 @@ export const cvData: CV = {
     },
     {
       name: "Data & Storage",
-      keywords: ["PostgreSQL", "Redis", "S3", "MongoDB", "Schema Design", "Data Synchronisation"]
+      keywords: ["PostgreSQL", "Redis", "S3", "Redshift", "MongoDB", "ETL/ELT", "Schema Design", "Data Synchronisation"]
     },
     {
       name: "Cloud & Infrastructure",
       keywords: ["AWS", "Kubernetes", "Docker", "Azure", "GitHub Actions", "CI/CD"]
     },
     {
-      name: "Observability",
-      keywords: ["OpenTelemetry", "AWS Kinesis Firehose", "Product Analytics", "Metrics-driven Iteration"]
+      name: "Analytics & Experimentation",
+      keywords: [
+        "OpenTelemetry",
+        "AWS Kinesis Firehose",
+        "Product Analytics",
+        "A/B Testing",
+        "Shadow Deployments",
+        "Data Governance",
+        "Metrics-driven Iteration"
+      ]
     },
     { name: "Frontend", keywords: ["Vue", "React", "Vite", "Pinia"] },
     {
