@@ -15,9 +15,10 @@ export const cvOverrides: Record<string, Partial<CVProject>> = {
       "Open source Python SDK and dockerised web app for querying and analysing OpenPowerlifting data, with performance prediction using machine learning",
     keywords: ["Python", "FastAPI", "React", "Docker", "scikit-learn", "PyTorch", "PyPI", "Machine Learning", "Data analytics"]
   },
-  STQL: {
-    name: "STQL • Interpreter",
-    description: "Interpreter for a custom SQL-inspired RDF querying language, implemented in Haskell",
-    keywords: ["Haskell", "Interpreter Design", "Compiler Theory", "Formal Language Theory"]
+  ClassiForge: {
+    name: "ClassiForge • Agent eval harness",
+    description:
+      "Open source Python harness where Claude Code agents build classifiers as tuned LLM prompts, decision-API questions or deterministic code, each scored on a sealed test set for error cost against metered runtime cost, with sandboxing and automated cheat detection",
+    keywords: ["Python", "Claude Code", "AI Agents", "Evals", "Sandboxing", "LLM Cost"]
   }
 };
