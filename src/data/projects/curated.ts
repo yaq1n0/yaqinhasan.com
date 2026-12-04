@@ -8,5 +8,3 @@ export const curated = {
   /** Behind the "More projects" disclosure. */
   more: ["ThymPi", "pwordGen.com", "FlutterRoboCopy", "TetrECS", "EloSimulator"]
 } as const satisfies Record<string, readonly string[]>;
-
-export type CuratedProjectId = (typeof curated)[keyof typeof curated][number];

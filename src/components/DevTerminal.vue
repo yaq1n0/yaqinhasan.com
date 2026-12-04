@@ -134,6 +134,10 @@ defineExpose({ focus, run });
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* Keep blank lines (e.g. in `cat` output) one line tall */
+.out > div {
+  min-height: 1.5em;
+}
 .out .nowrap {
   white-space: nowrap;
 }

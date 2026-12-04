@@ -160,7 +160,7 @@ exports[`Markdown snapshots > llmsTxt 1`] = `
 
 > Yaqin Hasan, Product Engineer at PortSwigger, London, UK. I solve complex problems pragmatically. Pull requests on weekdays, personal records on weekends.
 
-Every page of the site has a Markdown version at the same path with .md appended (/ is /index.md).
+Every file page has a Markdown version at the same path with .md appended (/ is /index.md).
 
 ## Site
 

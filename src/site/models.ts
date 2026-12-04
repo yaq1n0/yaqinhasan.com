@@ -11,7 +11,7 @@ import { fullExperiences, cvExperiencesById } from "../data/experience/experienc
 import { fullProjects, CVProjects } from "../data/projects/projectHelpers";
 import { curated } from "../data/projects/curated";
 import { blogPosts, blogPostsBySlug } from "../data/blog/blogPosts";
-import { files, routes } from "./paths";
+import { fileLabels, files, routes } from "./paths";
 import type { CV } from "../data/models/CV";
 import type { FullExperience } from "../data/models/Experience";
 import type { FullProject } from "../data/models/Project";
@@ -182,10 +182,10 @@ export const homeModel = (): HomeModel => {
     },
     posts: blogPosts.map((p) => ({ title: p.title, description: p.description, date: p.date, href: routes.post(p.slug) })),
     links: [
-      { label: "CV", href: routes.cv },
-      { label: "PDF", href: files.cvPdf },
+      { label: fileLabels.cvMd, href: routes.cv },
+      { label: fileLabels.cvPdf, href: files.cvPdf },
       ...profile.profiles.map((p) => ({ label: p.network, href: p.url })),
-      { label: "cv.json", href: files.cvJson }
+      { label: fileLabels.cvJson, href: files.cvJson }
     ]
   };
 };

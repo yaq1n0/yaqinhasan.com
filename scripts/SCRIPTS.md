@@ -100,9 +100,9 @@ flowchart TD
 
 ## Project Audit Script
 
-| File Name           | `npm run` command | Function                                                                                              |
-| ------------------- | ----------------- | ----------------------------------------------------------------------------------------------------- |
-| `audit-projects.ts` | `audit:projects`  | Prints a table showing all GitHub projects and whether they appear on the Projects page and/or the CV |
+| File Name           | `npm run` command | Function                                                                                         |
+| ------------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
+| `audit-projects.ts` | `audit:projects`  | Prints a table showing all GitHub projects and whether they are listed on the site and/or the CV |
 
 ## Theme Validation Scripts
 

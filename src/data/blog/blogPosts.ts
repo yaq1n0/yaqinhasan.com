@@ -122,6 +122,4 @@ More posts coming at some point...
   }
 ];
 
-export const allTags: string[] = ["blog", "dev", "web"];
-
 export const blogPostsBySlug: Record<string, BlogPost> = Object.fromEntries(blogPosts.map((p) => [p.slug, p]));

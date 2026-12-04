@@ -59,10 +59,3 @@ export const profile: Profile = {
   ],
   lookingLine: "Looking for my next role"
 };
-
-/** URL of the profile on `network` (e.g. "GitHub"); throws if it's missing so a typo can't ship a dead link. */
-export const profileUrl = (network: string): string => {
-  const link = profile.profiles.find((p) => p.network === network);
-  if (!link) throw new Error(`[profile] No profile for network "${network}"`);
-  return link.url;
-};
