@@ -94,9 +94,9 @@ Hosted on Cloudflare Workers (static assets from `dist/`, configured in `wrangle
   `wrangler deploy` on every push to `main`.
 - **Previews:** pushes to any other branch (e.g. PR branches) run `npm run build` and
   `wrangler versions upload`, which gives a preview URL without touching production.
-- **Manual:** `npm run deploy` builds and deploys from your machine (needs `wrangler login`).
-  It builds with your local env files, so move `.env.local` aside first or the live `/cv`
-  page will include your contact info (see below).
+- **No local deploys.** Production deploys happen only via Workers Builds on push to `main`.
+  Never run `wrangler deploy` from a local checkout: a local build reads `.env.local` and
+  bakes your contact info into the prerendered `/cv` page (see below).
 
 ## Links
 

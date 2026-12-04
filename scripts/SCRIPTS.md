@@ -54,10 +54,10 @@ VITE_CV_PHONE=00000 000000
 | Deployed site (Workers Builds `npm run build`) | ❌ no               | the Cloudflare build has no `.env.local` / env vars                                           |
 | Deployed site **opted in**                     | ✅ yes              | only if `VITE_CV_EMAIL` / `VITE_CV_PHONE` are explicitly added as Workers Builds build vars   |
 
-> ⚠️ The opt-in is "env var present at build time." Deploys go through Workers Builds
-> (no `.env.local`), so the live site is scrubbed by default. Do **not** run `npm run deploy`
-> (or `npm run build` and then publish that `dist/`) locally with `.env.local` present — the
-> prerendered `/cv` HTML would include contact info. Prefer deploying by pushing to `main`.
+> ⚠️ The opt-in is "env var present at build time." Deploys happen only via Workers Builds
+> on push to `main` (no `.env.local`), so the live site is scrubbed by default. **Never** run
+> `wrangler deploy` (or publish a locally built `dist/`) from a local checkout — a local build
+> reads `.env.local` and bakes contact info into the prerendered `/cv` HTML.
 
 ### CV JSON Pipeline
 
