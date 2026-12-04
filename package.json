@@ -8,6 +8,7 @@
     "prebuild": "npm run gen:cv-json && npm run gen:blog",
     "build": "vite-ssg build",
     "serve": "npm run build && npx serve dist",
+    "deploy": "npm run build && wrangler deploy",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -75,6 +76,7 @@
     "vite": "^7.3.1",
     "vite-plugin-static-copy": "^3.2.0",
     "vitest": "^4.0.18",
-    "vue-tsc": "^3.2.5"
+    "vue-tsc": "^3.2.5",
+    "wrangler": "^4.171.0"
   }
 }

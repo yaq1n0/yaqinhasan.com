@@ -43,8 +43,9 @@ export default defineConfig({
       return [...paths.filter((p) => !p.includes(":")), ...blogRoutes];
     },
     onFinished() {
-      // Copy pre-rendered index.html as 404.html for GitHub Pages unknown-route fallback.
-      // Vue Router's catch-all will handle rendering NotFoundPage on the client.
+      // Copy pre-rendered index.html as 404.html. Cloudflare serves it for unknown paths with a
+      // real 404 status (wrangler.jsonc: assets.not_found_handling "404-page").
+      // Vue Router's catch-all then renders NotFoundPage on the client.
       const distDir = path.resolve(process.cwd(), "dist");
       fs.copyFileSync(path.join(distDir, "index.html"), path.join(distDir, "404.html"));
     }
