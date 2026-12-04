@@ -25,7 +25,6 @@
     "gen:cv-json": "tsx scripts/generate-cv-json.ts",
     "render:cv": "npx tsx scripts/render-cv.ts",
     "render:cv:contact": "INCLUDE_CONTACT=1 npx tsx scripts/render-cv.ts",
-    "validate:themes": "tsx scripts/validate-themes.ts",
     "validate:contrast": "tsx scripts/validate-contrast.ts",
     "audit:projects": "tsx scripts/audit-projects.ts"
   },
@@ -66,7 +65,6 @@
     "happy-dom": "^20.7.0",
     "json-schema-to-zod": "^2.7.0",
     "playwright": "^1.58.2",
-    "polished": "^4.3.1",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.2.2",
     "tsx": "^4.21.0",

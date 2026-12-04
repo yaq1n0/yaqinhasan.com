@@ -9,11 +9,11 @@
 
 <script setup lang="ts">
 import NavBar from "./components/NavBar.vue";
-import { useTheme } from "@/composables/theme/UseTheme";
+import { useTheme } from "@/theme/useTheme";
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 
-// Initialize theme system on app startup (useTheme -> init())
+// Apply the stored theme (migrating old values) on app startup
 useTheme();
 
 // Check if we're on the /cv route, and hide the navbar if so, since we're only going there is we want to see just the CV.

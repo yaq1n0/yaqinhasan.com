@@ -64,18 +64,19 @@ for the full gating table and caveats.
 
 ### Theme System
 
-- Users can pick from various themes
-- Themes come from `ThemeRegistry.ts`
-- Themes have light and dark modes
-- Theme preference is stored in localStorage
-- Default theme light|dark mode detected from system prefers-dark
+- The default theme is neutral (greys); its values live in `src/styles/tailwind.css` (`:root`)
+- 20 palette themes are data in `src/theme/palettes.ts`; `deriveTokens()` in `src/theme/tokens.ts` turns each into the
+  same six tokens (`--bg`, `--surface`, `--ink`, `--mute`, `--rule`, `--accent`) for light and dark mode
+- Visitors switch in the terminal: `theme list`, `theme <name>`, `theme mode light|dark|auto`
+- The choice (`{ palette, mode }`) is stored in localStorage; mode `auto` follows the system light/dark setting
+- An inline script in `index.html` applies the stored theme before first paint, so there is no flash
 
 ## CI/CD
 
 There is a barebones CI pipeline in `.github/workflows/ci.yml` which does
 
 - Unit testing
-- Validation of themes, including WCAG compliance
+- WCAG contrast validation of every theme, in light and dark mode
 - Linting
 - Formatting
 

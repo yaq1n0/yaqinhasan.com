@@ -174,10 +174,4 @@ const parsedIcon = computed(() => {
   max-width: 100%;
   line-height: 1.2;
 }
-
-/* Dark mode adjustments */
-:root[data-theme="dark"] .btn.border-thin,
-:root[data-theme="dark"] .btn.border-thick {
-  border-color: rgba(255, 255, 255, 0.15);
-}
 </style>

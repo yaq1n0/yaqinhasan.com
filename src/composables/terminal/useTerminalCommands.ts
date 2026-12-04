@@ -1,7 +1,7 @@
 import { computed, type Ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useDevMode } from "@/composables/UseDevMode";
-import { useTheme } from "@/composables/theme/UseTheme";
+import { useTheme } from "@/theme/useTheme";
 import type { Command, AddOutputFn } from "@/data/terminal/Command";
 import { createSimpleCommands } from "@/data/terminal/SimpleCommands";
 import { createNavigationCommands } from "@/data/terminal/NavigationCommands";

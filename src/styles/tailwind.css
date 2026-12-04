@@ -8,25 +8,27 @@
 @import "swiper/css/pagination" layer(base);
 @import "swiper/css/effect-fade" layer(base);
 
-@theme {
-  /* Background colors */
-  --color-bg-primary: var(--color-bg-primary);
-  --color-bg-secondary: var(--color-bg-secondary);
-  --color-bg-tertiary: var(--color-bg-tertiary);
+/* `static`: emit every variable, because scoped styles and terminal HTML use them through var() */
+@theme static {
+  /* Theme tokens. Values: the neutral theme in :root below; palette themes set them inline on <html> (src/theme/). */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
 
-  /* Text colors */
-  --color-text-primary: var(--color-text-primary);
-  --color-text-secondary: var(--color-text-secondary);
-
-  /* Accent colors */
-  --color-accent: var(--color-accent);
-  --color-accent-light: var(--color-accent-light);
-  --color-accent-dark: var(--color-accent-dark);
-  --color-accent-translucent: var(--color-accent-translucent);
-
-  /* Border colors */
-  --color-border: var(--color-border);
-  --color-border-light: var(--color-border-light);
+  /* Old token names, mapped onto the tokens so pages not yet migrated still render. Delete once unused. */
+  --color-bg-primary: var(--bg);
+  --color-bg-secondary: var(--surface);
+  --color-bg-tertiary: var(--rule);
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--mute);
+  --color-accent-light: var(--accent);
+  --color-accent-dark: var(--accent);
+  --color-accent-translucent: color-mix(in srgb, var(--accent) 15%, transparent);
+  --color-border: var(--rule);
+  --color-border-light: var(--rule);
 
   /* Dev-mode highlight (static, not themed) */
   --color-dev-highlight: #9c27b0;
@@ -46,6 +48,22 @@
 
 /* ─── Base styles (reset extensions, global elements, themes) ─── */
 @layer base {
+  /*
+   * Neutral theme, the default: the design's greys. This block is its single source; validate:contrast
+   * and tokens.test.ts parse it. Light --mute is #6f6f6f rather than the design's #787878, which fails AA.
+   * --surface is --bg moved 3% toward --ink, the same rule palettes follow (SURFACE_MIX in src/theme/tokens.ts).
+   * light-dark() follows color-scheme, which src/theme/state.ts sets from the chosen mode.
+   */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fcfcfc, #111111);
+    --surface: light-dark(#f5f5f5, #181818);
+    --ink: light-dark(#161616, #ededed);
+    --mute: light-dark(#6f6f6f, #8e8e8e);
+    --rule: light-dark(#e6e6e6, #2a2a2a);
+    --accent: light-dark(#0057ff, #7aa7ff);
+  }
+
   :root {
     --font-mono: "Courier New", Courier, monospace;
 
@@ -64,8 +82,8 @@
     -moz-osx-font-smoothing: grayscale;
     font-size: 16px;
     line-height: 1.5;
-    background-color: var(--color-bg-primary);
-    color: var(--color-text-primary);
+    background-color: var(--bg);
+    color: var(--ink);
   }
 
   #app {
@@ -131,100 +149,6 @@
     body {
       background: white !important;
     }
-  }
-
-  /* ═══════════════════════════════════════════
-     THEMES
-     ═══════════════════════════════════════════ */
-
-  /* Default Light (Solarized-inspired) */
-  [data-theme="default-light"] {
-    --color-bg-primary: #fdf6e3;
-    --color-bg-secondary: #eee8d5;
-    --color-bg-tertiary: #d9d2c4;
-    --color-text-primary: #2c3e50;
-    --color-text-secondary: #546e7a;
-    --color-accent: #1565c0;
-    --color-accent-light: #00695c;
-    --color-accent-dark: #c62828;
-    --color-accent-translucent: rgba(21, 101, 192, 0.15);
-    --color-border: rgba(0, 0, 0, 0.12);
-    --color-border-light: rgba(0, 0, 0, 0.06);
-  }
-
-  /* Default Dark */
-  [data-theme="default-dark"] {
-    --color-bg-primary: #1a1d2e;
-    --color-bg-secondary: #242837;
-    --color-bg-tertiary: #2e3347;
-    --color-text-primary: #ffffff;
-    --color-text-secondary: #b8c1d9;
-    --color-accent: #64b5f6;
-    --color-accent-light: #4dd0e1;
-    --color-accent-dark: #f48fb1;
-    --color-accent-translucent: rgba(100, 181, 246, 0.15);
-    --color-border: rgba(255, 255, 255, 0.15);
-    --color-border-light: rgba(255, 255, 255, 0.08);
-  }
-
-  /* Futuristic Light */
-  [data-theme="futuristic-light"] {
-    --color-bg-primary: #f5f7fa;
-    --color-bg-secondary: #e4e9f0;
-    --color-bg-tertiary: #cbd5e1;
-    --color-text-primary: #0f172a;
-    --color-text-secondary: #475569;
-    --color-accent: #0e7490;
-    --color-accent-light: #6d28d9;
-    --color-accent-dark: #be185d;
-    --color-accent-translucent: rgba(14, 116, 144, 0.15);
-    --color-border: rgba(0, 0, 0, 0.12);
-    --color-border-light: rgba(0, 0, 0, 0.06);
-  }
-
-  /* Futuristic Dark (Cyberpunk) */
-  [data-theme="futuristic-dark"] {
-    --color-bg-primary: #0f1419;
-    --color-bg-secondary: #1a1f2e;
-    --color-bg-tertiary: #252b3d;
-    --color-text-primary: #f0f6fc;
-    --color-text-secondary: #c9d1d9;
-    --color-accent: #00e5ff;
-    --color-accent-light: #c084fc;
-    --color-accent-dark: #ff6bd6;
-    --color-accent-translucent: rgba(0, 229, 255, 0.15);
-    --color-border: rgba(0, 229, 255, 0.25);
-    --color-border-light: rgba(0, 229, 255, 0.12);
-  }
-
-  /* Pastel Light */
-  [data-theme="pastel-light"] {
-    --color-bg-primary: #faf8f5;
-    --color-bg-secondary: #f1ede7;
-    --color-bg-tertiary: #e8dfd5;
-    --color-text-primary: #2d3748;
-    --color-text-secondary: #4a5568;
-    --color-accent: #2c7a7b;
-    --color-accent-light: #be185d;
-    --color-accent-dark: #7c3aed;
-    --color-accent-translucent: rgba(44, 122, 123, 0.15);
-    --color-border: rgba(0, 0, 0, 0.1);
-    --color-border-light: rgba(0, 0, 0, 0.05);
-  }
-
-  /* Pastel Dark */
-  [data-theme="pastel-dark"] {
-    --color-bg-primary: #2e303e;
-    --color-bg-secondary: #3b3d4f;
-    --color-bg-tertiary: #494b5e;
-    --color-text-primary: #f5f5f5;
-    --color-text-secondary: #d3cfc9;
-    --color-accent: #7dc4c4;
-    --color-accent-light: #e9adc3;
-    --color-accent-dark: #c3a3c9;
-    --color-accent-translucent: rgba(125, 196, 196, 0.15);
-    --color-border: rgba(255, 255, 255, 0.15);
-    --color-border-light: rgba(255, 255, 255, 0.08);
   }
 
   /* ═══════════════════════════════════════════
@@ -393,30 +317,12 @@
     color: inherit;
   }
 
-  /* Shiki dual-theme: light themes use --shiki-light, dark themes use --shiki-dark */
-  [data-theme$="-light"] .shiki,
-  [data-theme$="-light"] .shiki span {
-    color: var(--shiki-light) !important;
-    background-color: var(--shiki-light-bg) !important;
+  /* Shiki dual-theme: spans carry --shiki-light and --shiki-dark; light-dark() picks one from the page's color-scheme */
+  .shiki,
+  .shiki span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark)) !important;
   }
-  [data-theme$="-light"] .shiki code,
-  [data-theme$="-light"] .shiki code span {
+  .shiki span {
     background-color: transparent !important;
-  }
-
-  [data-theme$="-dark"] .shiki,
-  [data-theme$="-dark"] .shiki span {
-    color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
-  }
-  [data-theme$="-dark"] .shiki code,
-  [data-theme$="-dark"] .shiki code span {
-    background-color: transparent !important;
-  }
-
-  /* Override shiki container bg with theme color (not github's bg) */
-  [data-theme$="-light"] .shiki,
-  [data-theme$="-dark"] .shiki {
-    background-color: var(--color-bg-secondary) !important;
   }
 }

@@ -103,7 +103,6 @@ flowchart TD
 
 ## Theme Validation Scripts
 
-| File Name              | `npm run` command   | Function                                       |
-| ---------------------- | ------------------- | ---------------------------------------------- |
-| `validate-themes.ts`   | `validate:themes`   | Makes sure that the themes are set up properly |
-| `validate-contrast.ts` | `validate:contrast` | Makes sure that the themes are WCAG compliant  |
+| File Name              | `npm run` command   | Function                                                                                                             |
+| ---------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `validate-contrast.ts` | `validate:contrast` | Checks the neutral theme and every palette theme, in light and dark mode, against the WCAG AA pairs in `ThemeConfig` |

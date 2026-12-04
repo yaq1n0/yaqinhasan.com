@@ -31,9 +31,6 @@ jobs:
       - name: Test
         run: npm run test
 
-      - name: Validate theme registry
-        run: npm run validate:themes
-
       - name: Validate WCAG contrast
         run: npm run validate:contrast
 
