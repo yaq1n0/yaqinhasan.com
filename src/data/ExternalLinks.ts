@@ -1,3 +1,6 @@
-export const GitHubLink = "https://github.com/yaq1n0";
-export const LinkedInLink = "https://linkedin.com/in/yaqinhasan";
-export const CVLink = "/cv.pdf";
+import { profileUrl } from "./profile";
+import { files } from "../site/paths";
+
+export const GitHubLink = profileUrl("GitHub");
+export const LinkedInLink = profileUrl("LinkedIn");
+export const CVLink = files.cvPdf;

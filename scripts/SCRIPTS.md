@@ -15,12 +15,12 @@
 
 ## CV JSON Generation Scripts
 
-| File Name                 | `npm run` command   | Function                                                                                                                                |
-| ------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `sync-github-projects.ts` | `sync:github`       | Pulls GitHub projects into `src/data/projects/githubProjects.ts`                                                                        |
-| `generate-cv-json.ts`     | `gen:cv-json`       | Generates `public/cv.json` by combining `githubProjects.ts`, `cvOverrides.ts`, and `cvData.ts`. Also runs automatically via `prebuild`. |
-| `render-cv.ts`            | `render:cv`         | Navigates to `.../cv` and renders the **public, scrubbed** `public/cv.pdf` using Playwright                                             |
-| `render-cv.ts`            | `render:cv:contact` | Same, but renders a **private** `cv-private.pdf` (gitignored) **with contact info** from `.env.local`                                   |
+| File Name                 | `npm run` command   | Function                                                                                                                                                           |
+| ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sync-github-projects.ts` | `sync:github`       | Pulls GitHub projects into `src/data/projects/githubProjects.ts`                                                                                                   |
+| `generate-cv-json.ts`     | `gen:cv-json`       | Writes `public/cv.json` from `cvJson()` in `src/site/models.ts` (`cvData.ts` plus `CVProjects`, contact details stripped). Also runs automatically via `prebuild`. |
+| `render-cv.ts`            | `render:cv`         | Navigates to `.../cv` and renders the **public, scrubbed** `public/cv.pdf` using Playwright                                                                        |
+| `render-cv.ts`            | `render:cv:contact` | Same, but renders a **private** `cv-private.pdf` (gitignored) **with contact info** from `.env.local`                                                              |
 
 ### Contact info gating (email and phone)
 
@@ -50,7 +50,7 @@ VITE_CV_PHONE=00000 000000
 | ---------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------- |
 | `npm run render:cv:contact` → `cv-private.pdf` | ✅ yes              | reads `.env.local`; output is gitignored — this is the copy you send to recruiters            |
 | `npm run render:cv` → `public/cv.pdf`          | ❌ no               | forces an empty `envDir`, so `.env.local` is ignored and the committed PDF is always scrubbed |
-| `gen:cv-json` → `public/cv.json`               | ❌ no               | runs under `tsx` with no Vite env, so it's always scrubbed                                    |
+| `gen:cv-json` → `public/cv.json`               | ❌ no               | `cvJson()` goes through `publicCv()`, which strips email and phone whatever the environment   |
 | Deployed site (Workers Builds `npm run build`) | ❌ no               | the Cloudflare build has no `.env.local` / env vars                                           |
 | Deployed site **opted in**                     | ✅ yes              | only if `VITE_CV_EMAIL` / `VITE_CV_PHONE` are explicitly added as Workers Builds build vars   |
 
@@ -68,8 +68,10 @@ flowchart TD
     ghProjects["src/data/projects/githubProjects.ts\n(auto-generated)"]
     projOverrides["src/data/projects/projectOverrides.ts\n(manually maintained)"]
     cvOverrides["src/data/projects/cvOverrides.ts\n(manually maintained)"]
+    profile["src/data/profile.ts\n(name, url, location, profiles)"]
     cvData["src/data/cvData.ts\n(manually maintained)"]
-    resolveProjects["src/data/projects/resolveProjects.ts"]
+    resolveProjects["src/data/projects/projectHelpers.ts"]
+    models["src/site/models.ts\ncvJson() = publicCv(cvData + CVProjects)"]
     ProjectsPage["src/pages/ProjectsPage.vue"]
     genJson["npm run gen:cv-json\nscripts/generate-cv-json.ts\n(also runs automatically via prebuild)"]
     cvJson[("public/cv.json\n(auto-generated, scrubbed)")]
@@ -79,9 +81,11 @@ flowchart TD
     projOverrides --> resolveProjects
     resolveProjects --> ProjectsPage
 
-    ghProjects --> genJson
-    cvOverrides --> genJson
-    cvData --> genJson
+    cvOverrides --> resolveProjects
+    profile --> cvData
+    resolveProjects --> models
+    cvData --> models
+    models --> genJson
     genJson --> cvJson
 ```
 

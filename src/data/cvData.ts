@@ -1,6 +1,7 @@
 import type { CV } from "@/data/models/CV";
 import { CVProjects } from "./projects/projectHelpers";
 import { cvExperiences } from "./experience/experienceHelpers";
+import { profile } from "./profile";
 
 // Contact details are injected from the environment so they never live in the
 // repo or on the deployed site. Set VITE_CV_EMAIL / VITE_CV_PHONE in a local
@@ -11,15 +12,13 @@ const env = import.meta.env as ImportMetaEnv | undefined;
 
 export const cvData: CV = {
   basics: {
-    name: "Yaqin Hasan",
+    // Picked, not spread: the profile's prose (blurb, about) must not leak into cv.json.
+    name: profile.name,
+    url: profile.url,
+    location: profile.location,
+    profiles: profile.profiles,
     email: env?.VITE_CV_EMAIL || undefined,
-    phone: env?.VITE_CV_PHONE || undefined,
-    url: "https://yaqinhasan.com",
-    location: { city: "London", countryCode: "UK" },
-    profiles: [
-      { network: "LinkedIn", username: "yaqinhasan", url: "https://linkedin.com/in/yaqinhasan" },
-      { network: "GitHub", username: "yaq1n0", url: "https://github.com/yaq1n0" }
-    ]
+    phone: env?.VITE_CV_PHONE || undefined
   },
   work: cvExperiences,
   education: [

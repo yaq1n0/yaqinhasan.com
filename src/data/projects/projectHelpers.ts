@@ -10,8 +10,11 @@ const findMatchedRepo = (id: string) => githubProjectsById.get(id);
 /** [] | undefined -> undefined */
 const normalizeEmptyArray = <T>(arr?: T[]): T[] | undefined => (arr && arr.length > 0 ? arr : undefined);
 
-/** Projects that exist, but don't exist as a github repo */
-const virtualProjectIds = new Set(["opensona"]);
+/**
+ * Projects that githubProjects.ts doesn't have (not a repo of their own, or not picked up by the sync).
+ * Their name, description and url must come from the override.
+ */
+const virtualProjectIds = new Set(["opensona", "voidapply.com", "DownloadBetterGPU"]);
 const isVirtualProject = (id: string) => virtualProjectIds.has(id);
 
 /** Resolve a project for the Projects page */
@@ -25,10 +28,10 @@ const resolveFullProject = (id: string): FullProject | undefined => {
   const override = projectOverrides[id];
   return {
     id,
-    name: override.name ?? gh?.name ?? "",
+    name: override.name ?? gh?.name ?? id, // id = repo name
     description: override.description ?? gh?.description ?? undefined,
     htmlDescription: override.htmlDescription ?? gh?.htmlDescription ?? undefined,
-    url: gh?.url,
+    url: override.url ?? gh?.url,
     keywords: normalizeEmptyArray(override.keywords) ?? normalizeEmptyArray(gh?.topics),
     category: override.category,
     status: override.status ?? (gh?.archived ? "Archived" : undefined),

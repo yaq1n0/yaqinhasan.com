@@ -33,6 +33,7 @@ const resolveFullExperience = (id: string): FullExperience | undefined => {
     techStack: override.techStack ?? base.techStack,
     startDate: override.startDate ?? base.startDate,
     endDate: override.endDate ?? base.endDate,
+    summary: override.summary ?? base.summary,
     highlights,
     tags
   };
@@ -63,7 +64,13 @@ export const fullExperiences: FullExperience[] = Object.keys(experienceOverrides
   .map(resolveFullExperience)
   .filter((e): e is FullExperience => !!e);
 
-/** For cvData.ts — flat JSON Resume compliant work entries */
-export const cvExperiences: CVExperience[] = Object.keys(experienceCvOverrides)
-  .map(resolveCVExperience)
-  .filter((e): e is CVExperience => !!e);
+/** CV work entries keyed by experience ID, so other views can reuse the CV bullets */
+export const cvExperiencesById: Record<string, CVExperience> = Object.fromEntries(
+  Object.keys(experienceCvOverrides).flatMap((id) => {
+    const cv = resolveCVExperience(id);
+    return cv ? [[id, cv]] : [];
+  })
+);
+
+/** For cvData.ts — flat JSON Resume compliant work entries, in experienceCvOverrides order */
+export const cvExperiences: CVExperience[] = Object.values(cvExperiencesById);

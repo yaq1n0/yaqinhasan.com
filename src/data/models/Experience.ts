@@ -22,6 +22,8 @@ export type BaseExperience = {
   techStack: string[];
   startDate: string;
   endDate: string;
+  /** One plain sentence on what the role is about, for the home page. */
+  summary?: string;
   highlights: TaggedHighlight[];
 };
 
@@ -39,6 +41,7 @@ export type FullExperience = {
   techStack: string[];
   startDate: string;
   endDate: string;
+  summary?: string;
   highlights: TaggedHighlight[];
   /** All unique tags across highlights, in display order */
   tags: HighlightTag[];

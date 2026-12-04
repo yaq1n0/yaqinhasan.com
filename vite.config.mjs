@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { configDefaults } from "vitest/config";
 import vue from "@vitejs/plugin-vue";
 import tailwindcss from "@tailwindcss/vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";
@@ -78,6 +79,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "happy-dom",
+    // Agent worktrees live under .claude/ in the main clone; don't run their copies of the tests.
+    exclude: [...configDefaults.exclude, ".claude/**"],
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"]
