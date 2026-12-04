@@ -51,13 +51,13 @@ VITE_CV_PHONE=00000 000000
 | `npm run render:cv:contact` → `cv-private.pdf` | ✅ yes              | reads `.env.local`; output is gitignored — this is the copy you send to recruiters            |
 | `npm run render:cv` → `public/cv.pdf`          | ❌ no               | forces an empty `envDir`, so `.env.local` is ignored and the committed PDF is always scrubbed |
 | `gen:cv-json` → `public/cv.json`               | ❌ no               | runs under `tsx` with no Vite env, so it's always scrubbed                                    |
-| Deployed site (GitHub Actions `npm run build`) | ❌ no               | CI has no `.env.local` / env vars                                                             |
-| Deployed site **opted in**                     | ✅ yes              | only if `VITE_CV_EMAIL` / `VITE_CV_PHONE` are explicitly added to the deploy workflow's env   |
+| Deployed site (Workers Builds `npm run build`) | ❌ no               | the Cloudflare build has no `.env.local` / env vars                                           |
+| Deployed site **opted in**                     | ✅ yes              | only if `VITE_CV_EMAIL` / `VITE_CV_PHONE` are explicitly added as Workers Builds build vars   |
 
-> ⚠️ The opt-in is "env var present at build time." Deploys go through GitHub Actions
-> (no `.env.local`), so the live site is scrubbed by default. Do **not** run `npm run build`
-> locally with `.env.local` present and then manually publish that `dist/` — the prerendered
-> `/cv` HTML would include contact info. Always deploy via CI.
+> ⚠️ The opt-in is "env var present at build time." Deploys happen only via Workers Builds
+> on push to `main` (no `.env.local`), so the live site is scrubbed by default. **Never** run
+> `wrangler deploy` (or publish a locally built `dist/`) from a local checkout — a local build
+> reads `.env.local` and bakes contact info into the prerendered `/cv` HTML.
 
 ### CV JSON Pipeline
 

@@ -51,7 +51,7 @@ Contact details are never committed to the repo or shipped on the deployed site.
 reads them from `VITE_CV_EMAIL` / `VITE_CV_PHONE`, which you set in a **gitignored `.env.local`**
 (see `.env.example`). With those vars unset, every consumer (web CV, `cv.json`, `cv.pdf`, the
 "Email" button, terminal `whoami`) simply omits them. The live site is scrubbed by default and
-only shows contact info if those env vars are explicitly added to the deploy workflow. See
+only shows contact info if those env vars are explicitly added to the Workers Builds build variables. See
 [`scripts/SCRIPTS.md`](scripts/SCRIPTS.md#contact-info-gating-email-and-phone)
 for the full gating table and caveats.
 
@@ -72,7 +72,7 @@ for the full gating table and caveats.
 
 ## CI/CD
 
-There is a barebones CI pipeline in `ci.yaml` which does
+There is a barebones CI pipeline in `.github/workflows/ci.yml` which does
 
 - Unit testing
 - Validation of themes, including WCAG compliance
@@ -84,9 +84,19 @@ The build process generates a `dist/` folder with:
 - Static HTML files for each route
 - Optimized JavaScript and CSS bundles
 - All public assets with proper paths
-- 404.html for fallback handling
+- 404.html, which Cloudflare serves with a 404 status for unknown paths
 
-Currently deployed to Github Pages using `deploy.yml`
+## Deployment
+
+Hosted on Cloudflare Workers (static assets from `dist/`, configured in `wrangler.jsonc`).
+
+- **Production:** Workers Builds (Cloudflare's GitHub integration) runs `npm run build` and
+  `wrangler deploy` on every push to `main`.
+- **Previews:** pushes to any other branch (e.g. PR branches) run `npm run build` and
+  `wrangler versions upload`, which gives a preview URL without touching production.
+- **No local deploys.** Production deploys happen only via Workers Builds on push to `main`.
+  Never run `wrangler deploy` from a local checkout: a local build reads `.env.local` and
+  bakes your contact info into the prerendered `/cv` page (see below).
 
 ## Links
 
