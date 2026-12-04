@@ -8,24 +8,40 @@
 
     <site-sidebar ref="sidebar" :terminal-open="terminalOpen" @toggle-terminal="toggleTerminal" />
 
-    <main id="main" class="main">
+    <main id="main" class="main" :class="{ agentmain: agentShown }">
       <p v-if="joke" class="joke">{{ joke }}</p>
-      <slot />
-      <footer class="foot">{{ footer }}</footer>
+      <!-- The agent view swaps the page for its file; the page stays mounted underneath, so switching back keeps it as it was. -->
+      <agent-view v-if="agentShown && agentFile" :file="agentFile" />
+      <div v-show="!agentShown">
+        <slot />
+        <footer class="foot">{{ footer }}</footer>
+      </div>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
+import AgentView from "@/components/AgentView.vue";
 import DevTerminal from "@/components/DevTerminal.vue";
 import SiteSidebar from "@/components/SiteSidebar.vue";
 import { useDevMode } from "@/composables/UseDevMode";
+import { clearPicked, useView } from "@/composables/useView";
 import { UseJokes } from "@/composables/UseJokes";
 import { homeModel } from "@/site/models";
 
 const home = homeModel();
 const footer = `${home.name} · ${home.location}`;
+
+// Human or agent view. The stored choice is applied after mount, so hydration matches the prerendered
+// (human) HTML. Pages without a file (404, folder redirects) stay human. A file picked from the tree
+// without a page of its own (llms.txt) is shown until the next navigation.
+const { view, agentFile, restore } = useView();
+const agentShown = computed(() => view.value === "agent" && !!agentFile.value?.content);
+onMounted(restore);
+const route = useRoute();
+watch(() => route.path, clearPicked);
 
 const terminalOpen = ref(false);
 const terminalMounted = ref(false);
@@ -74,6 +90,11 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
 .main {
   padding: 96px 0 120px;
   max-width: 620px;
+}
+
+/* The agent view's column is a little wider, for 80-ish mono characters */
+.main.agentmain {
+  max-width: 680px;
 }
 
 .joke {

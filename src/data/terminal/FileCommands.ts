@@ -2,7 +2,7 @@ import type { Ref } from "vue";
 import type { Command, AddOutputFn } from "./Command";
 import type { SiteFile, SiteNode } from "../../site/tree";
 import { dirs, type SectionId } from "../../site/paths";
-import { completePath, isBinary, listNode, lookup, nodeName, pwdPath, sectionForDir, treeLines } from "../../site/shell";
+import { completePath, listNode, lookup, nodeName, pwdPath, sectionForDir, treeLines } from "../../site/shell";
 
 /** How the terminal moves the page; the composable implements these (scrolling honours reduced motion). */
 export type Navigator = {
@@ -12,16 +12,15 @@ export type Navigator = {
   section: (id: SectionId) => void;
   /** A page in the app */
   route: (route: string) => void;
-  /** A file served as is (no page) */
+  /** A file shown in the agent view (a file with no page, like llms.txt) */
+  agent: (path: string) => void;
+  /** A file served as is (binary, no page) */
   url: (url: string) => void;
 };
 
-/**
- * Where `open` goes for a file: its page, else the file itself. P5's agent view, once it exists,
- * replaces the raw file for files without a page.
- */
-export const openTarget = (file: SiteFile): { kind: "route" | "url"; href: string } =>
-  file.route ? { kind: "route", href: file.route } : { kind: "url", href: file.path };
+/** Where `open` goes for a file: its page, else its agent view, else (cv.pdf) the file itself */
+export const openTarget = (file: SiteFile): { kind: "route" | "agent" | "url"; href: string } =>
+  file.route ? { kind: "route", href: file.route } : file.content ? { kind: "agent", href: file.path } : { kind: "url", href: file.path };
 
 /** The file system over siteTree(): ls, cd, pwd, tree, cat, open. `cwd` is a folder path ("/projects/"). */
 export function createFileCommands(addOutput: AddOutputFn, cwd: Ref<string>, go: Navigator): Command[] {
@@ -96,10 +95,9 @@ export function createFileCommands(addOutput: AddOutputFn, cwd: Ref<string>, go:
           for (const line of node.content().replace(/\n$/, "").split("\n")) addOutput("output", line);
           return;
         }
-        // No text version of this file yet (P5 adds the Markdown): point at what `open` shows.
-        const target = openTarget(node);
-        addOutput("dim", isBinary(node) ? `cat: ${arg}: binary file, see` : `cat: ${arg}: no text version yet, see`);
-        addOutput("dim", ["  ", { text: target.href, href: target.href, route: target.kind === "route" }]);
+        // Only binary files (cv.pdf) have no text: link to the file instead.
+        addOutput("dim", `cat: ${arg}: binary file, see`);
+        addOutput("dim", ["  ", { text: node.path, href: node.path }]);
       }
     },
     {
@@ -115,6 +113,7 @@ export function createFileCommands(addOutput: AddOutputFn, cwd: Ref<string>, go:
         const target = openTarget(node);
         addOutput("dim", `Opening ${target.href}`);
         if (target.kind === "route") go.route(target.href);
+        else if (target.kind === "agent") go.agent(target.href);
         else go.url(target.href);
       }
     }

@@ -7,6 +7,7 @@
     "dev": "vite",
     "prebuild": "npm run gen:cv-json && npm run gen:blog",
     "build": "vite-ssg build",
+    "postbuild": "tsx scripts/generate-agent-files.ts",
     "serve": "npm run build && npx serve dist",
     "preview": "vite preview",
     "test": "vitest run",

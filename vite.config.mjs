@@ -39,7 +39,13 @@ export default defineConfig({
       // real 404 status (wrangler.jsonc: assets.not_found_handling "404-page").
       // Vue Router's catch-all then renders NotFoundPage on the client.
       const distDir = path.resolve(process.cwd(), "dist");
-      fs.copyFileSync(path.join(distDir, "index.html"), path.join(distDir, "404.html"));
+      // The copy drops the home page's own head tags (its Markdown alternate link and Person JSON-LD):
+      // a 404 has no Markdown twin and isn't the home page.
+      const html = fs
+        .readFileSync(path.join(distDir, "index.html"), "utf-8")
+        .replace(/<link rel="alternate" type="text\/markdown"[^>]*>/g, "")
+        .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+      fs.writeFileSync(path.join(distDir, "404.html"), html);
     }
   },
   base: "/",

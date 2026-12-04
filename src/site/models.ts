@@ -193,6 +193,21 @@ export const homeModel = (): HomeModel => {
 /** The site's meta description: who, what and where, then the blurb. Derived, so it can't drift from the data. */
 export const siteDescription = (home: HomeModel): string => `${home.name}, ${home.role}, ${home.location}. ${home.blurb}`;
 
+/** ISO 3166-1 alpha-2 for a country code as written in the data: the CV says "UK", ISO says "GB". */
+const isoCountry = (code: string): string => ({ UK: "GB" })[code] ?? code;
+
+/** schema.org Person for the home page's JSON-LD, from the home model */
+export const personJsonLd = (home: HomeModel) => ({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: home.name,
+  url: home.url,
+  jobTitle: home.title,
+  worksFor: { "@type": "Organization", name: home.company },
+  address: { "@type": "PostalAddress", addressLocality: home.address.city, addressCountry: isoCountry(home.address.countryCode) },
+  sameAs: home.profiles.map((p) => p.url)
+});
+
 // --- File pages ----------------------------------------------------------------------------
 
 export type RoleModel = {

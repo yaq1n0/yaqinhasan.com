@@ -24,6 +24,22 @@ export const files = {
   post: (slug: string) => `${dirs.blog}${slug}.md`
 } as const;
 
+/** What the fixed files are, as named in llms.txt and index.md's links */
+export const fileLabels = {
+  index: "Home",
+  llms: "Site index for LLMs",
+  cvMd: "CV",
+  cvJson: "CV as JSON Resume",
+  cvPdf: "CV as PDF"
+} as const;
+
+/** The media type a file is served as, from its extension (the agent view's request line shows it) */
+export const mediaType = (path: string): string => {
+  const ext = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
+  const types: Record<string, string> = { md: "text/markdown", txt: "text/plain", json: "application/json", pdf: "application/pdf" };
+  return types[ext] ?? "application/octet-stream";
+};
+
 /** Human page routes */
 export const routes = {
   home: "/",

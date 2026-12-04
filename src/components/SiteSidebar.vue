@@ -27,7 +27,7 @@
       <a :href="files.cvPdf" class="dl" download aria-label="Download CV as PDF" title="Download PDF"><icon-download /></a>
     </div>
 
-    <nav class="toc" aria-label="Sections">
+    <nav v-if="view === 'human'" class="toc" aria-label="Sections">
       <template v-for="s in sections" :key="s.id">
         <a
           v-if="isHome"
@@ -43,11 +43,37 @@
       </template>
     </nav>
 
+    <!-- Agent view: the site's files in tree order, folders collapsed except the shown file's -->
+    <nav v-else class="toc files" aria-label="Files">
+      <template v-for="entry in fileEntries" :key="entry.path">
+        <button v-if="entry.kind === 'dir'" type="button" class="dir" :class="{ sub: entry.depth }" :aria-expanded="entry.open" @click="toggleDir(entry.path)">
+          {{ entry.name }}
+        </button>
+        <router-link
+          v-else-if="entry.file.route"
+          :to="entry.file.route"
+          :class="{ on: entry.on, sub: entry.depth }"
+          :aria-current="entry.on ? 'page' : undefined"
+          @click="clearPicked"
+          >{{ entry.name }}</router-link
+        >
+        <a
+          v-else-if="entry.file.content"
+          :href="entry.file.path"
+          :class="{ on: entry.on, sub: entry.depth }"
+          :aria-current="entry.on ? 'page' : undefined"
+          @click.prevent="showFile(entry.file.path)"
+          >{{ entry.name }}</a
+        >
+        <a v-else :href="entry.file.path" :class="{ sub: entry.depth }">{{ entry.name }}</a>
+      </template>
+    </nav>
+
     <div class="icons">
       <a v-for="icon in icons" :key="icon.network" :href="icon.url" :aria-label="icon.network" :title="icon.network"><component :is="icon.component" /></a>
     </div>
 
-    <!-- Human / agent view. UI only for now: the agent view arrives with the Markdown outputs. -->
+    <!-- Human / agent view: the agent view shows the files agents receive (AgentView.vue). Kept in localStorage. -->
     <div class="view" role="group" aria-label="Who is reading">
       <button type="button" :aria-pressed="view === 'human'" @click="view = 'human'">human</button>
       <span aria-hidden="true">/</span>
@@ -64,6 +90,9 @@ import IconDownload from "@/components/icons/IconDownload.vue";
 import IconGitHub from "@/components/icons/IconGitHub.vue";
 import IconLinkedIn from "@/components/icons/IconLinkedIn.vue";
 import { useScrollSpy } from "@/composables/useScrollSpy";
+import { clearPicked, useView } from "@/composables/useView";
+import { nodeName } from "@/site/shell";
+import { siteTree, type SiteFile, type SiteNode } from "@/site/tree";
 import { homeModel } from "@/site/models";
 import { files, routes, sectionForRoute, sectionRoute, sections } from "@/site/paths";
 
@@ -81,7 +110,38 @@ const icons = Object.entries(iconFor).flatMap(([network, component]) => {
   return profile ? [{ network, url: profile.url, component }] : [];
 });
 
-const view = ref<"human" | "agent">("human");
+const { view, agentFile, showFile } = useView();
+
+// --- Agent view: the file tree --------------------------------------------------------------
+
+const tree = siteTree();
+/** Folders opened (or closed) by hand; the shown file's folder starts open */
+const toggled = ref(new Set<string>());
+const toggleDir = (path: string) => {
+  const next = new Set(toggled.value);
+  if (!next.delete(path)) next.add(path);
+  toggled.value = next;
+};
+watch(agentFile, () => (toggled.value = new Set()));
+
+type FileEntry =
+  | { kind: "dir"; path: string; name: string; depth: number; open: boolean }
+  | { kind: "file"; path: string; name: string; depth: number; on: boolean; file: SiteFile };
+
+const holds = (node: SiteNode, path: string | undefined): boolean =>
+  !!path && (node.kind === "file" ? node.path === path : node.children.some((c) => holds(c, path)));
+
+/** The tree as a flat list in its own order; only the shown file's folder (and any opened by hand) is expanded */
+const fileEntries = computed<FileEntry[]>(() => {
+  const shown = agentFile.value?.path;
+  const entries = (nodes: SiteNode[], depth: number): FileEntry[] =>
+    nodes.flatMap((node): FileEntry[] => {
+      if (node.kind === "file") return [{ kind: "file", path: node.path, name: nodeName(node), depth, on: node.path === shown, file: node }];
+      const open = holds(node, shown) !== toggled.value.has(node.path);
+      return [{ kind: "dir", path: node.path, name: nodeName(node), depth, open }, ...(open ? entries(node.children, depth + 1) : [])];
+    });
+  return entries(tree.children, 0);
+});
 
 // The layout returns focus here when the terminal closes.
 const terminalIcon = ref<HTMLButtonElement>();
@@ -107,7 +167,7 @@ onBeforeUnmount(spy.stop);
   position: sticky;
   top: 48px;
   height: calc(100vh - 48px);
-  padding: 96px 0 40px;
+  padding: 96px 0 24px;
   display: flex;
   flex-direction: column;
 }
@@ -244,6 +304,46 @@ onBeforeUnmount(spy.stop);
   margin-right: 10px;
 }
 
+/* The agent view's file tree. Rows are tighter than the section index so the largest open folder
+   (projects/) fits a 900px-high window; on shorter windows the tree scrolls on its own. */
+.toc.files {
+  margin-top: 24px;
+}
+.files {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.files a,
+.files .dir {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 17px;
+  padding: 0;
+}
+.files .dir {
+  all: unset;
+  cursor: pointer;
+  line-height: 17px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  width: max-content;
+}
+.files .dir:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+@media (hover: hover) {
+  .files .dir:hover {
+    color: var(--ink);
+  }
+}
+.files .sub {
+  padding-left: 2ch;
+}
+
 /* Profile icons */
 .icons {
   margin-top: 20px;
@@ -366,6 +466,11 @@ onBeforeUnmount(spy.stop);
   }
   .toc a.on::before {
     display: none;
+  }
+  .files .dir,
+  .files .sub {
+    flex: none;
+    padding-left: 0;
   }
   .view {
     margin-top: 12px;

@@ -6,7 +6,7 @@
  * Paths: the tree's root `/` is the visitor's home, so `~` and `/` name the same folder. A cwd is
  * always a folder path from the tree ("/" or "/projects/").
  */
-import { siteFiles, siteTree, walkTree, type SiteDir, type SiteFile, type SiteNode } from "./tree";
+import { siteFiles, siteTree, walkTree, type SiteDir, type SiteNode } from "./tree";
 import { dirs, routes, sections, type Section } from "./paths";
 
 /** A node's own name: "/projects/opl-py.md" → "opl-py.md", "/projects/" → "projects/" */
@@ -72,9 +72,6 @@ export const sectionForDir = (dir: string): Section | undefined => sections.find
 
 /** Whether an href is one of the site's pages (the tree's file routes): in-app links navigate with the router. */
 export const isRoute = (href: string): boolean => href === routes.home || siteFiles().some((f) => f.route === href);
-
-/** A file with no human page or text yet; binary files are never printed */
-export const isBinary = (file: SiteFile): boolean => /\.pdf$/i.test(file.path);
 
 /** The longest prefix the strings share */
 export const commonPrefix = (words: string[]): string =>

@@ -4,17 +4,22 @@
  * outputs, llms.txt, agent-view nav, terminal, router, prerendered routes) walks this tree.
  */
 import { cvJson, cvJsonText, experienceIds, experienceModel, homeModel, postModel, postSlugs, projectIds, projectModel } from "./models";
-import { dirs, files, routes } from "./paths";
+import { cvMd, experienceMd, homeMd, llmsTxt, postMd, projectMd } from "./markdown";
+import { dirs, fileLabels, files, routes } from "./paths";
 
 export type SiteFile = {
   kind: "file";
   /** Where the file is served, e.g. "/experience/portswigger.md" */
   path: string;
+  /** What the file is, for listings (llms.txt): "CV", "Product Engineer, PortSwigger" */
+  title: string;
+  /** A one-line note on the file, for listings */
+  description?: string;
   /** The human page showing this file, if any */
   route?: string;
   /** The view model behind the file and its page */
   model?: () => unknown;
-  /** The file's contents, for files generated from the models */
+  /** The file's contents (Markdown, JSON, text). Every file has one except cv.pdf, a binary rendered by `render:cv`. */
   content?: () => string;
 };
 
@@ -29,41 +34,65 @@ export type SiteNode = SiteFile | SiteDir;
 
 const dir = (path: string, children: SiteNode[]): SiteDir => ({ kind: "dir", path, children });
 
+/** A model that must exist: the ids come from the same data, so a miss is a bug */
+const must = <T>(model: T | undefined, what: string): T => {
+  if (model === undefined) throw new Error(`[tree] No model for ${what}`);
+  return model;
+};
+
+const experienceFile = (id: string): SiteFile => {
+  const model = () => must(experienceModel(id), files.experience(id));
+  const m = model();
+  return {
+    kind: "file",
+    path: files.experience(id),
+    title: m.kind === "role" ? `${m.role}, ${m.company}` : `${m.degree}, ${m.institution}`,
+    description: m.period,
+    route: routes.experience(id),
+    model,
+    content: () => experienceMd(model())
+  };
+};
+
+const projectFile = (id: string): SiteFile => {
+  const model = () => must(projectModel(id), files.project(id));
+  const m = model();
+  return {
+    kind: "file",
+    path: files.project(id),
+    title: m.name,
+    description: m.description || undefined,
+    route: routes.project(id),
+    model,
+    content: () => projectMd(model())
+  };
+};
+
+const postFile = (slug: string): SiteFile => {
+  const model = () => must(postModel(slug), files.post(slug));
+  const m = model();
+  return {
+    kind: "file",
+    path: files.post(slug),
+    title: m.title,
+    description: m.description,
+    route: routes.post(slug),
+    model,
+    content: () => postMd(model())
+  };
+};
+
 export const siteTree = (): SiteDir =>
   dir(dirs.root, [
-    { kind: "file", path: files.index, route: routes.home, model: homeModel },
-    { kind: "file", path: files.llms },
-    { kind: "file", path: files.cvMd, route: routes.cv, model: cvJson },
-    { kind: "file", path: files.cvJson, model: cvJson, content: cvJsonText },
+    { kind: "file", path: files.index, title: fileLabels.index, route: routes.home, model: homeModel, content: () => homeMd(homeModel()) },
+    { kind: "file", path: files.llms, title: fileLabels.llms, content: () => llmsTxt(siteTree(), homeModel()) },
+    { kind: "file", path: files.cvMd, title: fileLabels.cvMd, route: routes.cv, model: cvJson, content: () => cvMd(cvJson()) },
+    { kind: "file", path: files.cvJson, title: fileLabels.cvJson, model: cvJson, content: cvJsonText },
     // Rendered from /cv by `render:cv` and committed under public/.
-    { kind: "file", path: files.cvPdf },
-    dir(
-      dirs.experience,
-      experienceIds().map((id) => ({
-        kind: "file",
-        path: files.experience(id),
-        route: routes.experience(id),
-        model: () => experienceModel(id)
-      }))
-    ),
-    dir(
-      dirs.projects,
-      projectIds().map((id) => ({
-        kind: "file",
-        path: files.project(id),
-        route: routes.project(id),
-        model: () => projectModel(id)
-      }))
-    ),
-    dir(
-      dirs.blog,
-      postSlugs().map((slug) => ({
-        kind: "file",
-        path: files.post(slug),
-        route: routes.post(slug),
-        model: () => postModel(slug)
-      }))
-    )
+    { kind: "file", path: files.cvPdf, title: fileLabels.cvPdf },
+    dir(dirs.experience, experienceIds().map(experienceFile)),
+    dir(dirs.projects, projectIds().map(projectFile)),
+    dir(dirs.blog, postSlugs().map(postFile))
   ]);
 
 /** Every node in the tree, depth first (directories before their children) */

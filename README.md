@@ -49,6 +49,18 @@ npm run prettier:fix
   `.vue` template holds copy (`src/no-copy-in-templates.test.ts`).
 - `/cv` shows the CV in the site's type on screen; print CSS turns it into the classic PDF layout that `render:cv` prints.
 
+### Agent view and files for agents
+
+- Every file in the tree is served at its path: `/index.md`, `/llms.txt` ([llmstxt.org](https://llmstxt.org)), `/cv.md`,
+  `/cv.json`, `/cv.pdf`, `/experience/<id>.md`, `/projects/<id>.md`, `/blog/<slug>.md`. The Markdown comes from pure
+  functions in `src/site/markdown.ts`; `postbuild` (`scripts/generate-agent-files.ts`) writes them into `dist/`.
+- The sidebar's **human / agent** switch (or `view agent|human` in the terminal) swaps the page for exactly the file an
+  agent receives, rendered by the same functions, with a Copy button; the sidebar index becomes the file tree. The
+  choice persists in `localStorage`.
+- Each page with a Markdown twin links it with `<link rel="alternate" type="text/markdown">`; `/` carries JSON-LD `Person`.
+  There is no `Accept: text/markdown` negotiation.
+- No contact details: agent outputs go through `publicCv()`.
+
 ### JSON -> Web CV
 
 - Displays cv.json dynamically using Vue.
@@ -69,7 +81,8 @@ for the full gating table and caveats.
 ### Interactive "Terminal"
 
 - The terminal icon by the name drops a terminal down from the top of the page; `Esc` or `exit` closes it
-- The site is a file system (`src/site/tree.ts`): `ls`, `cd`, `pwd`, `tree`, `cat` and `open` walk it, and Tab
+- The site is a file system (`src/site/tree.ts`): `ls`, `cd`, `pwd`, `tree`, `cat` (prints the file as served) and
+  `open` (its page, or its agent view if it has none) walk it; `view agent|human` switches the view. Tab
   completes commands, paths (relative to the current folder) and theme names. `cd projects` scrolls home to that section
 - Power-users can switch themes (`theme …`) and dev mode (`dev --enable`: a joke line and the joke projects)
 - Is quite fun (supposedly)

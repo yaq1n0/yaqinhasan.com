@@ -7,6 +7,8 @@ import { createSimpleCommands } from "@/data/terminal/SimpleCommands";
 import { createFileCommands, type Navigator } from "@/data/terminal/FileCommands";
 import { createDevCommands } from "@/data/terminal/DevCommands";
 import { createThemeCommands } from "@/data/terminal/ThemeCommands";
+import { createViewCommands } from "@/data/terminal/ViewCommands";
+import { useView } from "@/composables/useView";
 import { dirs, routes, sectionRoute } from "@/site/paths";
 import { KEEP_SCROLL } from "@/router";
 
@@ -16,6 +18,7 @@ export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void, e
   const router = useRouter();
   const { isDevMode } = useDevMode();
   const theme = useTheme();
+  const { view, showFile } = useView();
 
   /** The current folder, a path from siteTree() ("/" is home, `~`) */
   const cwd = ref<string>(dirs.root);
@@ -36,6 +39,7 @@ export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void, e
       else void router.push(sectionRoute(id));
     },
     route: (route) => void router.push(route),
+    agent: showFile,
     url: (url) => window.location.assign(url)
   };
 
@@ -43,6 +47,7 @@ export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void, e
     ...createSimpleCommands(addOutput, commands, clear),
     ...createFileCommands(addOutput, cwd, go),
     ...createThemeCommands(addOutput, theme),
+    ...createViewCommands(addOutput, view),
     ...createDevCommands(addOutput, isDevMode),
     { name: "exit", description: "Close the terminal", execute: exit }
   ]);

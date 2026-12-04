@@ -70,13 +70,17 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { useHead } from "@unhead/vue";
 import { useDevMode } from "@/composables/UseDevMode";
-import type { HomeModel } from "@/site/models";
+import { personJsonLd, type HomeModel } from "@/site/models";
 import { displayPath, sections, type SectionId } from "@/site/paths";
 
 /** The router passes the home model (siteTree: /index.md) and its file's path */
 const props = defineProps<{ model: HomeModel; file: string }>();
 const home = props.model;
+
+// schema.org Person, from the same model the page shows
+useHead({ script: [{ type: "application/ld+json", innerHTML: JSON.stringify(personJsonLd(home)) }] });
 
 const section = <Id extends SectionId>(id: Id) => sections.find((s) => s.id === id) as Extract<(typeof sections)[number], { id: Id }>;
 const about = section("about");
