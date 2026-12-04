@@ -1,42 +1,35 @@
 import type { Ref } from "vue";
+import { completeWord } from "../../site/shell";
 import type { Command, AddOutputFn } from "./Command";
 
-export function createDevCommands(addOutput: AddOutputFn, isDevMode: Ref<boolean>, toggleDevMode: () => void): Command[] {
+const USAGE = "usage: dev --enable | --disable | --status";
+
+/** Dev mode: a joke line atop the main column and the Joke projects; the prompt's user becomes `dev`. */
+export function createDevCommands(addOutput: AddOutputFn, isDevMode: Ref<boolean>): Command[] {
+  const status = () => addOutput("output", `dev mode ${isDevMode.value ? "on" : "off"}`);
+
   return [
     {
       name: "dev",
-      description: "Toggle developer mode (use --enable or --disable)",
+      description: "Developer mode (--enable, --disable, --status)",
+      complete: (args) => (args.length === 1 ? completeWord(args[0], ["--enable", "--disable", "--status"]) : { word: args.at(-1) ?? "", matches: [] }),
       execute: (args) => {
-        if (args.length === 0) {
-          addOutput("info", `Developer mode is currently: <strong>${isDevMode.value ? "ENABLED" : "DISABLED"}</strong>`);
-          addOutput("output", "Usage: dev --enable | dev --disable");
+        const flag = args[0]?.toLowerCase();
+        if (flag === "--enable" || flag === "-e") {
+          isDevMode.value = true;
+          return status();
+        }
+        if (flag === "--disable" || flag === "-d") {
+          isDevMode.value = false;
+          return status();
+        }
+        if (flag === "--status" || flag === "-s" || !flag) {
+          status();
+          if (!flag) addOutput("dim", USAGE);
           return;
         }
-
-        const flag = args[0].toLowerCase();
-
-        if (flag === "--enable" || flag === "-e") {
-          if (isDevMode.value) {
-            addOutput("info", "Developer mode is already enabled");
-          } else {
-            toggleDevMode();
-            addOutput("success", "✓ Developer mode ENABLED");
-            addOutput("info", "Additional developer content is now visible");
-          }
-        } else if (flag === "--disable" || flag === "-d") {
-          if (!isDevMode.value) {
-            addOutput("info", "Developer mode is already disabled");
-          } else {
-            toggleDevMode();
-            addOutput("success", "✓ Developer mode DISABLED");
-            addOutput("info", "Developer content hidden");
-          }
-        } else if (flag === "--status" || flag === "-s") {
-          addOutput("info", `Status: ${isDevMode.value ? "ENABLED" : "DISABLED"}`);
-        } else {
-          addOutput("error", `Unknown flag: ${flag}`);
-          addOutput("output", "Usage: dev --enable | dev --disable | dev --status");
-        }
+        addOutput("error", `dev: ${flag}: unknown flag`);
+        addOutput("dim", USAGE);
       }
     }
   ];

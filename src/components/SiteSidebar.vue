@@ -3,6 +3,7 @@
     <div class="who">
       <component :is="isHome ? 'h1' : 'p'" class="name">
         <button
+          ref="terminalIcon"
           type="button"
           class="ticon"
           :aria-expanded="terminalOpen"
@@ -81,6 +82,10 @@ const icons = Object.entries(iconFor).flatMap(([network, component]) => {
 });
 
 const view = ref<"human" | "agent">("human");
+
+// The layout returns focus here when the terminal closes.
+const terminalIcon = ref<HTMLButtonElement>();
+defineExpose({ focusTerminalIcon: () => terminalIcon.value?.focus() });
 
 // The index follows the scroll on the home page; elsewhere it marks the page's folder.
 const spy = useScrollSpy();

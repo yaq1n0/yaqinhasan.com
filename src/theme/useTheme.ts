@@ -34,18 +34,13 @@ function createTheme() {
     return true;
   };
 
-  const reset = () => {
-    state.value = { ...DEFAULT_THEME };
-  };
-
   return {
     state,
     palette: computed(() => state.value.palette),
     mode: computed<ThemeMode>(() => state.value.mode),
     palettes: PALETTES,
     setPalette,
-    setMode,
-    reset
+    setMode
   };
 }
 

@@ -1,56 +1,55 @@
 import type { useTheme } from "@/theme/useTheme";
+import { THEME_CONFIG } from "@/theme/ThemeConfig";
+import { completeWord } from "../../site/shell";
 import type { Command, AddOutputFn } from "./Command";
 
 type ThemeComposable = ReturnType<typeof useTheme>;
 
-const USAGE = "Usage: theme [list | <name> | mode light|dark|auto | reset]";
+const USAGE = "usage: theme list | <name> | neutral | mode light|dark|auto";
 
-function showStatus(theme: ThemeComposable, addOutput: AddOutputFn): void {
-  addOutput("info", `Theme: <strong>${theme.palette.value}</strong> | Mode: <strong>${theme.mode.value}</strong>`);
-  addOutput("output", USAGE);
-}
+/** The neutral theme, then every palette from palettes.ts */
+const themeNames = (theme: ThemeComposable) => [{ slug: THEME_CONFIG.neutral, name: "Neutral" }, ...theme.palettes];
 
-function listThemes(theme: ThemeComposable, addOutput: AddOutputFn): void {
-  const names = [{ slug: "neutral", name: "Neutral" }, ...theme.palettes];
-  names.forEach(({ slug, name }) => {
-    const marker = slug === theme.palette.value ? " (active)" : "";
-    addOutput("output", `  ${slug.padEnd(16)}${name}${marker}`);
-  });
-}
-
-function setMode(mode: string | undefined, theme: ThemeComposable, addOutput: AddOutputFn): void {
-  if (!mode || !theme.setMode(mode)) {
-    addOutput("error", "Valid modes: light, dark, auto");
-    return;
-  }
-  addOutput("success", `✓ Mode set to <strong>${mode}</strong>`);
-}
-
-function setPalette(name: string, theme: ThemeComposable, addOutput: AddOutputFn): void {
-  if (!theme.setPalette(name)) {
-    addOutput("error", `Unknown theme: ${name}. Use 'theme list' to see options.`);
-    return;
-  }
-  addOutput("success", `✓ Theme set to <strong>${name}</strong>`);
-}
-
+/** The theme engine (src/theme): visitors switch palettes and modes only here, and the choice persists. */
 export function createThemeCommands(addOutput: AddOutputFn, theme: ThemeComposable): Command[] {
+  const status = () => {
+    addOutput("output", `theme ${theme.palette.value}, mode ${theme.mode.value}`);
+    addOutput("dim", USAGE);
+  };
+
+  const list = () => {
+    for (const { slug, name } of themeNames(theme)) addOutput("output", `${slug === theme.palette.value ? "*" : " "} ${slug.padEnd(16)}${name}`);
+  };
+
+  const setMode = (mode: string | undefined) => {
+    if (!mode || !theme.setMode(mode)) return addOutput("error", `theme: mode must be one of ${THEME_CONFIG.modes.join(", ")}`);
+    addOutput("output", `Mode set to ${mode}`);
+  };
+
+  const setPalette = (name: string) => {
+    if (!theme.setPalette(name)) {
+      addOutput("error", `theme: ${name}: no such theme`);
+      return addOutput("dim", "Type 'theme list' for the themes");
+    }
+    addOutput("output", `Theme set to ${name}`);
+  };
+
   return [
     {
       name: "theme",
-      description: "Change the theme (list, <name>, mode light|dark|auto, reset)",
-      aliases: ["th"],
+      description: "Themes: list, <name>, mode light|dark|auto",
+      complete: (args) => {
+        const words = args.map((a) => a.toLowerCase());
+        if (words.length === 1) return completeWord(words[0], ["list", "mode", ...themeNames(theme).map((t) => t.slug)]);
+        if (words.length === 2 && words[0] === "mode") return completeWord(words[1], THEME_CONFIG.modes);
+        return { word: args.at(-1) ?? "", matches: [] };
+      },
       execute: (args) => {
         const [subcommand, value] = args.map((a) => a.toLowerCase());
-        if (!subcommand) return showStatus(theme, addOutput);
-        if (subcommand === "list") return listThemes(theme, addOutput);
-        if (subcommand === "mode") return setMode(value, theme, addOutput);
-        if (subcommand === "reset") {
-          theme.reset();
-          addOutput("success", "✓ Theme reset to neutral, mode auto");
-          return;
-        }
-        setPalette(subcommand, theme, addOutput);
+        if (!subcommand) return status();
+        if (subcommand === "list") return list();
+        if (subcommand === "mode") return setMode(value);
+        setPalette(subcommand);
       }
     }
   ];

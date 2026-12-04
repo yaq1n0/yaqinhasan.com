@@ -34,7 +34,8 @@ phone: env?.VITE_CV_PHONE || undefined,
 ```
 
 When those vars are unset, `basics.email` / `basics.phone` are `undefined` and every
-consumer omits them (web `/cv`, `cv.json`, `cv.pdf`, the Home "Email" button, terminal `whoami`).
+consumer omits them (web `/cv`, `cv.json`, `cv.pdf`). Nothing else shows them: the terminal's `whoami` reads `homeModel()`,
+which has no contact details.
 
 The CV (web `/cv` and both PDFs) also shows email, phone and location only while the
 `looking` flag in `src/data/featureFlags.ts` is on.

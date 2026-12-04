@@ -1,38 +1,37 @@
 <template>
-  <div class="terminal">
-    <div class="terminal-header">
-      <div class="terminal-title"><span class="terminal-icon">$</span><span>yaqinhasan.com/terminal</span></div>
-    </div>
-
-    <div ref="terminalBody" class="terminal-body">
-      <div class="terminal-output">
-        <div v-for="(line, index) in outputLines" :key="index" class="output-line">
-          <span v-if="line.type === 'command'" class="prompt">{{ prompt }}</span>
-
-          <!-- Congratulations, you can attack your own browser, big woop -->
-          <!-- eslint-disable-next-line vue/no-v-html -->
-          <span :class="[`output-${line.type}`]" v-html="line.content"></span>
-        </div>
-      </div>
-
-      <div class="terminal-input-line">
-        <span class="prompt">{{ prompt }}</span>
-        <input
-          ref="terminalInput"
-          v-model="currentInput"
-          type="text"
-          class="terminal-input"
-          placeholder="Type 'help' for available commands..."
-          spellcheck="false"
-          autocomplete="off"
-          @keydown.enter="handleExecuteCommand"
-          @keydown.up.prevent="navigateHistory('up')"
-          @keydown.down.prevent="navigateHistory('down')"
-          @keydown.tab.prevent="handleTab"
-        />
+  <!-- The design's top-drop terminal (.plan/design.html #term): output, then the prompt line -->
+  <section class="term" aria-label="Terminal" @click="focusFromClick">
+    <div ref="terminalBody" class="out" role="log" aria-live="polite">
+      <div v-for="(line, index) in outputLines" :key="index" :class="line.type">
+        <span v-if="line.prompt" class="ps">{{ `${line.prompt} ` }}</span>
+        <template v-for="(part, i) in line.parts" :key="i">
+          <template v-if="typeof part === 'string'">{{ part }}</template>
+          <router-link v-else-if="part.href && part.route" :to="part.href">{{ part.text }}</router-link>
+          <a v-else-if="part.href" :href="part.href">{{ part.text }}</a>
+          <span v-else :class="{ nowrap: part.nowrap }">{{ part.text }}</span>
+        </template>
       </div>
     </div>
-  </div>
+
+    <div class="line">
+      <label for="term-in" class="ps">{{ prompt }}</label>
+      <input
+        id="term-in"
+        ref="terminalInput"
+        v-model="currentInput"
+        type="text"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        @keydown.enter.prevent="handleExecuteCommand"
+        @keydown.up.prevent="navigateHistory('up')"
+        @keydown.down.prevent="navigateHistory('down')"
+        @keydown.tab.prevent="handleTab"
+      />
+      <!-- The design's "esc to close" hint, clickable so touch screens (no Esc key) can close it too -->
+      <button type="button" class="hint" @click.stop="emit('close')">esc to close</button>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -42,8 +41,10 @@ import { useTerminalCommands } from "@/composables/terminal/useTerminalCommands"
 import { useTerminalLogic } from "@/composables/terminal/useTerminalLogic";
 import { useTerminalHistory } from "@/composables/terminal/useTerminalHistory";
 import { useTerminalAutoComplete } from "@/composables/terminal/useTerminalAutoComplete";
+import { homeModel } from "@/site/models";
+import { promptPath } from "@/site/shell";
 
-defineEmits<{
+const emit = defineEmits<{
   close: [];
 }>();
 
@@ -51,211 +52,136 @@ const terminalBody = ref<HTMLElement | null>(null);
 const terminalInput = ref<HTMLInputElement | null>(null);
 const currentInput = ref("");
 
-// Output management (owns outputLines, addOutput, scrollToBottom)
-const { outputLines, addOutput, showWelcomeMessage } = useTerminalOutput(terminalBody);
-
-// Commands (consumes composables internally — no callback bag needed)
-const { commands, isDevMode } = useTerminalCommands(addOutput);
-
-// Execution engine
+const { outputLines, addOutput, addCommand, clear } = useTerminalOutput(terminalBody);
+const { commands, cwd, isDevMode } = useTerminalCommands(addOutput, clear, () => emit("close"));
 const { executeCommand } = useTerminalLogic(commands, addOutput);
-
-// Prompt derived from dev mode
-const prompt = computed(() => `guest@yaqin:~/${isDevMode.value ? "dev" : "user"}$`);
-
-// History navigation
 const { addToHistory, navigateHistory: navigateHistoryFn } = useTerminalHistory();
-
-// Auto-completion
 const { autoComplete } = useTerminalAutoComplete(commands, addOutput);
 
-function handleExecuteCommand() {
-  const input = currentInput.value.trim();
+// guest@yaqin:~/projects$ ; dev mode swaps the user for `dev` (dev@yaqin:~/projects$), since the path is now the cwd.
+const prompt = computed(() => `${isDevMode.value ? "dev" : "guest"}@yaqin:${promptPath(cwd.value)}$`);
 
-  if (!input) {
-    return;
-  }
-
-  // Add to history
-  addToHistory(input);
-
-  // Execute command
+function run(input: string) {
+  addCommand(prompt.value, input);
+  if (!input.trim()) return;
+  addToHistory(input.trim());
   executeCommand(input);
+}
 
-  // Clear input
+// Enter's default is prevented: `exit` moves focus to the terminal icon mid-keystroke, and the
+// keypress would otherwise click it and reopen the terminal.
+function handleExecuteCommand() {
+  const input = currentInput.value;
   currentInput.value = "";
+  run(input);
 }
 
 function navigateHistory(direction: "up" | "down") {
-  const historyValue = navigateHistoryFn(direction);
-  currentInput.value = historyValue;
+  currentInput.value = navigateHistoryFn(direction);
 }
 
 function handleTab() {
   const completion = autoComplete(currentInput.value);
-  if (completion) {
-    currentInput.value = completion;
-  }
+  if (completion !== null) currentInput.value = completion;
+}
+
+function focus() {
+  terminalInput.value?.focus({ preventScroll: true });
+}
+
+/** A click anywhere in the terminal focuses the input, unless it follows a link or selects text */
+function focusFromClick(e: MouseEvent) {
+  if ((e.target as HTMLElement).closest("a") || window.getSelection()?.toString()) return;
+  focus();
 }
 
 onMounted(() => {
-  // Show welcome message
-  showWelcomeMessage();
-
-  // Auto-focus input
-  terminalInput.value?.focus();
+  addOutput("dim", `${new URL(homeModel().url).host} terminal. Type help for commands.`);
+  run("whoami");
+  focus();
 });
 
-// Focus the terminal input
-function focus() {
-  terminalInput.value?.focus();
-}
-
-// Export for extensibility - other components can add commands
-defineExpose({
-  addCommand: () => {
-    // Note: Since commands is computed, we'd need to handle dynamic registration differently
-    // For now, this maintains the API but won't work with the current structure
-    console.warn("Dynamic command registration not yet supported with new architecture");
-  },
-  addOutput,
-  executeCommand: (cmd: string) => {
-    currentInput.value = cmd;
-    handleExecuteCommand();
-  },
-  focus
-});
+defineExpose({ focus, run });
 </script>
 
 <style scoped>
-.terminal {
-  font-family: var(--font-mono), "Courier New", monospace;
-  background: #1e1e1e;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  margin: 2rem 0;
-  max-width: 100%;
-  transition: all 0.3s ease;
+.term {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 12px max(5vw, 24px) 14px;
+  font: 13px/1.5 var(--font-mono);
+  animation: drop 0.18s ease-out;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .term {
+    animation: none;
+  }
 }
 
-.terminal-header {
-  background: #2d2d2d;
-  padding: 0.75rem 1rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #3d3d3d;
-  user-select: none;
-}
-
-.terminal-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #d4d4d4;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.terminal-icon {
-  color: var(--color-accent, #4ec9b0);
-  font-weight: bold;
-}
-
-.terminal-controls {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.terminal-body {
-  padding: 1rem;
-  max-height: 500px;
+.out {
+  max-height: min(16em, 40vh);
   overflow-y: auto;
-  background: #1e1e1e;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.out .nowrap {
+  white-space: nowrap;
+}
+.out .dim {
+  color: var(--mute);
+}
+.out .error {
+  color: light-dark(#b00020, #ff8a80);
 }
 
-.terminal-output {
-  margin-bottom: 0.5rem;
+.ps {
+  color: var(--mute);
 }
-
-.output-line {
+.line {
   display: flex;
-  margin-bottom: 0.25rem;
-  line-height: 1.6;
-  word-wrap: break-word;
+  gap: 0.6ch;
+  align-items: baseline;
+}
+.hint {
+  all: unset;
+  cursor: pointer;
+  color: var(--mute);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.hint:hover {
+  color: var(--ink);
+}
+.hint:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.term:focus-within .line .ps {
+  color: var(--accent);
 }
 
-.prompt {
-  color: var(--color-accent, #4ec9b0);
-  margin-right: 0.5rem;
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.output-command {
-  color: #d4d4d4;
-}
-
-.output-output {
-  color: #cccccc;
-}
-
-.output-error {
-  color: #f48771;
-}
-
-.output-success {
-  color: #89d185;
-}
-
-.output-info {
-  color: #569cd6;
-}
-
-.terminal-input-line {
-  display: flex;
-  align-items: center;
-}
-
-.terminal-input {
+input {
   flex: 1;
+  min-width: 0;
+  font: inherit;
+  /* 16px stops iOS zooming into the field */
+  font-size: 16px;
+  color: var(--ink);
   background: transparent;
-  border: none;
+  border: 0;
+  padding: 0.2em 0;
   outline: none;
-  color: #d4d4d4;
-  font-family: inherit;
-  font-size: 0.9rem;
-  caret-color: var(--color-accent, #4ec9b0);
-}
-
-.terminal-input::placeholder {
-  color: #666;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .terminal {
-    margin: 1rem 0;
-    border-radius: 4px;
-  }
-
-  .terminal-body {
-    max-height: 400px;
-    padding: 0.75rem;
-  }
-
-  .terminal-header {
-    padding: 0.5rem 0.75rem;
-  }
-
-  .terminal-title {
-    font-size: 0.8rem;
-  }
-
-  .terminal-input,
-  .output-line {
-    font-size: 0.85rem;
-  }
+  caret-color: var(--accent);
 }
 </style>

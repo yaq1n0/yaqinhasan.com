@@ -1,27 +1,20 @@
 import type { Ref } from "vue";
 import type { Command, AddOutputFn } from "@/data/terminal/Command";
 
+/** Finds a command by name or alias */
+export const findCommand = (commands: Command[], name: string): Command | undefined => commands.find((cmd) => cmd.name === name || cmd.aliases?.includes(name));
+
 export function useTerminalLogic(commands: Ref<Command[]>, addOutput: AddOutputFn) {
   function executeCommand(input: string): void {
-    const trimmedInput = input.trim();
+    const [name, ...args] = input.trim().split(/\s+/);
+    if (!name) return;
 
-    if (!trimmedInput) {
-      return;
-    }
-
-    addOutput("command", trimmedInput);
-
-    const parts = trimmedInput.split(/\s+/);
-    const cmdName = parts[0].toLowerCase();
-    const args = parts.slice(1);
-
-    const command = commands.value.find((cmd) => cmd.name === cmdName || cmd.aliases?.includes(cmdName));
-
+    const command = findCommand(commands.value, name.toLowerCase());
     if (command) {
-      command.execute(args);
+      void command.execute(args);
     } else {
-      addOutput("error", `Command not found: ${cmdName}`);
-      addOutput("output", "Type 'help' for available commands");
+      addOutput("error", `${name}: command not found`);
+      addOutput("dim", "Type 'help' for commands");
     }
   }
 

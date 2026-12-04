@@ -5,7 +5,7 @@
 @import "tailwindcss/preflight" layer(base);
 @import "tailwindcss/utilities" layer(utilities);
 
-/* `static`: emit every variable, because scoped styles and terminal HTML use them through var() */
+/* `static`: emit every variable, because scoped styles use them through var() */
 @theme static {
   /* Theme tokens. Values: the neutral theme in :root below; palette themes set them inline on <html> (src/theme/). */
   --color-bg: var(--bg);
@@ -14,21 +14,6 @@
   --color-mute: var(--mute);
   --color-rule: var(--rule);
   --color-accent: var(--accent);
-
-  /* Old token names, mapped onto the tokens so pages not yet migrated still render. Delete once unused. */
-  --color-bg-primary: var(--bg);
-  --color-bg-secondary: var(--surface);
-  --color-bg-tertiary: var(--rule);
-  --color-text-primary: var(--ink);
-  --color-text-secondary: var(--mute);
-  --color-accent-light: var(--accent);
-  --color-accent-dark: var(--accent);
-  --color-accent-translucent: color-mix(in srgb, var(--accent) 15%, transparent);
-  --color-border: var(--rule);
-  --color-border-light: var(--rule);
-
-  /* Dev-mode highlight (static, not themed) */
-  --color-dev-highlight: #9c27b0;
 
   /* Typography: Inter for the page, IBM Plex Mono for paths, code and the terminal (self-hosted via @fontsource, imported in main.ts) */
   --font-sans: "Inter Variable", Inter, system-ui, sans-serif;

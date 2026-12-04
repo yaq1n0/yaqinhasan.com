@@ -1,60 +1,42 @@
 import type { Ref } from "vue";
 import type { Command, AddOutputFn } from "./Command";
-import { files } from "../../site/paths";
-import { cvData } from "../cvData";
-import { profile } from "../profile";
+import { homeModel } from "../../site/models";
+import { isRoute } from "../../site/shell";
 
-export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Command[]>): Command[] {
+export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Command[]>, clear: () => void): Command[] {
   return [
     {
       name: "help",
       description: "Display available commands",
       aliases: ["man", "?"],
       execute: () => {
-        addOutput("info", "<strong>Available Commands:</strong>");
-        addOutput("output", "");
-
         allCommands.value.forEach((cmd) => {
           const cmdName = cmd.aliases ? `${cmd.name} (${cmd.aliases.join(", ")})` : cmd.name;
-          addOutput("output", `  <strong>${cmdName.padEnd(25)}</strong> ${cmd.description}`);
+          addOutput("output", `  ${cmdName.padEnd(22)}${cmd.description}`);
         });
-
-        addOutput("output", "");
-        addOutput("info", "Use arrow keys (↑/↓) to navigate command history");
-        addOutput("info", "Press TAB for command suggestions");
+        addOutput("dim", "↑/↓ for history, Tab to complete commands, paths and themes");
       }
     },
     {
       name: "clear",
-      description: "Clear the terminal screen",
+      description: "Clear the screen",
       aliases: ["cls"],
-      execute: () => {
-        addOutput("info", "__CLEAR__");
-      }
+      execute: clear
     },
     {
       name: "whoami",
-      description: "Display site owner information + contact details",
+      description: "Who runs this site",
       execute: () => {
-        addOutput("output", `<strong>${profile.name}</strong>`);
-        addOutput("output", "");
-        // Email only shows when contact info is present (see cvData / .env.local).
-        const email = cvData.basics?.email;
-        if (email) {
-          addOutput("output", `  Email:    <a href="mailto:${email}" style="color: var(--color-accent);">${email}</a>`);
-        }
-        for (const p of profile.profiles) {
-          addOutput(
-            "output",
-            `  ${(p.network + ":").padEnd(9)} <a href="${p.url}" style="color: var(--color-accent);">${p.url.replace(/^https?:\/\//, "")}</a>`
-          );
-        }
-        addOutput("output", `  CV: <a href="${files.cvPdf}" style="color: var(--color-accent);">Download CV</a>`);
+        const home = homeModel();
+        addOutput("output", home.name);
+        addOutput("dim", `${home.role}, ${home.location}`);
+        for (const link of home.links)
+          addOutput("output", [`  ${link.label.padEnd(10)}`, { text: link.href.replace(/^https?:\/\//, ""), href: link.href, route: isRoute(link.href) }]);
       }
     },
     {
       name: "echo",
-      description: "Print arguments to the terminal",
+      description: "Print arguments",
       execute: (args) => {
         addOutput("output", args.join(" "));
       }

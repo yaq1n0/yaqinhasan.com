@@ -1,13 +1,12 @@
 <template>
   <div class="site">
-    <!-- The terminal drops down across the top of the page; Esc closes it -->
+    <!-- The terminal drops down across the top of the page; Esc and `exit` close it. Mounted on first
+         open (client only), then kept, so its output, history and cwd survive closing. -->
     <div class="tdrop" :class="{ open: terminalOpen }" @keydown.esc="closeTerminal">
-      <div v-if="terminalOpen" id="terminal" class="tdrop-inner">
-        <dev-terminal ref="terminal" />
-      </div>
+      <dev-terminal v-if="terminalMounted" v-show="terminalOpen" id="terminal" ref="terminal" @close="closeTerminal" />
     </div>
 
-    <site-sidebar :terminal-open="terminalOpen" @toggle-terminal="toggleTerminal" />
+    <site-sidebar ref="sidebar" :terminal-open="terminalOpen" @toggle-terminal="toggleTerminal" />
 
     <main id="main" class="main">
       <p v-if="joke" class="joke">{{ joke }}</p>
@@ -29,19 +28,25 @@ const home = homeModel();
 const footer = `${home.name} · ${home.location}`;
 
 const terminalOpen = ref(false);
+const terminalMounted = ref(false);
 const terminal = ref<InstanceType<typeof DevTerminal>>();
+const sidebar = ref<InstanceType<typeof SiteSidebar>>();
 
-const toggleTerminal = async () => {
-  terminalOpen.value = !terminalOpen.value;
-  if (terminalOpen.value) {
-    await nextTick();
-    terminal.value?.focus();
-  }
+// Focus moves into the terminal's input on open and back to the terminal icon on close.
+const openTerminal = async () => {
+  terminalMounted.value = true;
+  terminalOpen.value = true;
+  await nextTick();
+  terminal.value?.focus();
 };
 
 const closeTerminal = () => {
+  if (!terminalOpen.value) return;
   terminalOpen.value = false;
+  sidebar.value?.focusTerminalIcon();
 };
+
+const toggleTerminal = () => (terminalOpen.value ? closeTerminal() : openTerminal());
 
 // Dev mode lives in sessionStorage, so it's known only on the client: show its joke after mount,
 // so the hydrated page matches the prerendered HTML.
@@ -96,27 +101,6 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
 .tdrop.open {
   border-bottom: 1px solid var(--rule);
   pointer-events: auto;
-}
-.tdrop-inner {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 0 max(5vw, 24px);
-  animation: drop 0.18s ease-out;
-}
-@keyframes drop {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tdrop-inner {
-    animation: none;
-  }
 }
 
 @media (max-width: 900px) {

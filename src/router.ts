@@ -54,8 +54,12 @@ const hashTop = (hash: string): number | undefined => {
   return el.getBoundingClientRect().top + window.scrollY - margin;
 };
 
+/** History state flag: the navigation leaves the scroll to the caller (the terminal's `cd ~` scrolls smoothly itself) */
+export const KEEP_SCROLL = "keepScroll";
+
 export const scrollBehavior: RouterScrollBehavior = (to, _from, savedPosition) => {
   if (savedPosition) return savedPosition;
+  if ((window.history.state as Record<string, unknown> | null)?.[KEEP_SCROLL]) return false;
   if (to.hash) {
     const top = hashTop(to.hash);
     if (top !== undefined) return { top };

@@ -60,17 +60,18 @@ npm run prettier:fix
 
 Contact details are never committed to the repo or shipped on the deployed site. `cvData.ts`
 reads them from `VITE_CV_EMAIL` / `VITE_CV_PHONE`, which you set in a **gitignored `.env.local`**
-(see `.env.example`). With those vars unset, every consumer (web CV, `cv.json`, `cv.pdf`,
-terminal `whoami`) simply omits them. The live site is scrubbed by default and
+(see `.env.example`). With those vars unset, every consumer (web CV, `cv.json`, `cv.pdf`)
+simply omits them. The live site is scrubbed by default and
 only shows contact info if those env vars are explicitly added to the Workers Builds build variables. See
 [`scripts/SCRIPTS.md`](scripts/SCRIPTS.md#contact-info-gating-email-and-phone)
 for the full gating table and caveats.
 
 ### Interactive "Terminal"
 
-- Allows users to interact with the website via a "terminal" interface
-- Allows power-users to configure things like dev-mode and themes
-- Unix commands for navigating the site
+- The terminal icon by the name drops a terminal down from the top of the page; `Esc` or `exit` closes it
+- The site is a file system (`src/site/tree.ts`): `ls`, `cd`, `pwd`, `tree`, `cat` and `open` walk it, and Tab
+  completes commands, paths (relative to the current folder) and theme names. `cd projects` scrolls home to that section
+- Power-users can switch themes (`theme …`) and dev mode (`dev --enable`: a joke line and the joke projects)
 - Is quite fun (supposedly)
 
 ### Theme System
