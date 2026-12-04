@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { cvJson, homeModel, isUsableDescription, publicCv, roleTitle, yearPeriod } from "./models";
+import { cvJson, homeModel, isUsableDescription, publicCv, roleTitle, routes, yearPeriod } from "./models";
+import { fullExperiences } from "@/data/experience/experienceHelpers";
 import { curated } from "@/data/projects/curated";
 import { projectOverrides } from "@/data/projects/projectOverrides";
 import { fullProjects } from "@/data/projects/projectHelpers";
@@ -73,7 +74,10 @@ describe("publicCv", () => {
   it("cv.json carries no contact details and none of the profile's prose", () => {
     const basics = cvJson().basics ?? {};
     expect(Object.keys(basics)).toEqual(["name", "url", "location", "profiles"]);
-    expect(JSON.stringify(cvJson())).not.toContain(profile.lookingLine);
+    const json = JSON.stringify(cvJson());
+    expect(json).not.toContain(profile.lookingLine);
+    expect(json).not.toContain(profile.blurb);
+    for (const p of homeModel().about) expect(json).not.toContain(p);
   });
 });
 
@@ -85,7 +89,37 @@ describe("home model copy", () => {
     expect(isUsableDescription(description)).toBe(true);
   });
 
-  it.todo("every role has a summary");
+  const roleHrefs = new Set(fullExperiences.map((e) => routes.experience(e.id)));
+  const roles = home.experience.filter((e) => roleHrefs.has(e.href));
+
+  it("lists every role", () => {
+    expect(roles).toHaveLength(fullExperiences.length);
+  });
+
+  it.each(roles.map((r) => [r.company, r.summary]))("%s has a usable summary", (_company, summary) => {
+    expect(isUsableDescription(summary)).toBe(true);
+  });
+
+  it("has a blurb and About text", () => {
+    expect(home.blurb.trim()).not.toBe("");
+    expect(home.about.length).toBeGreaterThan(0);
+    for (const p of home.about) expect(p.trim()).not.toBe("");
+  });
+
+  it("About takes its facts from the data, not retyped", () => {
+    const about = home.about.join("\n");
+    expect(about).toContain(home.company);
+    expect(about).toContain(profile.location.city);
+    expect(about).toContain(home.title.toLowerCase());
+    expect(about).not.toMatch(/\$\{|undefined/);
+  });
+
+  it("About writes job titles as prose, keeping acronyms and the right article", () => {
+    const about = (title: string) => profile.about({ title, company: "Acme", city: "Leeds" })[0];
+    expect(about("Product Engineer")).toContain("I'm a product engineer in Leeds.");
+    expect(about("AI Engineer")).toContain("I'm an AI engineer in Leeds.");
+    expect(about("Engineer")).toContain("I'm an engineer in Leeds.");
+  });
 
   it("exposes display fields only", () => {
     const text = JSON.stringify(home);

@@ -169,7 +169,7 @@ export const homeModel = (): HomeModel => {
     address: { city, countryCode },
     profiles: profile.profiles,
     blurb: profile.blurb,
-    about: profile.about,
+    about: profile.about({ title, company: current.company, city }),
     looking: looking ? profile.lookingLine : null,
     experience: [...fullExperiences.map(experienceItem), ...education().map(educationItem)],
     projects: {
