@@ -1,6 +1,6 @@
 import type { BaseExperience } from "@/data/models/Experience";
 
-/** Source-of-truth experience data. Tags drive the carousel filter on ExperiencePage. */
+/** Source-of-truth experience data. Highlights carry tags (ordered by TAG_ORDER in experienceHelpers). */
 export const experiences: BaseExperience[] = [
   {
     id: "portswigger",

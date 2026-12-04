@@ -1,97 +1,97 @@
 <template>
-  <main v-if="post" class="max-w-[750px] mx-auto pt-8 px-4 pb-16 sm:pt-12 sm:px-6">
-    <router-link to="/blog" class="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-accent transition-colors duration-fast mb-6">
-      <font-awesome-icon icon="arrow-left" size="xs" />
-      Back to Blog
-    </router-link>
+  <article>
+    <file-breadcrumb :path="file" />
 
-    <article>
-      <header class="mb-8">
-        <h1 class="text-3xl font-bold text-accent-light m-0 leading-tight max-sm:text-2xl">{{ post.title }}</h1>
-        <div class="flex items-center gap-3 mt-3 text-sm text-text-secondary">
-          <time :datetime="post.date">{{ formattedDate }}</time>
-          <span>&middot;</span>
-          <span>{{ post.readingTime }} min read</span>
-        </div>
-        <div v-if="post.tags.length" class="flex flex-wrap gap-1.5 mt-3">
-          <router-link
-            v-for="tag in post.tags"
-            :key="tag"
-            :to="{ name: 'blog', query: { tag } }"
-            class="text-xs py-0.5 px-2 rounded bg-accent-translucent text-accent-light whitespace-nowrap hover:bg-accent hover:text-bg-primary transition-colors duration-fast"
-          >
-            {{ tag }}
-          </router-link>
-        </div>
-        <img v-if="post.coverImage" :src="post.coverImage" :alt="post.title" class="w-full rounded-xl mt-6 object-cover max-h-[400px]" />
-      </header>
+    <header class="head">
+      <h1 class="page-h1">{{ model.title }}</h1>
+      <p class="page-mute meta">
+        <time :datetime="model.date">{{ formattedDate }}</time>
+        <span aria-hidden="true"> · </span>
+        <span>{{ model.readingTime }} min read</span>
+      </p>
+      <p v-if="model.tags.length" class="page-mute tags">{{ model.tags.join(" · ") }}</p>
+      <img v-if="model.coverImage" :src="model.coverImage" alt="" class="cover" />
+    </header>
 
-      <div class="prose blog-prose max-w-none" v-html="post.htmlContent" />
-    </article>
+    <!-- Rendered at build time from content/blog (gen:blog), not user input -->
+    <!-- eslint-disable-next-line vue/no-v-html -->
+    <div class="prose" v-html="model.htmlContent" />
 
-    <nav v-if="prevPost || nextPost" class="mt-12 pt-6 border-t border-border-light flex justify-between gap-4">
-      <router-link
-        v-if="prevPost"
-        :to="`/blog/${prevPost.slug}`"
-        class="flex items-center gap-2 text-sm text-text-secondary hover:text-accent transition-colors duration-fast"
-      >
-        <font-awesome-icon icon="arrow-left" size="xs" />
-        <span class="line-clamp-1">{{ prevPost.title }}</span>
-      </router-link>
-      <div v-else />
-      <router-link
-        v-if="nextPost"
-        :to="`/blog/${nextPost.slug}`"
-        class="flex items-center gap-2 text-sm text-text-secondary hover:text-accent transition-colors duration-fast text-right"
-      >
-        <span class="line-clamp-1">{{ nextPost.title }}</span>
-        <font-awesome-icon icon="arrow-right" size="xs" />
-      </router-link>
+    <nav v-if="prev || next" class="pager" aria-label="More posts">
+      <router-link v-if="prev" :to="prev.href" class="prev">{{ prev.title }}</router-link>
+      <span v-else />
+      <router-link v-if="next" :to="next.href" class="next">{{ next.title }}</router-link>
     </nav>
-  </main>
-
-  <main v-else class="max-w-[750px] mx-auto pt-8 px-4 pb-16 sm:pt-12 sm:px-6 text-center">
-    <h1 class="text-2xl font-bold text-text-primary">Post not found</h1>
-    <p class="mt-2 text-text-secondary">The blog post you're looking for doesn't exist.</p>
-    <router-link to="/blog" class="inline-block mt-4 text-accent hover:text-accent-light transition-colors duration-fast"> Back to Blog </router-link>
-  </main>
+  </article>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useRoute } from "vue-router";
 import { useHead } from "@unhead/vue";
-import { blogPosts, blogPostsBySlug } from "@/data/blog/blogPosts";
+import FileBreadcrumb from "@/components/FileBreadcrumb.vue";
+import { homeModel, type PostModel } from "@/site/models";
+import { routes } from "@/site/paths";
 
-const route = useRoute();
-const slug = computed(() => route.params.slug as string);
-const post = computed(() => blogPostsBySlug[slug.value]);
+/** A blog post; the router passes its model and its file's path (siteTree) */
+const props = defineProps<{ model: PostModel; file: string }>();
 
-const currentIndex = computed(() => blogPosts.findIndex((p) => p.slug === slug.value));
-const prevPost = computed(() => (currentIndex.value > 0 ? blogPosts[currentIndex.value - 1] : null));
-const nextPost = computed(() => (currentIndex.value < blogPosts.length - 1 ? blogPosts[currentIndex.value + 1] : null));
+// Posts in home order (newest first): prev is the newer one, next the older.
+const posts = homeModel().posts;
+const index = computed(() => posts.findIndex((p) => p.href === routes.post(props.model.slug)));
+const prev = computed(() => (index.value > 0 ? posts[index.value - 1] : null));
+const next = computed(() => (index.value >= 0 && index.value < posts.length - 1 ? posts[index.value + 1] : null));
 
-const formattedDate = computed(() => {
-  if (!post.value) return "";
-  const d = new Date(post.value.date + "T00:00:00");
-  return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-});
+/** "2026-03-30" → "30 March 2026", the same on the server and in every time zone */
+const formattedDate = computed(() =>
+  new Date(`${props.model.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+);
 
+// A computed head: the router reuses this component between posts, so the props change in place.
 useHead(
-  computed(() => {
-    if (!post.value) return { title: "Post Not Found | Yaqin Hasan" };
-    return {
-      title: `${post.value.title} | Yaqin Hasan`,
-      meta: [
-        { name: "description", content: post.value.description },
-        { property: "og:title", content: post.value.title },
-        { property: "og:description", content: post.value.description },
-        { property: "og:type", content: "article" },
-        ...(post.value.coverImage ? [{ property: "og:image", content: post.value.coverImage }] : []),
-        { property: "article:published_time", content: post.value.date },
-        ...post.value.tags.map((tag) => ({ property: "article:tag", content: tag }))
-      ]
-    };
-  })
+  computed(() => ({
+    title: props.model.title,
+    meta: [
+      { name: "description", content: props.model.description },
+      { property: "og:title", content: props.model.title },
+      { property: "og:description", content: props.model.description },
+      { property: "og:type", content: "article" },
+      ...(props.model.coverImage ? [{ property: "og:image", content: props.model.coverImage }] : []),
+      { property: "article:published_time", content: props.model.date },
+      ...props.model.tags.map((tag) => ({ property: "article:tag", content: tag }))
+    ]
+  }))
 );
 </script>
+
+<style scoped>
+.head {
+  margin-bottom: 32px;
+}
+.meta {
+  margin-top: 4px;
+}
+.cover {
+  width: 100%;
+  margin-top: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  max-height: 400px;
+}
+.pager {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.prev::before {
+  content: "← ";
+}
+.next {
+  text-align: right;
+}
+.next::after {
+  content: " →";
+}
+</style>

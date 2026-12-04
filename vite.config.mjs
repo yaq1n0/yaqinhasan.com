@@ -7,15 +7,6 @@ import { fileURLToPath, URL } from "node:url";
 import fs from "fs";
 import path from "path";
 
-function getBlogSlugs() {
-  const blogDir = path.resolve(process.cwd(), "content/blog");
-  if (!fs.existsSync(blogDir)) return [];
-  return fs
-    .readdirSync(blogDir)
-    .filter((f) => f.endsWith(".md"))
-    .map((f) => f.replace(/\.md$/, ""));
-}
-
 function hasBlogImages() {
   const imagesDir = path.resolve(process.cwd(), "content/blog/images");
   if (!fs.existsSync(imagesDir)) return false;
@@ -38,10 +29,10 @@ export default defineConfig({
   ssgOptions: {
     script: "async",
     formatting: "minify",
+    // Prerender every static route. src/router.ts builds one route per file page by walking siteTree()
+    // (plus the folder redirects), so this list is the tree; only the catch-all 404 route is dropped.
     includedRoutes(paths) {
-      const blogSlugs = getBlogSlugs();
-      const blogRoutes = blogSlugs.map((slug) => `/blog/${slug}`);
-      return [...paths.filter((p) => !p.includes(":")), ...blogRoutes];
+      return paths.filter((p) => !p.includes(":"));
     },
     onFinished() {
       // Copy pre-rendered index.html as 404.html. Cloudflare serves it for unknown paths with a
@@ -64,16 +55,6 @@ export default defineConfig({
   publicDir: "public",
   build: {
     assetsInlineLimit: 0,
-    rollupOptions: {
-      output: {
-        manualChunks: (id) => {
-          if (id.includes("/node_modules/vue/") || id.includes("/node_modules/vue-router/")) return "vue";
-          if (id.includes("/node_modules/swiper/")) return "swiper";
-          if (id.includes("/node_modules/@vueuse/")) return "vueuse";
-          if (id.includes("/node_modules/@fortawesome/")) return "fontawesome";
-        }
-      }
-    },
     outDir: "dist"
   },
   test: {

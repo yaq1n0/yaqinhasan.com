@@ -32,3 +32,26 @@ export const routes = {
   project: (id: string) => `${dirs.projects}${id}`,
   post: (slug: string) => `${dirs.blog}${slug}`
 } as const;
+
+/** The home page's sections, in order: the sidebar index, the home page and the folder redirects read this. */
+export const sections = [
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience", dir: dirs.experience },
+  { id: "projects", label: "Projects", dir: dirs.projects },
+  { id: "writing", label: "Writing", dir: dirs.blog }
+] as const;
+
+export type Section = (typeof sections)[number];
+export type SectionId = Section["id"];
+
+/** A home section's URL, e.g. "/#projects" */
+export const sectionRoute = (id: SectionId): string => `${routes.home}#${id}`;
+
+/** A folder as shown to people: "/experience/" → "~/experience/" */
+export const displayPath = (path: string): string => `~${path}`;
+
+/** The section that holds a page's folder ("/projects/opl-py" → projects), if any */
+export const sectionForRoute = (route: string): Section | undefined => sections.find((s) => "dir" in s && route.startsWith(s.dir));
+
+/** The folder's own URL ("/projects/" → "/projects"), which redirects to its home section */
+export const dirRoute = (dir: string): string => dir.replace(/\/$/, "");

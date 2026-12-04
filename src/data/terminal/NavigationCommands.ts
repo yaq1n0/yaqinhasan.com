@@ -1,8 +1,7 @@
-import type { Ref } from "vue";
 import type { Router, RouteLocationNormalizedLoaded } from "vue-router";
 import type { Command, AddOutputFn } from "./Command";
 
-export function createNavigationCommands(addOutput: AddOutputFn, router: Router, route: RouteLocationNormalizedLoaded, isDevMode: Ref<boolean>): Command[] {
+export function createNavigationCommands(addOutput: AddOutputFn, router: Router, route: RouteLocationNormalizedLoaded): Command[] {
   return [
     {
       name: "ls",
@@ -13,14 +12,6 @@ export function createNavigationCommands(addOutput: AddOutputFn, router: Router,
         addOutput("output", "  <span style='color: var(--color-accent);'>home</span>         Home Page");
         addOutput("output", "  <span style='color: var(--color-accent);'>experience</span>   Professional Experience");
         addOutput("output", "  <span style='color: var(--color-accent);'>projects</span>    Personal Projects ");
-
-        if (isDevMode.value) {
-          addOutput("output", "");
-          addOutput("output", "  <span style='color: var(--color-dev-highlight);'>debug</span>        Debug page [dev]");
-          addOutput("output", "  <span style='color: var(--color-dev-highlight);'>debug-carousel</span> Carousel debug [dev]");
-        } else {
-          addOutput("output", "<span style='opacity: 0.5;'>Use 'dev --enable' to show developer pages</span>");
-        }
       }
     },
     {
@@ -40,10 +31,6 @@ export function createNavigationCommands(addOutput: AddOutputFn, router: Router,
         }
 
         const validPaths = ["/", "/home", "/experience", "/projects"];
-
-        if (isDevMode.value) {
-          validPaths.push("/debug", "/debug-carousel");
-        }
 
         if (path === "/home") {
           path = "/";

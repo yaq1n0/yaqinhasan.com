@@ -5,7 +5,7 @@ export type CVExperience = NonNullable<CV["work"]>[number];
 
 // --- Rich experience types for the website pipeline ---
 
-/** Tag categories for filtering highlights via carousel navigation */
+/** Tag categories for grouping highlights */
 export type HighlightTag = "Featured" | "AI" | "Backend" | "Integrations" | "Infra" | "DevOps" | "Mentoring";
 
 /** A single highlight with tags for filtering/grouping */

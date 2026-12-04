@@ -1,22 +1,54 @@
 <template>
-  <section class="text-center mb-6">
-    <h1 class="text-xl sm:text-2xl md:text-3xl text-accent m-0">Professional Experience</h1>
-  </section>
+  <article>
+    <file-breadcrumb :path="file" />
 
-  <div class="flex flex-col px-6 mb-8 gap-8">
-    <div v-if="looking" class="bg-bg-secondary rounded-lg p-6 max-sm:p-3 border-l-4 border-accent-light">
-      <p class="text-base text-accent-light flex items-center gap-6 leading-relaxed max-sm:text-sm max-sm:flex-col max-sm:text-center max-sm:gap-2">
-        <font-awesome-icon :icon="['fas', 'circle-exclamation']" class="text-accent-light text-2xl shrink-0" />
-        Looking for my next role!
-      </p>
-    </div>
+    <template v-if="model.kind === 'role'">
+      <header>
+        <div class="page-row">
+          <h1 class="page-h1">{{ model.company }}</h1>
+          <span class="page-when">{{ model.dates }}</span>
+        </div>
+        <p class="page-mute">{{ model.role }}</p>
+        <p v-if="model.summary" class="page-desc">{{ model.summary }}</p>
+      </header>
+      <ul class="page-bullets body">
+        <li v-for="(bullet, i) in model.bullets" :key="i">{{ bullet }}</li>
+      </ul>
+    </template>
 
-    <experience-card v-for="ex in fullExperiences" :key="ex.id" :experience="ex" />
-  </div>
+    <template v-else>
+      <header>
+        <div class="page-row">
+          <h1 class="page-h1">{{ model.institution }}</h1>
+          <span class="page-when">{{ model.period }}</span>
+        </div>
+        <p class="page-mute">{{ model.degree }}</p>
+      </header>
+      <section v-if="model.courses.length" class="body">
+        <h2 class="page-h2">Courses</h2>
+        <ul class="page-bullets">
+          <li v-for="course in model.courses" :key="course">{{ course }}</li>
+        </ul>
+      </section>
+    </template>
+  </article>
 </template>
 
 <script setup lang="ts">
-import { fullExperiences } from "@/data/experience/experienceHelpers";
-import ExperienceCard from "@/components/ExperienceCard.vue";
-import { looking } from "@/data/featureFlags";
+import { computed } from "vue";
+import { useHead } from "@unhead/vue";
+import FileBreadcrumb from "@/components/FileBreadcrumb.vue";
+import type { ExperienceModel } from "@/site/models";
+
+/** A role or education entry; the router passes its model and its file's path (siteTree) */
+const props = defineProps<{ model: ExperienceModel; file: string }>();
+
+// A computed head: the router reuses this component between experience pages, so the props change in place.
+useHead(computed(() => ({ title: props.model.kind === "role" ? props.model.company : props.model.institution })));
 </script>
+
+<style scoped>
+.body {
+  margin-top: 32px;
+}
+</style>

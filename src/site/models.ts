@@ -190,6 +190,9 @@ export const homeModel = (): HomeModel => {
   };
 };
 
+/** The site's meta description: who, what and where, then the blurb. Derived, so it can't drift from the data. */
+export const siteDescription = (home: HomeModel): string => `${home.name}, ${home.role}, ${home.location}. ${home.blurb}`;
+
 // --- File pages ----------------------------------------------------------------------------
 
 export type RoleModel = {
@@ -273,6 +276,7 @@ export type PostModel = {
   description: string;
   tags: string[];
   readingTime: number;
+  coverImage?: string;
   /** Raw Markdown body */
   content: string;
   htmlContent: string;
@@ -290,6 +294,7 @@ export const postModel = (slug: string): PostModel | undefined => {
     description: p.description,
     tags: p.tags,
     readingTime: p.readingTime,
+    coverImage: p.coverImage,
     content: p.content,
     htmlContent: p.htmlContent
   };

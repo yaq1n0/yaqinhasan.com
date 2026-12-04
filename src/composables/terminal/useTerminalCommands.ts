@@ -16,7 +16,7 @@ export function useTerminalCommands(addOutput: AddOutputFn) {
 
   const commands: Ref<Command[]> = computed(() => [
     ...createSimpleCommands(addOutput, commands),
-    ...createNavigationCommands(addOutput, router, route, isDevMode),
+    ...createNavigationCommands(addOutput, router, route),
     ...createDevCommands(addOutput, isDevMode, toggleDevMode),
     ...createThemeCommands(addOutput, theme)
   ]);

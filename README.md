@@ -38,6 +38,17 @@ npm run prettier:fix
 
 ## Feature breakdown
 
+### One page, one tree
+
+- A sticky sidebar (name, role, blurb, CV links, section index, profile icons) beside one quiet reading
+  column; below 900px the sidebar becomes the header and the index a sticky row (`SiteLayout.vue`, `SiteSidebar.vue`).
+- The site is a file tree (`src/site/tree.ts`): `/` previews each folder (Experience, Projects, Writing), and every
+  file has its own page (`/experience/<id>`, `/projects/<id>`, `/blog/<slug>`, `/cv`). The router and the
+  prerendered routes are generated from that tree; `/experience`, `/projects` and `/blog` redirect to the home sections.
+- Every visible string comes from `src/data` or `content/blog` through `src/site/models.ts`; a test fails if a
+  `.vue` template holds copy (`src/no-copy-in-templates.test.ts`).
+- `/cv` shows the CV in the site's type on screen; print CSS turns it into the classic PDF layout that `render:cv` prints.
+
 ### JSON -> Web CV
 
 - Displays cv.json dynamically using Vue.
@@ -49,8 +60,8 @@ npm run prettier:fix
 
 Contact details are never committed to the repo or shipped on the deployed site. `cvData.ts`
 reads them from `VITE_CV_EMAIL` / `VITE_CV_PHONE`, which you set in a **gitignored `.env.local`**
-(see `.env.example`). With those vars unset, every consumer (web CV, `cv.json`, `cv.pdf`, the
-"Email" button, terminal `whoami`) simply omits them. The live site is scrubbed by default and
+(see `.env.example`). With those vars unset, every consumer (web CV, `cv.json`, `cv.pdf`,
+terminal `whoami`) simply omits them. The live site is scrubbed by default and
 only shows contact info if those env vars are explicitly added to the Workers Builds build variables. See
 [`scripts/SCRIPTS.md`](scripts/SCRIPTS.md#contact-info-gating-email-and-phone)
 for the full gating table and caveats.
@@ -82,7 +93,7 @@ There is a barebones CI pipeline in `.github/workflows/ci.yml` which does
 
 The build process generates a `dist/` folder with:
 
-- Static HTML files for each route
+- Static HTML for every page in the site tree, plus the folder redirects
 - Optimized JavaScript and CSS bundles
 - All public assets with proper paths
 - 404.html, which Cloudflare serves with a 404 status for unknown paths

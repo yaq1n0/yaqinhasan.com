@@ -47,7 +47,7 @@ export default [
       "vue/no-undef-components": [
         "error",
         {
-          ignorePatterns: ["router-link", "router-view", "font-awesome-icon"]
+          ignorePatterns: ["router-link", "router-view"]
         }
       ],
       "vue/component-name-in-template-casing": ["warn", "kebab-case", { registeredComponentsOnly: false }],

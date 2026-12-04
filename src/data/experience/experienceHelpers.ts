@@ -3,7 +3,7 @@ import { experienceOverrides } from "./experienceOverrides";
 import { experienceCvOverrides } from "./experienceCvOverrides";
 import type { FullExperience, CVExperience, HighlightTag, TaggedHighlight } from "@/data/models/Experience";
 
-/** Canonical display order for tags in the carousel */
+/** Canonical order for highlight tags */
 const TAG_ORDER: HighlightTag[] = ["Featured", "AI", "Backend", "Integrations", "Infra", "DevOps", "Mentoring"];
 
 /** Resolve a base experience + website overrides → FullExperience */

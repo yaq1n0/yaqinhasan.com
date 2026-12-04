@@ -1,7 +1,8 @@
 import type { Ref } from "vue";
 import type { Command, AddOutputFn } from "./Command";
-import { CVLink } from "../ExternalLinks";
+import { files } from "../../site/paths";
 import { cvData } from "../cvData";
+import { profile } from "../profile";
 
 export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Command[]>): Command[] {
   return [
@@ -35,16 +36,20 @@ export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Co
       name: "whoami",
       description: "Display site owner information + contact details",
       execute: () => {
-        addOutput("output", "<strong>Yaqin Hasan</strong>");
+        addOutput("output", `<strong>${profile.name}</strong>`);
         addOutput("output", "");
         // Email only shows when contact info is present (see cvData / .env.local).
         const email = cvData.basics?.email;
         if (email) {
           addOutput("output", `  Email:    <a href="mailto:${email}" style="color: var(--color-accent);">${email}</a>`);
         }
-        addOutput("output", `  GitHub:   <a href="https://github.com/yaq1n0" style="color: var(--color-accent);">github.com/yaq1n0</a>`);
-        addOutput("output", `  LinkedIn: <a href="https://linkedin.com/in/yaqinhasan" style="color: var(--color-accent);">linkedin.com/in/yaqinhasan</a>`);
-        addOutput("output", `  CV: <a href="${CVLink}" style="color: var(--color-accent);">Download CV</a>`);
+        for (const p of profile.profiles) {
+          addOutput(
+            "output",
+            `  ${(p.network + ":").padEnd(9)} <a href="${p.url}" style="color: var(--color-accent);">${p.url.replace(/^https?:\/\//, "")}</a>`
+          );
+        }
+        addOutput("output", `  CV: <a href="${files.cvPdf}" style="color: var(--color-accent);">Download CV</a>`);
       }
     },
     {

@@ -72,14 +72,14 @@ flowchart TD
     cvData["src/data/cvData.ts\n(manually maintained)"]
     resolveProjects["src/data/projects/projectHelpers.ts"]
     models["src/site/models.ts\ncvJson() = publicCv(cvData + CVProjects)"]
-    ProjectsPage["src/pages/ProjectsPage.vue"]
+    pages["src/pages/HomePage.vue, ProjectPage.vue\n(via homeModel, projectModel)"]
     genJson["npm run gen:cv-json\nscripts/generate-cv-json.ts\n(also runs automatically via prebuild)"]
     cvJson[("public/cv.json\n(auto-generated, scrubbed)")]
 
     GH --> sync --> ghProjects
     ghProjects --> resolveProjects
     projOverrides --> resolveProjects
-    resolveProjects --> ProjectsPage
+    models --> pages
 
     cvOverrides --> resolveProjects
     profile --> cvData
