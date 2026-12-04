@@ -36,6 +36,9 @@ phone: env?.VITE_CV_PHONE || undefined,
 When those vars are unset, `basics.email` / `basics.phone` are `undefined` and every
 consumer omits them (web `/cv`, `cv.json`, `cv.pdf`, the Home "Email" button, terminal `whoami`).
 
+The CV (web `/cv` and both PDFs) also shows email, phone and location only while the
+`looking` flag in `src/data/featureFlags.ts` is on.
+
 Set the real values in a **gitignored `.env.local`** (see `.env.example`):
 
 ```bash

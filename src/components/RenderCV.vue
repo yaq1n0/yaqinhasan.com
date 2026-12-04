@@ -18,7 +18,6 @@
             ><span v-else>{{ item.text }}</span>
           </template>
         </div>
-        <div v-if="looking">Open to relocation · Visa sponsorship required</div>
       </div>
     </header>
 
@@ -113,6 +112,7 @@ const contactLinks = computed(() => {
 
 const contactDetails = computed(() => {
   const items: ContactItem[] = [];
+  if (!looking) return items; // contact details only while looking (featureFlags)
   const basics = props.cv.basics;
   if (basics?.email) items.push({ text: basics.email, href: `mailto:${basics.email}` });
   if (basics?.phone) items.push({ text: basics.phone });
@@ -376,8 +376,9 @@ const buildCoursesLine = (courses: string[]) => {
   color: #555;
 }
 
+/* Skimmed by parsers more than people: smaller than the experience text. */
 .skill-row {
-  font-size: 10pt;
+  font-size: 8.5pt;
   margin-bottom: 3px;
   color: var(--color-text-secondary);
 }
