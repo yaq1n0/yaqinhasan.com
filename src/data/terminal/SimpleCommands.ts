@@ -32,7 +32,10 @@ export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Co
         addOutput("output", home.name);
         addOutput("dim", `${home.role}, ${home.location}`);
         for (const link of home.links)
-          addOutput("output", [`  ${link.label.padEnd(10)}`, { text: link.href.replace(/^https?:\/\//, ""), href: link.href, route: isRoute(link.href) }]);
+          addOutput("output", [
+            `  ${`${link.label} `.padEnd(12)}`,
+            { text: link.href.replace(/^https?:\/\//, ""), href: link.href, route: isRoute(link.href) }
+          ]);
       }
     },
     {

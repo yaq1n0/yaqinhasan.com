@@ -55,14 +55,13 @@ export const lookup = (cwd: string, arg: string, root: SiteDir = siteTree()): Si
 export const listNode = (node: SiteNode): string[] => (node.kind === "dir" ? node.children.map(nodeName) : [nodeName(node)]);
 
 /**
- * `ls -l`: one line per node, in columns: its name, its title and its page (or "-"). A folder page's
- * agent view shows this for the folder's entries. Byte-stable: derived from the tree alone.
+ * `ls -l`: one line per node, in columns: its name and its title (a page's URL is its path, so it isn't
+ * repeated). A folder page's agent view shows this for the folder's entries. Byte-stable: derived from the tree alone.
  */
 export const longListing = (nodes: SiteNode[]): string[] => {
-  const rows = nodes.map((c) => [nodeName(c), c.title ?? "", c.route ?? "-"]);
-  const width = (i: number) => Math.max(0, ...rows.map((r) => r[i].length));
-  const [name, title] = [width(0), width(1)];
-  return rows.map(([n, t, r]) => `${n.padEnd(name)}  ${t.padEnd(title)}  ${r}`);
+  const rows = nodes.map((c) => [nodeName(c), c.title ?? ""]);
+  const name = Math.max(0, ...rows.map(([n]) => n.length));
+  return rows.map(([n, t]) => (t ? `${n.padEnd(name)}  ${t}` : n));
 };
 
 /** The page a folder opens: its own, or home for the root */

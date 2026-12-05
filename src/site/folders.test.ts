@@ -107,27 +107,27 @@ describe("folder meta descriptions", () => {
 });
 
 describe("ls -l listing", () => {
-  it.each(siteFolders())("lists $path: one line per entry with its name, title and page", (dir) => {
+  it.each(siteFolders())("lists $path: one line per entry with its name and title", (dir) => {
     const lines = longListing(dir.children);
     expect(lines).toHaveLength(dir.children.length);
     dir.children.forEach((child, i) => {
       expect(lines[i].startsWith(`${nodeName(child)}  `)).toBe(true);
-      expect(lines[i]).toContain(`  ${child.title}  `);
-      expect(lines[i].endsWith(`  ${child.route}`)).toBe(true);
+      expect(lines[i].endsWith(`  ${child.title}`)).toBe(true);
     });
   });
 
   it("aligns its columns", () => {
-    const lines = longListing(siteFolders()[0].children);
-    const routeCol = (l: string) => l.lastIndexOf("  /") + 2;
-    expect(new Set(lines.map(routeCol)).size).toBe(1);
+    const dir = siteFolders()[0];
+    const lines = longListing(dir.children);
+    const titleCol = (l: string, i: number) => l.lastIndexOf(dir.children[i].title ?? "");
+    expect(new Set(lines.map(titleCol)).size).toBe(1);
   });
 
-  it("marks entries without a page and is byte-stable", () => {
+  it("is byte-stable", () => {
     const root = siteTree().children;
     const lines = longListing(root);
-    expect(lines.find((l) => l.startsWith("cv.json"))).toMatch(/^cv\.json\s+CV as JSON Resume\s+-$/);
-    expect(lines.find((l) => l.startsWith("projects/"))).toMatch(/^projects\/\s+Projects\s+\/projects$/);
+    expect(lines.find((l) => l.startsWith("cv.json"))).toMatch(/^cv\.json\s+CV as JSON Resume$/);
+    expect(lines.find((l) => l.startsWith("projects/"))).toMatch(/^projects\/\s+Projects$/);
     expect(longListing(root)).toEqual(lines);
   });
 });

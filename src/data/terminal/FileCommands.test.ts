@@ -73,7 +73,7 @@ describe("ls -l", () => {
     const t = setup();
     t.run("ls -l projects");
     expect(t.out).toHaveLength(projectIds().length);
-    expect(String(t.out[0][1])).toMatch(new RegExp(`^${projectIds()[0]}\\.md\\s+\\S.*\\s+/projects/${projectIds()[0]}$`));
+    expect(String(t.out[0][1])).toMatch(new RegExp(`^${projectIds()[0]}\\.md\\s+\\S.*$`));
   });
 
   it("accepts -l before or after the path, and alone for the cwd", () => {
