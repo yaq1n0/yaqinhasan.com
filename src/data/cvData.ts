@@ -68,7 +68,7 @@ export const cvData: CV = {
     },
     {
       name: "Analytics & Experimentation",
-      keywords: ["OpenTelemetry", "AWS Kinesis Firehose", "Product Analytics", "A/B Testing", "Shadow Deployments", "Data Governance", "Data-driven iteration"]
+      keywords: ["OpenTelemetry", "AWS Kinesis Firehose", "Product Analytics", "A/B Testing", "Shadow Deployments", "Data Governance", "Data-driven Iteration"]
     },
     { name: "Frontend", keywords: ["React", "Vue", "Vite", "Redux", "Pinia"] },
     {

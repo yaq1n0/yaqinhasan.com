@@ -6,7 +6,7 @@ export const cvOverrides: Record<string, Partial<CVProject>> = {
   ClassiForge: {
     name: "ClassiForge • Agentic refinement & eval tooling for classifiers",
     description:
-      "Agentically build, test and refine classifiers for your data set (LLM prompts, decision-API questions or code), each scored on a sealed test set for error cost against metered runtime cost, with sandboxing and automated cheat detection.",
+      "Agentically build, test and refine classifiers for your dataset (LLM prompts, decision-API questions or code), each scored on a sealed test set for error cost against metered runtime cost, with sandboxing and automated cheat detection.",
     keywords: ["Python", "Claude Code", "AI Agents", "Evals", "Sandboxing", "LLM Cost"]
   },
   opensona: {
@@ -19,6 +19,6 @@ export const cvOverrides: Record<string, Partial<CVProject>> = {
     name: "opl-py • Performance prediction using machine learning",
     description:
       "Machine learning performance prediction from OpenPowerlifting data, with an open source Python SDK and dockerised web app for querying and analytics.",
-    keywords: ["Python", "FastAPI", "React", "Docker", "scikit-learn", "PyTorch", "PyPI", "Machine Learning", "Data analytics"]
+    keywords: ["Python", "FastAPI", "React", "Docker", "scikit-learn", "PyTorch", "PyPI", "Machine Learning", "Data Analytics"]
   }
 };
