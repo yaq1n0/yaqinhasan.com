@@ -11,6 +11,7 @@ import SiteLayout from "@/components/SiteLayout.vue";
 import { useTheme } from "@/theme/useTheme";
 import { homeModel, siteDescription } from "@/site/models";
 import { useView } from "@/composables/useView";
+import { mediaType } from "@/site/paths";
 
 // Apply the stored theme (migrating old values) on app startup
 useTheme();
@@ -24,11 +25,11 @@ useHead({
   meta: [{ name: "description", content: siteDescription(home) }]
 });
 
-// Every page with a Markdown twin (its file in siteTree()) points agents at it.
+// Every page with a file (siteTree()) points agents at it: Markdown, or llms.txt on / and cv.json on /cv.
 const { pageFile } = useView();
 useHead({
   link: computed(() =>
-    pageFile.value?.path.endsWith(".md") ? [{ rel: "alternate", type: "text/markdown", href: pageFile.value.path, title: pageFile.value.title }] : []
+    pageFile.value?.content ? [{ rel: "alternate", type: mediaType(pageFile.value.path), href: pageFile.value.path, title: pageFile.value.title }] : []
   )
 });
 </script>

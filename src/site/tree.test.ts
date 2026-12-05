@@ -29,7 +29,8 @@ describe("siteTree", () => {
   });
 
   it("lists the expected top-level files and folders", () => {
-    expect(siteTree().children.map((n) => n.path)).toEqual(["/index.md", "/llms.txt", "/cv.md", "/cv.json", "/cv.pdf", "/experience/", "/projects/", "/blog/"]);
+    expect(siteTree().children.filter((n) => n.kind === "file" && n.content && !n.route)).toEqual([]);
+    expect(siteTree().children.map((n) => n.path)).toEqual(["/llms.txt", "/cv.json", "/cv.pdf", "/experience/", "/projects/", "/blog/"]);
   });
 
   it("serves cv.json with the same bytes the build writes", async () => {

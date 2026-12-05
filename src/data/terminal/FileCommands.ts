@@ -7,21 +7,13 @@ import { completePath, dirPage, listNode, longListing, lookup, nodeName, pwdPath
 export type Navigator = {
   /** A page in the app (`open`, `cd`: shown beside the terminal, or instead of it on small screens) */
   route: (route: string) => void;
-  /** A file shown in the agent view (a file with no page, like llms.txt) */
-  agent: (path: string) => void;
   /** A file served as is (binary, no page) */
   url: (url: string) => void;
 };
 
-/** Where `open` goes: a folder's page; a file's page, else its agent view, else (cv.pdf) the file itself */
-export const openTarget = (node: SiteNode): { kind: "route" | "agent" | "url"; href: string } =>
-  node.kind === "dir"
-    ? { kind: "route", href: dirPage(node) }
-    : node.route
-      ? { kind: "route", href: node.route }
-      : node.content
-        ? { kind: "agent", href: node.path }
-        : { kind: "url", href: node.path };
+/** Where `open` goes: a folder's page; a file's page, else (cv.pdf) the file itself */
+export const openTarget = (node: SiteNode): { kind: "route" | "url"; href: string } =>
+  node.kind === "dir" ? { kind: "route", href: dirPage(node) } : node.route ? { kind: "route", href: node.route } : { kind: "url", href: node.path };
 
 /** The file system over siteTree(): ls, cd, pwd, tree, cat, open. `cwd` is a folder path ("/projects/"); folders are pages too. */
 export function createFileCommands(addOutput: AddOutputFn, cwd: Ref<string>, go: Navigator): Command[] {
@@ -108,7 +100,7 @@ export function createFileCommands(addOutput: AddOutputFn, cwd: Ref<string>, go:
     },
     {
       name: "open",
-      description: "Open a file's or folder's page (open cv.md)",
+      description: "Open a file's or folder's page (open cv.json)",
       complete: anyPath,
       execute: (args) => {
         const arg = args[0];
@@ -119,7 +111,6 @@ export function createFileCommands(addOutput: AddOutputFn, cwd: Ref<string>, go:
         const target = openTarget(node);
         addOutput("dim", `Opening ${target.href}`);
         if (target.kind === "route") go.route(target.href);
-        else if (target.kind === "agent") go.agent(target.href);
         else go.url(target.href);
       }
     }

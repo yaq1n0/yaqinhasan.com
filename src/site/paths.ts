@@ -14,9 +14,7 @@ export const dirs = {
 
 /** Files served at a fixed path */
 export const files = {
-  index: "/index.md",
   llms: "/llms.txt",
-  cvMd: "/cv.md",
   cvJson: "/cv.json",
   cvPdf: "/cv.pdf",
   experience: (id: string) => `${dirs.experience}${id}.md`,
@@ -24,11 +22,10 @@ export const files = {
   post: (slug: string) => `${dirs.blog}${slug}.md`
 } as const;
 
-/** What the fixed files are, as named in llms.txt and index.md's links */
+/** What the fixed files and pages are, as named in llms.txt and the site's links */
 export const fileLabels = {
-  index: "Home",
   llms: "Site index for LLMs",
-  cvMd: "CV",
+  cv: "CV",
   cvJson: "CV as JSON Resume",
   cvPdf: "CV as PDF"
 } as const;

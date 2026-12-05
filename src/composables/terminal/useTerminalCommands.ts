@@ -20,7 +20,7 @@ export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void) {
   const shown = () => void tui.send("navigate");
   const { isDevMode } = useDevMode();
   const theme = useTheme();
-  const { view, showFile } = useView();
+  const { view } = useView();
 
   /** The current folder, a path from siteTree() ("/" is home, `~`) */
   const cwd = ref<string>(dirs.root);
@@ -30,10 +30,6 @@ export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void) {
     route: (route) => {
       shown();
       void router.push(route);
-    },
-    agent: (path) => {
-      shown();
-      showFile(path);
     },
     url: (url) => window.location.assign(url)
   };

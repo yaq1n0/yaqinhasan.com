@@ -14,9 +14,6 @@ const STORAGE_KEY = "view";
  */
 const view = ref<View>("human");
 
-/** A file picked in the agent view that has no page of its own (llms.txt, cv.json); cleared on navigation */
-const picked = ref<string | null>(null);
-
 /** The site's files and folder pages; the tree is fixed for the life of the page */
 const files = siteFiles();
 const folders = siteFolders();
@@ -57,22 +54,11 @@ export const hasAgentView = (node: SiteFile | SiteDir | undefined): node is Site
 export function useView() {
   const route = useRoute();
 
-  /** What the agent view shows: a file picked from the tree, else the current page's file, else (a folder page) its folder */
-  const agentNode = computed<SiteFile | SiteDir | undefined>(
-    () => (picked.value ? files.find((f) => f.path === picked.value) : undefined) ?? fileForRoute(route.path) ?? folderForRoute(route.path)
-  );
+  /** What the agent view shows: the current page's file, else (a folder page) its folder */
+  const agentNode = computed<SiteFile | SiteDir | undefined>(() => fileForRoute(route.path) ?? folderForRoute(route.path));
 
   /** The current page's own file, if it has one */
   const pageFile = computed(() => fileForRoute(route.path));
 
-  /** Shows a file in the agent view without leaving the page (files with no page of their own) */
-  const showFile = (path: string) => {
-    picked.value = path;
-    view.value = "agent";
-  };
-
-  return { view, agentNode, pageFile, picked, showFile, restore };
+  return { view, agentNode, pageFile, restore };
 }
-
-/** Clears a picked file; the layout calls this when the route changes */
-export const clearPicked = () => (picked.value = null);

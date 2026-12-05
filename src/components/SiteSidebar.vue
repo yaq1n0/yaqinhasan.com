@@ -62,16 +62,7 @@
           :to="entry.file.route"
           :class="{ on: entry.on, sub: entry.depth }"
           :aria-current="entry.on ? 'page' : undefined"
-          @click="clearPicked"
           >{{ entry.name }}</router-link
-        >
-        <a
-          v-else-if="entry.file.content"
-          :href="entry.file.path"
-          :class="{ on: entry.on, sub: entry.depth }"
-          :aria-current="entry.on ? 'page' : undefined"
-          @click.prevent="showFile(entry.file.path)"
-          >{{ entry.name }}</a
         >
         <a v-else :href="entry.file.path" :class="{ sub: entry.depth }">{{ entry.name }}</a>
       </template>
@@ -98,7 +89,7 @@ import IconDownload from "@/components/icons/IconDownload.vue";
 import IconGitHub from "@/components/icons/IconGitHub.vue";
 import IconLinkedIn from "@/components/icons/IconLinkedIn.vue";
 import { useScrollSpy } from "@/composables/useScrollSpy";
-import { clearPicked, useView } from "@/composables/useView";
+import { useView } from "@/composables/useView";
 import { nodeName } from "@/site/shell";
 import { siteTree, type SiteFile, type SiteNode } from "@/site/tree";
 import { homeModel } from "@/site/models";
@@ -118,7 +109,7 @@ const icons = Object.entries(iconFor).flatMap(([network, component]) => {
   return profile ? [{ network, url: profile.url, component }] : [];
 });
 
-const { view, agentNode, showFile } = useView();
+const { view, agentNode } = useView();
 
 // --- Agent view: the file tree --------------------------------------------------------------
 

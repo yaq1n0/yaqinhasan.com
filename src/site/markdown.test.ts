@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { cvMd, experienceMd, homeMd, llmsTxt, postMd, projectMd } from "./markdown";
-import { cvJson, experienceIds, experienceModel, homeModel, postModel, postSlugs, projectIds, projectModel, publicCv, type HomeModel } from "./models";
+import { experienceMd, llmsTxt, postMd, projectMd } from "./markdown";
+import { experienceIds, experienceModel, homeModel, postModel, postSlugs, projectIds, projectModel, publicCv, type HomeModel } from "./models";
 import { highlight } from "./highlight";
 import { siteFiles, siteTree } from "./tree";
 import { cvData } from "@/data/cvData";
@@ -9,8 +9,6 @@ const role = experienceIds().find((id) => experienceModel(id)?.kind === "role")!
 const education = experienceIds().find((id) => experienceModel(id)?.kind === "education")!;
 
 describe("Markdown snapshots", () => {
-  it("homeMd", () => expect(homeMd(homeModel())).toMatchSnapshot());
-  it("cvMd", () => expect(cvMd(cvJson())).toMatchSnapshot());
   it("experienceMd (role)", () => expect(experienceMd(experienceModel(role)!)).toMatchSnapshot());
   it("experienceMd (education)", () => expect(experienceMd(experienceModel(education)!)).toMatchSnapshot());
   it("projectMd", () => expect(projectMd(projectModel(projectIds()[0])!)).toMatchSnapshot());
@@ -36,11 +34,11 @@ describe("Markdown outputs", () => {
     ).toEqual(["/cv.pdf"]);
   });
 
-  it("cvMd prints no contact details, even when the CV has them", () => {
+  it("the public CV carries no contact details, even when the CV has them", () => {
     const withContact = { ...cvData, basics: { ...cvData.basics, email: "test@example.invalid", phone: "+440000000000" } };
-    const md = cvMd(publicCv(withContact));
-    expect(md).not.toContain("test@example.invalid");
-    expect(md).not.toContain("+440000000000");
+    const json = JSON.stringify(publicCv(withContact));
+    expect(json).not.toContain("test@example.invalid");
+    expect(json).not.toContain("+440000000000");
   });
 
   it("postMd keeps the post's Markdown as written", () => {
@@ -55,13 +53,13 @@ describe("Markdown outputs", () => {
 });
 
 /**
- * Parity: every scalar leaf of homeModel() reaches homeMd(), so the agent view can't silently drop a
+ * Parity: every scalar leaf of homeModel() reaches llmsTxt() (home's file), so the agent view can't silently drop a
  * fact the human view shows. Leaves outside the agent output are excluded here, by path, with reasons.
  */
 const EXCLUDED: { path: RegExp; why: string }[] = [
   { path: /^looking$/, why: "the looking line is a site-only aside" },
   { path: /^projects\.joke\./, why: "Joke projects are dev mode only" },
-  { path: /^links\./, why: "site-internal links (homeMd writes its own absolute Links section)" }
+  { path: /^links\./, why: "site-internal links (llmsTxt writes its own absolute Links section)" }
 ];
 
 const leaves = (value: unknown, path = ""): [string, string][] => {
@@ -71,14 +69,14 @@ const leaves = (value: unknown, path = ""): [string, string][] => {
   return [[path, String(value)]];
 };
 
-describe("homeMd parity with homeModel()", () => {
+describe("llmsTxt parity with homeModel()", () => {
   const home: HomeModel = homeModel();
-  const md = homeMd(home);
+  const md = llmsTxt(siteTree(), home);
   const checked = leaves(home).filter(([path]) => !EXCLUDED.some((e) => e.path.test(path)));
 
   it("checks a meaningful number of leaves", () => expect(checked.length).toBeGreaterThan(30));
 
-  it.each(checked)("%s appears in homeMd", (_path, value) => {
+  it.each(checked)("%s appears in llmsTxt", (_path, value) => {
     expect(md).toContain(value);
   });
 });

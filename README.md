@@ -53,13 +53,13 @@ npm run prettier:fix
 
 ### Agent view and files for agents
 
-- Every file in the tree is served at its path: `/index.md`, `/llms.txt` ([llmstxt.org](https://llmstxt.org)), `/cv.md`,
-  `/cv.json`, `/cv.pdf`, `/experience/<id>.md`, `/projects/<id>.md`, `/blog/<slug>.md`. The Markdown comes from pure
+- Every file in the tree is served at its path: `/llms.txt` ([llmstxt.org](https://llmstxt.org), home's file),
+  `/cv.json` (`/cv`'s file), `/cv.pdf`, `/experience/<id>.md`, `/projects/<id>.md`, `/blog/<slug>.md`. The Markdown comes from pure
   functions in `src/site/markdown.ts`; `postbuild` (`scripts/generate-agent-files.ts`) writes them into `dist/`.
 - The sidebar's **human / agent** switch (or `view agent|human` in the terminal) swaps the page for exactly the file an
   agent receives, rendered by the same functions, with a Copy button; the sidebar index becomes the file tree. A
   folder page shows the folder's `ls -l` listing (generated, not served). The choice persists in `localStorage`.
-- Each page with a Markdown twin links it with `<link rel="alternate" type="text/markdown">`; `/` carries JSON-LD `Person`.
+- Each page links its file with `<link rel="alternate">` (Markdown, or `llms.txt` on `/` and `cv.json` on `/cv`); `/` carries JSON-LD `Person`.
   There is no `Accept: text/markdown` negotiation.
 - No contact details: agent outputs go through `publicCv()`.
 

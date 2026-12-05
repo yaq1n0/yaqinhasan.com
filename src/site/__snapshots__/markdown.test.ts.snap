@@ -1,78 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Markdown snapshots > cvMd 1`] = `
-"# Yaqin Hasan
-
-- London, UK
-- https://yaqinhasan.com
-- LinkedIn: https://linkedin.com/in/yaqinhasan
-- GitHub: https://github.com/yaq1n0
-
-## Experience
-
-### PortSwigger (June 2026 – Present)
-
-Product Engineer | Burp AT • AI Agents, LLM Guardrails, Evals • Python (Strands Agents), Java (Quarkus), AWS, Kubernetes, PostgreSQL
-
-- Owned feature development end to end as a product engineer for Burp AT, the AI agent in Burp Suite Professional and Burp Suite DAST: discovering requirements through customer feedback and analytics, proposing solutions as measurable hypotheses, then building test-first, measuring and iterating.
-- Shipped Smart approvals, the safety guardrail for Burp AT that classifies agent actions by risk, alignment with user intent and approval precedent, so routine actions run autonomously while risky ones escalate. Reused as the classifier behind Plan mode; advised on tool safety classification for the agent harness.
-- Built evals for LLM features measuring false allows against false escalations and used them in agentic refinement loops to steer model and prompt decisions, then gated releases with A/B tests and shadow deployments on live traffic so user experience didn't regress.
-- Built a governed, compliance-reviewed OpenTelemetry pipeline (AWS Kinesis Firehose, S3, Redshift) with a field inventory, defined its governance process with the DPO, and used the analytics to surface churn, retention and feature-usage insights that changed product strategy.
-- Researched and advised on inference architecture for a provider- and model-agnostic agent platform built on Strands Agents, LiteLLM, MCP and AG-UI, defining how models are qualified and selected on task-specific performance, cybersecurity guardrails and cost per task.
-
-### Cambridge Kinetics (May 2024 – January 2026)
-
-Software Engineer (Full Stack) | Kinabase • LLM Features, TypeScript, Vue, C#/.NET, Azure, MongoDB, Integrations, Billing
-
-- Reduced customer onboarding configuration from hours to seconds by leading end-to-end delivery of LLM features in Kinabase, used in sales demos and customer onboarding: schema generation from natural language or spreadsheets, plus natural-language feature definition and search.
-- Architected a data synchronisation service aggregating thousands of daily updates from multiple external systems, and delivered Stripe usage-based billing, Xero and QuickBooks integrations.
-- Cut MongoDB Atlas costs by ~£1000/month through query profiling and a migration to dedicated Atlas Search nodes.
-- Mentored engineers and SDETs from zero experience to full team contribution, and championed TDD with unit, integration and end-to-end testing (XUnit, Playwright).
-
-## Education
-
-### University of Southampton (2020 – 2023)
-
-BSc Computer Science (Honours)
-
-- Advanced Computer Architecture & Systems
-- Real-time Computing & Embedded Systems (RTOS)
-- Programming Language Concepts (compiler theory)
-- Web Architecture & Hypertext Technologies (REST Theory)
-
-## Projects
-
-### opensona • npm library
-
-Open source TypeScript framework for building graph RAG pipelines using Fandom wiki data. Powering persona-based chat on mikoshidb.net, running fully client-side with WebLLM
-
-TypeScript, AI, LLM, RAG, WebLLM, npm, Developer Tooling
-
-### opl-py • PyPI package
-
-Open source Python SDK and dockerised web app for querying and analysing OpenPowerlifting data, with performance prediction using machine learning
-
-Python, FastAPI, React, Docker, scikit-learn, PyTorch, PyPI, Machine Learning, Data analytics
-
-### STQL • Interpreter
-
-Interpreter for a custom SQL-inspired RDF querying language, implemented in Haskell
-
-Haskell, Interpreter Design, Compiler Theory, Formal Language Theory
-
-## Skills
-
-- Languages: Java, Python, TypeScript, C#, SQL, Rust, Swift
-- AI & Agents: Agentic Systems, Strands Agents, LiteLLM, MCP, AG-UI, LLM Tool Calling, LLM Evals, LLM Guardrails & Classifiers, Prompt Engineering, Model Selection & Inference Cost, Agentic Coding (Claude Code)
-- Backend: Quarkus, .NET, Node.js, FastAPI, REST, GraphQL, Modular Monoliths, Distributed Systems
-- Data & Storage: PostgreSQL, Redis, S3, Redshift, MongoDB, ETL/ELT, Schema Design, Data Synchronisation
-- Cloud & Infrastructure: AWS, Kubernetes, Docker, Azure, GitHub Actions, CI/CD
-- Analytics & Experimentation: OpenTelemetry, AWS Kinesis Firehose, Product Analytics, A/B Testing, Shadow Deployments, Data Governance, Metrics-driven Iteration
-- Frontend: Vue, React, Vite, Pinia
-- Practices: Product Engineering, Hypothesis-driven Development, TDD, Vitest, Playwright, XUnit, Code Review
-"
-`;
-
 exports[`Markdown snapshots > experienceMd (education) 1`] = `
 "---
 institution: "University of Southampton"
@@ -109,22 +36,29 @@ Building AI agent features people can trust, and measuring whether each one work
 "
 `;
 
-exports[`Markdown snapshots > homeMd 1`] = `
+exports[`Markdown snapshots > llmsTxt 1`] = `
 "# Yaqin Hasan
 
 > Yaqin Hasan, Product Engineer at PortSwigger, London, UK. I solve complex problems pragmatically. Pull requests on weekdays, personal records on weekends.
 
-## About
+Each experience, project and post page has a Markdown version at its path with .md appended. The CV is JSON Resume at /cv.json.
 
 I'm a product engineer in London. I like owning a product feature from the first question to the last measurement: what should we build, did it work, what next.
 
 Right now that's at PortSwigger, making its AI agent safer to hand control to. Outside work I lift, and occasionally write code about lifting.
 
+## Links
+
+- [CV as JSON Resume](https://yaqinhasan.com/cv.json)
+- [CV as PDF](https://yaqinhasan.com/cv.pdf)
+- [LinkedIn](https://linkedin.com/in/yaqinhasan)
+- [GitHub](https://github.com/yaq1n0)
+
 ## Experience
 
-- [PortSwigger](https://yaqinhasan.com/experience/portswigger.md), Product Engineer (2026 – now): Building AI agent features people can trust, and measuring whether each one works.
-- [Cambridge Kinetics](https://yaqinhasan.com/experience/cambridge-kinetics.md), Software Engineer (2024 – 2026): Made customer onboarding faster, and connected the accounting tools customers already used.
-- [University of Southampton](https://yaqinhasan.com/experience/university-of-southampton.md), BSc Computer Science (Honours) (2020 – 2023)
+- [Product Engineer, PortSwigger](https://yaqinhasan.com/experience/portswigger.md): 2026 – now. Building AI agent features people can trust, and measuring whether each one works.
+- [Software Engineer, Cambridge Kinetics](https://yaqinhasan.com/experience/cambridge-kinetics.md): 2024 – 2026. Made customer onboarding faster, and connected the accounting tools customers already used.
+- [BSc Computer Science (Honours), University of Southampton](https://yaqinhasan.com/experience/university-of-southampton.md): 2020 – 2023
 
 ## Projects
 
@@ -142,56 +76,7 @@ Right now that's at PortSwigger, making its AI agent safer to hand control to. O
 
 ## Writing
 
-- [Hello World!: The first blog post](https://yaqinhasan.com/blog/hello-world.md) (2026-03-30): The first post on my blog, detailing how it's built.
-
-## Links
-
-- CV: https://yaqinhasan.com/cv.md
-- CV as JSON Resume: https://yaqinhasan.com/cv.json
-- CV as PDF: https://yaqinhasan.com/cv.pdf
-- LinkedIn: https://linkedin.com/in/yaqinhasan
-- GitHub: https://github.com/yaq1n0
-- Site index for LLMs: https://yaqinhasan.com/llms.txt
-"
-`;
-
-exports[`Markdown snapshots > llmsTxt 1`] = `
-"# Yaqin Hasan
-
-> Yaqin Hasan, Product Engineer at PortSwigger, London, UK. I solve complex problems pragmatically. Pull requests on weekdays, personal records on weekends.
-
-Every file page has a Markdown version at the same path with .md appended (/ is /index.md).
-
-## Site
-
-- [Home](https://yaqinhasan.com/index.md)
-- [CV](https://yaqinhasan.com/cv.md)
-- [CV as JSON Resume](https://yaqinhasan.com/cv.json)
-- [CV as PDF](https://yaqinhasan.com/cv.pdf)
-
-## Experience
-
-- [Product Engineer, PortSwigger](https://yaqinhasan.com/experience/portswigger.md): 2026 – now
-- [Software Engineer, Cambridge Kinetics](https://yaqinhasan.com/experience/cambridge-kinetics.md): 2024 – 2026
-- [BSc Computer Science (Honours), University of Southampton](https://yaqinhasan.com/experience/university-of-southampton.md): 2020 – 2023
-
-## Projects
-
-- [opl-py](https://yaqinhasan.com/projects/opl-py.md): Python OpenPowerlifting SDK | monorepo with web app, demo and pretrained models
-- [CryptIt](https://yaqinhasan.com/projects/CryptIt.md): Cryptographically secure secret splitting and reconstruction desktop app
-- [TrayRunner](https://yaqinhasan.com/projects/TrayRunner.md): Spotlight-inspired macOS native script launcher
-- [STQL](https://yaqinhasan.com/projects/STQL.md): A Haskell interpreter for STQL, an SQL-inspired language designed for Turtle RDF file manipulation
-- [mikoshidb.net](https://yaqinhasan.com/projects/mikoshidb.net.md): WebLLM chatroom to talk to Mikoshi AIs | monorepo with opensona
-- [prompt-as-endpoint](https://yaqinhasan.com/projects/prompt-as-endpoint.md): npm package to simplify creating AI-powered APIs
-- [ThymPi](https://yaqinhasan.com/projects/ThymPi.md): Proof-of-concept robotics platform using sensor data to augment visual navigation for autonomous robots.
-- [pwordGen.com](https://yaqinhasan.com/projects/pwordGen.com.md): pwordGen.com website, uses pwordGen package
-- [FlutterRoboCopy](https://yaqinhasan.com/projects/FlutterRoboCopy.md): Flutter GUI for the Windows robocopy command, built to simplify local NAS backup automation
-- [TetrECS](https://yaqinhasan.com/projects/TetrECS.md): JavaFX Tetris clone with networked highscores
-- [EloSimulator](https://yaqinhasan.com/projects/EloSimulator.md): Elo (and similar) implementation and simulator
-
-## Writing
-
-- [Hello World!: The first blog post](https://yaqinhasan.com/blog/hello-world.md): The first post on my blog, detailing how it's built.
+- [Hello World!: The first blog post](https://yaqinhasan.com/blog/hello-world.md): The first post on my blog, detailing how it's built. (2026-03-30)
 "
 `;
 

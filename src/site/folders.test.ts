@@ -31,7 +31,7 @@ describe("folder nodes", () => {
     expect(hrefs(model)).toEqual(dir.children.map((c) => c.route));
   });
 
-  it("keeps the root without a page of its own (home is index.md's)", () => {
+  it("keeps the root without a page of its own (home is llms.txt's)", () => {
     expect(siteTree().route).toBeUndefined();
     expect(dirPage(siteTree())).toBe(routes.home);
     expect(dirRoute(dirs.root)).toBe(routes.home);

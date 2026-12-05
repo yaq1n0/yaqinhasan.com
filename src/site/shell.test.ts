@@ -33,7 +33,7 @@ describe("shell paths", () => {
   it("names nodes and prompts like a shell", () => {
     expect(nodeName(siteTree())).toBe("~");
     expect(nodeName(findNode("/projects")!)).toBe("projects/");
-    expect(nodeName(findNode("/cv.md")!)).toBe("cv.md");
+    expect(nodeName(findNode("/cv.json")!)).toBe("cv.json");
     expect(promptPath("/")).toBe("~");
     expect(promptPath("/projects/")).toBe("~/projects");
     expect(pwdPath("/projects/")).toBe("/projects");
@@ -58,7 +58,7 @@ describe("completion", () => {
   it("completes a unique word with a space, several to their common prefix", () => {
     expect(completeWord("th", ["theme", "tree"])).toEqual({ word: "theme ", matches: [] });
     expect(completeWord("t", ["theme", "tree"])).toEqual({ word: "t", matches: ["theme", "tree"] });
-    expect(completeWord("cv.", ["cv.md", "cv.json", "cv.pdf"]).word).toBe("cv.");
+    expect(completeWord("cv.", ["cv.json", "cv.pdf"]).word).toBe("cv.");
     expect(completeWord("x", ["theme"])).toEqual({ word: "x", matches: [] });
   });
 

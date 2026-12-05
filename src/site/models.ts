@@ -191,7 +191,7 @@ export const homeModel = (): HomeModel => {
     },
     posts: blogPosts.map(postItem),
     links: [
-      { label: fileLabels.cvMd, href: routes.cv },
+      { label: fileLabels.cv, href: routes.cv },
       { label: fileLabels.cvPdf, href: files.cvPdf },
       ...profile.profiles.map((p) => ({ label: p.network, href: p.url })),
       { label: fileLabels.cvJson, href: files.cvJson }

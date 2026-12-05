@@ -20,7 +20,7 @@ import {
   projectsFolderModel,
   type FolderModel
 } from "./models";
-import { cvMd, experienceMd, homeMd, llmsTxt, postMd, projectMd } from "./markdown";
+import { experienceMd, llmsTxt, postMd, projectMd } from "./markdown";
 import { dirRoute, dirs, dirTitle, fileLabels, files, routes } from "./paths";
 
 export type SiteFile = {
@@ -45,7 +45,7 @@ export type SiteDir = {
   path: string;
   /** The folder's title, its home section's label ("Writing" for /blog/); the root has none */
   title?: string;
-  /** The folder's page ("/experience"); the root has none (its page is index.md's, home) */
+  /** The folder's page ("/experience"); the root has none (its page is llms.txt's, home) */
   route?: string;
   /** The folder page's model; the root has none */
   model?: () => FolderModel;
@@ -76,7 +76,7 @@ const experienceFile = (id: string): SiteFile => {
     kind: "file",
     path: files.experience(id),
     title: m.kind === "role" ? `${m.role}, ${m.company}` : `${m.degree}, ${m.institution}`,
-    description: m.period,
+    description: m.kind === "role" && m.summary ? `${m.period}. ${m.summary}` : m.period,
     route: routes.experience(id),
     model,
     content: () => experienceMd(model())
@@ -90,7 +90,7 @@ const projectFile = (id: string): SiteFile => {
     kind: "file",
     path: files.project(id),
     title: m.name,
-    description: m.description || undefined,
+    description: [m.description, m.url && `(${m.url})`].filter(Boolean).join(" ") || undefined,
     route: routes.project(id),
     model,
     content: () => projectMd(model())
@@ -104,7 +104,7 @@ const postFile = (slug: string): SiteFile => {
     kind: "file",
     path: files.post(slug),
     title: m.title,
-    description: m.description,
+    description: `${m.description} (${m.date})`,
     route: routes.post(slug),
     model,
     content: () => postMd(model())
@@ -113,10 +113,9 @@ const postFile = (slug: string): SiteFile => {
 
 export const siteTree = (): SiteDir =>
   dir(dirs.root, [
-    { kind: "file", path: files.index, title: fileLabels.index, route: routes.home, model: homeModel, content: () => homeMd(homeModel()) },
-    { kind: "file", path: files.llms, title: fileLabels.llms, content: () => llmsTxt(siteTree(), homeModel()) },
-    { kind: "file", path: files.cvMd, title: fileLabels.cvMd, route: routes.cv, model: cvJson, content: () => cvMd(cvJson()) },
-    { kind: "file", path: files.cvJson, title: fileLabels.cvJson, model: cvJson, content: cvJsonText },
+    // Home's file is llms.txt, and /cv's is cv.json: one machine-readable file per page, no Markdown twins.
+    { kind: "file", path: files.llms, title: fileLabels.llms, route: routes.home, model: homeModel, content: () => llmsTxt(siteTree(), homeModel()) },
+    { kind: "file", path: files.cvJson, title: fileLabels.cvJson, route: routes.cv, model: cvJson, content: cvJsonText },
     // Rendered from /cv by `render:cv` and committed under public/.
     { kind: "file", path: files.cvPdf, title: fileLabels.cvPdf },
     folder(dirs.experience, experienceIds().map(experienceFile), experienceFolderModel),

@@ -9,7 +9,7 @@ const setup = (start = "/") => {
   const out: [string, unknown][] = [];
   const addOutput: AddOutputFn = (type, content) => void out.push([type, content]);
   const cwd = ref(start);
-  const go = { route: vi.fn(), agent: vi.fn(), url: vi.fn() } satisfies Navigator;
+  const go = { route: vi.fn(), url: vi.fn() } satisfies Navigator;
   const commands = createFileCommands(addOutput, cwd, go);
   const run = (line: string) => {
     const [name, ...args] = line.split(" ");
@@ -43,7 +43,7 @@ describe("cd", () => {
     t.run("cd");
     expect(t.cwd.value).toBe("/");
     expect(t.go.route).toHaveBeenLastCalledWith("/");
-    t.run("cd cv.md");
+    t.run("cd cv.json");
     t.run("cd nope");
     expect(t.cwd.value).toBe("/");
     expect(t.out.map(([type]) => type)).toEqual(["error", "error"]);

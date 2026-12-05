@@ -39,7 +39,7 @@ import SiteSidebar from "@/components/SiteSidebar.vue";
 import IconTerminal from "@/components/icons/IconTerminal.vue";
 import { useTui } from "@/composables/terminal/useTui";
 import { useDevMode } from "@/composables/UseDevMode";
-import { clearPicked, hasAgentView, useView } from "@/composables/useView";
+import { hasAgentView, useView } from "@/composables/useView";
 import { UseJokes } from "@/composables/UseJokes";
 import { homeModel } from "@/site/models";
 import { routes } from "@/site/paths";
@@ -48,13 +48,11 @@ const home = homeModel();
 const footer = `${home.name} · ${home.location}`;
 
 // Human or agent view. The stored choice is applied after mount, so hydration matches the prerendered
-// (human) HTML. A folder page shows its listing; pages without a file or folder (404) stay human. A file
-// picked from the tree without a page of its own (llms.txt) is shown until the next navigation.
+// (human) HTML. A folder page shows its listing; pages without a file or folder (404) stay human.
 const { view, agentNode, restore } = useView();
 const agentShown = computed(() => view.value === "agent" && hasAgentView(agentNode.value));
 onMounted(restore);
 const route = useRoute();
-watch(() => route.path, clearPicked);
 const isHome = computed(() => route.path === routes.home);
 
 // --- TUI mode -------------------------------------------------------------------------------
