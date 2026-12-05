@@ -10,24 +10,26 @@ import type { CVExperience } from "@/data/models/Experience";
  */
 export const experienceCvOverrides: Record<string, Partial<CVExperience>> = {
   portswigger: {
-    // Disclosure-checked 2026-12-02: names are public (portswigger.net/burp/burp-at); no figures (contract cl. 14), qualitative outcomes only.
-    // Position keywords tie to the bullets and to what target postings ask for (refine 2026-12-02); languages live in the skills list.
-    position: "Product Engineer | Burp AT • AI Agents, LLM Guardrails, Evals • Python (Strands Agents), Java (Quarkus), AWS, Kubernetes, PostgreSQL",
+    // Disclosure-checked 2026-12-05: Burp AT, Smart approvals, Plan mode and the Black Hat USA launch are public; no figures
+    // (contract cl. 14) and no internal design beyond generic terms ("tiered classifier"). Qualitative outcomes only.
+    position:
+      "Product Engineer | Burp AT & Burp Suite • AI Agents, Guardrails, Evals, LLM, MCP, AG-UI • Python (Strands Agents), LiteLLM, Java (Quarkus), AWS, Kubernetes, PostgreSQL",
     highlights: [
-      "Owned feature development end to end as a product engineer for Burp AT, the AI agent in Burp Suite Professional and Burp Suite DAST: discovering requirements through customer feedback and analytics, proposing solutions as measurable hypotheses, then building test-first, measuring and iterating.",
-      "Shipped Smart approvals, the safety guardrail for Burp AT that classifies agent actions by risk, alignment with user intent and approval precedent, so routine actions run autonomously while risky ones escalate. Reused as the classifier behind Plan mode; advised on tool safety classification for the agent harness.",
-      "Built evals for LLM features measuring false allows against false escalations and used them in agentic refinement loops to steer model and prompt decisions, then gated releases with A/B tests and shadow deployments on live traffic so user experience didn't regress.",
-      "Built a governed, compliance-reviewed OpenTelemetry pipeline (AWS Kinesis Firehose, S3, Redshift) with a field inventory, defined its governance process with the DPO, and used the analytics to surface churn, retention and feature-usage insights that changed product strategy.",
-      "Researched and advised on inference architecture for a provider- and model-agnostic agent platform built on Strands Agents, LiteLLM, MCP and AG-UI, defining how models are qualified and selected on task-specific performance, cybersecurity guardrails and cost per task."
+      "Reduced approval fatigue without compromising safety for users of Burp AT, the AI pentesting agent in Burp Suite, by owning Smart approvals. Scoped from customer feedback alongside PortSwigger Research, built as a launch feature for Black Hat USA and led further continuous iteration.",
+      "Improved accuracy of Smart approvals while cutting cost and latency by designing and implementing a tiered classifier (architecture, prompts, model choice, risk policy) that weighs action risk, user intent and approval precedent, tuned against custom evals of false allows vs false escalations.",
+      "Prevented cost and performance regressions before model and prompt changes went live by building and running shadow deployments against live traffic, alongside PostHog A/B tests.",
+      "Surfaced retention, churn and feature-usage insights for the product team by building a governed OpenTelemetry pipeline (AWS Kinesis Firehose, S3, Redshift) and proposing its governance & compliance process (field approval, PII, retention, ZDR opt-out), aligning Product, Legal and the DPO.",
+      "Informed the model qualification process for a model-agnostic agent platform by contributing research on task-specific AI agent benchmarks, cost per task and model guardrail behaviour (based on live traffic)."
     ]
   },
   "cambridge-kinetics": {
     position: "Software Engineer (Full Stack) | Kinabase • LLM Features, TypeScript, Vue, C#/.NET, Azure, MongoDB, Integrations, Billing",
     // Condensed for the CV; the website keeps the full tagged list.
     highlights: [
-      "Reduced customer onboarding configuration from hours to seconds by leading end-to-end delivery of LLM features in Kinabase, used in sales demos and customer onboarding: schema generation from natural language or spreadsheets, plus natural-language feature definition and search.",
-      "Architected a data synchronisation service aggregating thousands of daily updates from multiple external systems, and delivered Stripe usage-based billing, Xero and QuickBooks integrations.",
-      "Cut MongoDB Atlas costs by ~£1000/month through query profiling and a migration to dedicated Atlas Search nodes.",
+      "Cut onboarding configuration from hours to seconds and streamlined common user flows by leading end-to-end delivery of LLM features in Kinabase: semantic search, natural language filters and schema generation.",
+      "Unified customer data from multiple external systems by architecting a bespoke data synchronisation service that handles thousands of daily updates.",
+      "Enabled usage-based pricing through Stripe billing and delivered Xero and QuickBooks integrations.",
+      "Cut MongoDB Atlas costs in half (~£2000 to ~£1000/month) through query profiling and a migration to dedicated Atlas Search nodes.",
       "Mentored engineers and SDETs from zero experience to full team contribution, and championed TDD with unit, integration and end-to-end testing (XUnit, Playwright)."
     ]
   }
