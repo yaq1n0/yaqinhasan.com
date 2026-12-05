@@ -3,11 +3,181 @@ import type { BlogPost } from "@/data/models/BlogPost";
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "genai-hiring",
+    title: "Hiring in the Age of GenAI",
+    date: "2026-03-30",
+    description: "Observations on hiring in the age of GenAI and predictions on the future of hiring.",
+    tags: ["opinion","ai","hiring"],
+    coverImage: undefined,
+    draft: false,
+    content: `
+I wanted to write about my observations on the state of hiring and job hunting in 2026, like everyone else.
+But I want to be more radical, and present a novel prediction on what might actually fix the system.
+
+Hiring is majorly broken, the systems set up were never meant to handle 1000s of candidates per role and candidates are spending more time than ever sending their applications into the [void](https://voidapply.com).
+
+It has become a hellscape, an arms race between candidates and companies, both using AI.
+
+I want to present my thesis my walking through the past, the present and the future.
+
+## BC (Before ChatGPT): Traditional Hiring
+
+Traditional hiring was far from perfect, but it relied on one thing: _humans talking to humans_.
+
+It was simple, write and submit a CV explaining what you can do, a recruiter skims it and decides if you're worth a callback and an interview (maybe 2), then you get a decision.
+
+Most people applied to a few roles they were genuinely interested in and invested an amount of time into each of their applications. Most roles got applicants who have read the description, considered if it was a good fit and were generally self-selected and interested.
+
+Slowly, automation increased, the job market worsened, and a couple dozen selected applications became a hundred or so.
+But this was a manageable increase, people were still applying in large the same patterns, just more aggressively, with more spray n pray.
+
+## 2-4 AC (After ChatGPT): Towards The 2026 Hiring Hellscape
+
+"Until the fire nation attacked"/"Until OpenAI dropped ChatGPT"
+
+- Searching for roles became a game of using AI agents to scour the web for thousands of listings
+- Tailoring your CV? Just get Claude to rewrite it
+- Write a cover letter? Perfect cover letters for the job description, every time
+- Applying? Just hook up OpenClaw and have it apply for jobs in your sleep
+
+Companies responded
+
+- ATS filtering dumps most applications before someone even sees it
+- Try to keyword-match? They'll use AI to parse your application
+- Applied over a week after the application? It's not even seen
+
+Candidates apply more, Companies filter harder, and it's an infinite loop. A never-ending arms race of who can use the superior automation to win against the other side's automation.
+
+Here's the question nobody seems to be asking: if AI can ace your interview, _why are you testing things AI can do?_
+
+The least valuable work a software engineer does is the work that's easily automated. Our value lies in understanding ambiguous requirements, making architectural trade-offs, communicating with stakeholders, debugging systems that don't have clean error messages, and making judgment calls about what to build and what not to build. None of this shows up in a LeetCode problem. None of it shows up in a keyword-optimised CV. None of it shows up in a take-home that's been vibe-coded with Cursor.
+
+The entire hiring pipeline — from application to offer — is optimising for signals that AI has rendered meaningless. And both sides know it.
+
+## 5+ AC: Where We Need to Go
+
+I think hiring will swing back toward humans. Not because of nostalgia, but because the AI-mediated approach is failing on its own terms. When neither candidates nor companies are getting what they want, the system has to change.
+
+Here's what I think that looks like:
+
+### Kill the Arms Race: Make Applications Expensive Again
+
+The core problem is that applying is too cheap. When it costs nothing to submit an application, candidates submit hundreds. When companies receive hundreds of applications, they automate filtering. When filtering is automated, candidates optimise for the automation. The doom loop.
+
+The fix isn't charging candidates money. It's requiring _effort that can't be automated_. Short, role-specific prompts that require genuine thought. Video introductions. Anything that introduces enough friction to separate high-intent applicants from spray-and-pray bots, without creating an unreasonable burden.
+
+Some companies are already experimenting with this. The goal isn't to make applying painful — it's to make applying _meaningful_ again.
+
+### Assess What Actually Matters
+
+If AI can write code, test code, and optimise code, then "can this person write code?" is the wrong question. The right questions are:
+
+- **Can they evaluate AI-generated code?** Give them a codebase with AI-generated bugs and see if they can find them. This is closer to what the actual job looks like in 2026 anyway.
+- **Can they make architectural decisions?** System design interviews are more valuable than they've ever been, because this is the layer AI is worst at. Understanding trade-offs, constraints, and business context requires the kind of judgment that doesn't compress into a prompt.
+- **Can they communicate?** Pair programming sessions — real ones, not performative whiteboarding — reveal how someone thinks, collaborates, and explains their reasoning. This is nearly impossible to fake, even with AI assistance.
+- **Can they learn?** Give them a technology they haven't used before and see how they approach it. The half-life of any specific technical skill is shrinking rapidly. Adaptability is the meta-skill.
+
+Gartner predicts that 50% of organisations will require "AI-free" skills assessments by 2026. I think this is directionally right but misses the point. The goal shouldn't be to ban AI from interviews — it should be to test the skills that AI _can't_ replicate.
+
+### Bring Humans Back Into the Loop
+
+The most reliable hiring signal has always been: "can this person work with us?" The only way to answer that is for humans to interact with humans.
+
+I think we'll see a shift toward shorter, more frequent human touchpoints earlier in the process. Instead of automated screens followed by a gauntlet of formal interviews, companies will invest in brief, informal conversations — 15-minute video calls with actual team members, not chatbots. The purpose isn't to test technical knowledge. It's to answer the basic question: "is this a real person who actually wants this job and can hold a coherent conversation about their work?"
+
+This doesn't scale the way AI screening does. That's the point. If you're receiving so many applications that you can't have a brief human conversation with viable candidates, your top-of-funnel is broken and no amount of AI filtering will fix it.
+
+### Portfolio Over Pedigree
+
+When CVs are AI-generated and credentials are easy to fabricate, the only reliable signal is _demonstrable work_. Open-source contributions. Side projects with real commits. Blog posts that show how someone thinks. A GitHub profile that tells a story about what someone has built and how they build it.
+
+This isn't a new idea, but AI has made it urgent. When the traditional signals collapse, proof-of-work is what remains. Companies that learn to evaluate portfolios — not just for polish, but for evidence of genuine engineering judgment — will hire better than companies that keep feeding CVs into the AI wood chipper.
+
+### Paid Trial Periods
+
+The ultimate signal is: can this person do the job? The most direct way to answer that is to let them do the job.
+
+Short, paid trial periods or contract-to-hire arrangements let both sides evaluate fit with real data instead of interview theatre. The candidate gets to see whether the company, the team, and the codebase are what they were promised. The company gets to see whether the candidate can actually deliver.
+
+This won't work for every role or every candidate, and it requires companies to actually invest in onboarding instead of treating the interview as a substitute for it. But it's a better signal than anything a 45-minute coding puzzle can provide.
+
+## The Thesis
+
+AI didn't break hiring by being evil. It broke hiring by making the existing signals worthless. CVs, cover letters, coding puzzles, keyword matching — all of these were already imperfect proxies for "can this person do the job?" AI just exposed how thin they always were.
+
+The companies that will win the talent war in 2028 and beyond are the ones that stop trying to out-automate the automation. They'll invest in human judgment, assess skills that can't be gamed by AI, and design processes where both sides — candidate and company — are treated as people, not as inputs to a filtering algorithm.
+
+The arms race is a losing game. The only winning move is to stop playing.
+`,
+    htmlContent: `<p>I wanted to write about my observations on the state of hiring and job hunting in 2026, like everyone else.
+But I want to be more radical, and present a novel prediction on what might actually fix the system.</p>
+<p>Hiring is majorly broken, the systems set up were never meant to handle 1000s of candidates per role and candidates are spending more time than ever sending their applications into the <a href="https://voidapply.com">void</a>.</p>
+<p>It has become a hellscape, an arms race between candidates and companies, both using AI.</p>
+<p>I want to present my thesis my walking through the past, the present and the future.</p>
+<h2>BC (Before ChatGPT): Traditional Hiring</h2>
+<p>Traditional hiring was far from perfect, but it relied on one thing: <em>humans talking to humans</em>.</p>
+<p>It was simple, write and submit a CV explaining what you can do, a recruiter skims it and decides if you&#39;re worth a callback and an interview (maybe 2), then you get a decision.</p>
+<p>Most people applied to a few roles they were genuinely interested in and invested an amount of time into each of their applications. Most roles got applicants who have read the description, considered if it was a good fit and were generally self-selected and interested.</p>
+<p>Slowly, automation increased, the job market worsened, and a couple dozen selected applications became a hundred or so.
+But this was a manageable increase, people were still applying in large the same patterns, just more aggressively, with more spray n pray.</p>
+<h2>2-4 AC (After ChatGPT): Towards The 2026 Hiring Hellscape</h2>
+<p>&quot;Until the fire nation attacked&quot;/&quot;Until OpenAI dropped ChatGPT&quot;</p>
+<ul>
+<li>Searching for roles became a game of using AI agents to scour the web for thousands of listings</li>
+<li>Tailoring your CV? Just get Claude to rewrite it</li>
+<li>Write a cover letter? Perfect cover letters for the job description, every time</li>
+<li>Applying? Just hook up OpenClaw and have it apply for jobs in your sleep</li>
+</ul>
+<p>Companies responded</p>
+<ul>
+<li>ATS filtering dumps most applications before someone even sees it</li>
+<li>Try to keyword-match? They&#39;ll use AI to parse your application</li>
+<li>Applied over a week after the application? It&#39;s not even seen</li>
+</ul>
+<p>Candidates apply more, Companies filter harder, and it&#39;s an infinite loop. A never-ending arms race of who can use the superior automation to win against the other side&#39;s automation.</p>
+<p>Here&#39;s the question nobody seems to be asking: if AI can ace your interview, <em>why are you testing things AI can do?</em></p>
+<p>The least valuable work a software engineer does is the work that&#39;s easily automated. Our value lies in understanding ambiguous requirements, making architectural trade-offs, communicating with stakeholders, debugging systems that don&#39;t have clean error messages, and making judgment calls about what to build and what not to build. None of this shows up in a LeetCode problem. None of it shows up in a keyword-optimised CV. None of it shows up in a take-home that&#39;s been vibe-coded with Cursor.</p>
+<p>The entire hiring pipeline — from application to offer — is optimising for signals that AI has rendered meaningless. And both sides know it.</p>
+<h2>5+ AC: Where We Need to Go</h2>
+<p>I think hiring will swing back toward humans. Not because of nostalgia, but because the AI-mediated approach is failing on its own terms. When neither candidates nor companies are getting what they want, the system has to change.</p>
+<p>Here&#39;s what I think that looks like:</p>
+<h3>Kill the Arms Race: Make Applications Expensive Again</h3>
+<p>The core problem is that applying is too cheap. When it costs nothing to submit an application, candidates submit hundreds. When companies receive hundreds of applications, they automate filtering. When filtering is automated, candidates optimise for the automation. The doom loop.</p>
+<p>The fix isn&#39;t charging candidates money. It&#39;s requiring <em>effort that can&#39;t be automated</em>. Short, role-specific prompts that require genuine thought. Video introductions. Anything that introduces enough friction to separate high-intent applicants from spray-and-pray bots, without creating an unreasonable burden.</p>
+<p>Some companies are already experimenting with this. The goal isn&#39;t to make applying painful — it&#39;s to make applying <em>meaningful</em> again.</p>
+<h3>Assess What Actually Matters</h3>
+<p>If AI can write code, test code, and optimise code, then &quot;can this person write code?&quot; is the wrong question. The right questions are:</p>
+<ul>
+<li><strong>Can they evaluate AI-generated code?</strong> Give them a codebase with AI-generated bugs and see if they can find them. This is closer to what the actual job looks like in 2026 anyway.</li>
+<li><strong>Can they make architectural decisions?</strong> System design interviews are more valuable than they&#39;ve ever been, because this is the layer AI is worst at. Understanding trade-offs, constraints, and business context requires the kind of judgment that doesn&#39;t compress into a prompt.</li>
+<li><strong>Can they communicate?</strong> Pair programming sessions — real ones, not performative whiteboarding — reveal how someone thinks, collaborates, and explains their reasoning. This is nearly impossible to fake, even with AI assistance.</li>
+<li><strong>Can they learn?</strong> Give them a technology they haven&#39;t used before and see how they approach it. The half-life of any specific technical skill is shrinking rapidly. Adaptability is the meta-skill.</li>
+</ul>
+<p>Gartner predicts that 50% of organisations will require &quot;AI-free&quot; skills assessments by 2026. I think this is directionally right but misses the point. The goal shouldn&#39;t be to ban AI from interviews — it should be to test the skills that AI <em>can&#39;t</em> replicate.</p>
+<h3>Bring Humans Back Into the Loop</h3>
+<p>The most reliable hiring signal has always been: &quot;can this person work with us?&quot; The only way to answer that is for humans to interact with humans.</p>
+<p>I think we&#39;ll see a shift toward shorter, more frequent human touchpoints earlier in the process. Instead of automated screens followed by a gauntlet of formal interviews, companies will invest in brief, informal conversations — 15-minute video calls with actual team members, not chatbots. The purpose isn&#39;t to test technical knowledge. It&#39;s to answer the basic question: &quot;is this a real person who actually wants this job and can hold a coherent conversation about their work?&quot;</p>
+<p>This doesn&#39;t scale the way AI screening does. That&#39;s the point. If you&#39;re receiving so many applications that you can&#39;t have a brief human conversation with viable candidates, your top-of-funnel is broken and no amount of AI filtering will fix it.</p>
+<h3>Portfolio Over Pedigree</h3>
+<p>When CVs are AI-generated and credentials are easy to fabricate, the only reliable signal is <em>demonstrable work</em>. Open-source contributions. Side projects with real commits. Blog posts that show how someone thinks. A GitHub profile that tells a story about what someone has built and how they build it.</p>
+<p>This isn&#39;t a new idea, but AI has made it urgent. When the traditional signals collapse, proof-of-work is what remains. Companies that learn to evaluate portfolios — not just for polish, but for evidence of genuine engineering judgment — will hire better than companies that keep feeding CVs into the AI wood chipper.</p>
+<h3>Paid Trial Periods</h3>
+<p>The ultimate signal is: can this person do the job? The most direct way to answer that is to let them do the job.</p>
+<p>Short, paid trial periods or contract-to-hire arrangements let both sides evaluate fit with real data instead of interview theatre. The candidate gets to see whether the company, the team, and the codebase are what they were promised. The company gets to see whether the candidate can actually deliver.</p>
+<p>This won&#39;t work for every role or every candidate, and it requires companies to actually invest in onboarding instead of treating the interview as a substitute for it. But it&#39;s a better signal than anything a 45-minute coding puzzle can provide.</p>
+<h2>The Thesis</h2>
+<p>AI didn&#39;t break hiring by being evil. It broke hiring by making the existing signals worthless. CVs, cover letters, coding puzzles, keyword matching — all of these were already imperfect proxies for &quot;can this person do the job?&quot; AI just exposed how thin they always were.</p>
+<p>The companies that will win the talent war in 2028 and beyond are the ones that stop trying to out-automate the automation. They&#39;ll invest in human judgment, assess skills that can&#39;t be gamed by AI, and design processes where both sides — candidate and company — are treated as people, not as inputs to a filtering algorithm.</p>
+<p>The arms race is a losing game. The only winning move is to stop playing.</p>
+`,
+    readingTime: 7
+  },
+  {
     slug: "hello-world",
     title: "Hello World!: The first blog post",
     date: "2026-03-30",
     description: "The first post on my blog, detailing how it's built.",
-    tags: ["web", "dev", "blog"],
+    tags: ["web","dev","blog"],
     coverImage: undefined,
     draft: false,
     content: `
@@ -120,6 +290,6 @@ More posts coming at some point...
   }
 ];
 
-export const allTags: string[] = ["blog", "dev", "web"];
+export const allTags: string[] = ["ai","blog","dev","hiring","opinion","web"];
 
 export const blogPostsBySlug: Record<string, BlogPost> = Object.fromEntries(blogPosts.map((p) => [p.slug, p]));
