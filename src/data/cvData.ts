@@ -37,7 +37,7 @@ export const cvData: CV = {
   ],
   projects: CVProjects,
   skills: [
-    { name: "Languages", keywords: ["Java", "Python", "TypeScript", "C#", "SQL", "Rust", "Swift"] },
+    { name: "Languages", keywords: ["Java", "Python", "TypeScript", "C#", "Rust", "Swift", "SQL"] },
     {
       name: "AI & Agents",
       keywords: [
@@ -49,14 +49,13 @@ export const cvData: CV = {
         "LLM Tool Calling",
         "LLM Evals",
         "LLM Guardrails & Classifiers",
-        "Prompt Engineering",
-        "Model Selection & Inference Cost",
-        "Agentic Coding (Claude Code)"
+        "Inference Engineering",
+        "Agentic Coding"
       ]
     },
     {
       name: "Backend",
-      keywords: ["Quarkus", ".NET", "Node.js", "FastAPI", "REST", "GraphQL", "Modular Monoliths", "Distributed Systems"]
+      keywords: ["Quarkus", ".NET", "Node.js", "FastAPI", "REST", "GraphQL", "Distributed Systems"]
     },
     {
       name: "Data & Storage",
@@ -68,17 +67,9 @@ export const cvData: CV = {
     },
     {
       name: "Analytics & Experimentation",
-      keywords: [
-        "OpenTelemetry",
-        "AWS Kinesis Firehose",
-        "Product Analytics",
-        "A/B Testing",
-        "Shadow Deployments",
-        "Data Governance",
-        "Metrics-driven Iteration"
-      ]
+      keywords: ["OpenTelemetry", "AWS Kinesis Firehose", "Product Analytics", "A/B Testing", "Shadow Deployments", "Data Governance", "Data-driven Iteration"]
     },
-    { name: "Frontend", keywords: ["Vue", "React", "Vite", "Pinia"] },
+    { name: "Frontend", keywords: ["React", "Vue", "Vite", "Redux", "Pinia"] },
     {
       name: "Practices",
       keywords: ["Product Engineering", "Hypothesis-driven Development", "TDD", "Vitest", "Playwright", "XUnit", "Code Review"]

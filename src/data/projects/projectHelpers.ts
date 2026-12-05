@@ -11,10 +11,10 @@ const findMatchedRepo = (id: string) => githubProjectsById.get(id);
 const normalizeEmptyArray = <T>(arr?: T[]): T[] | undefined => (arr && arr.length > 0 ? arr : undefined);
 
 /**
- * Projects that githubProjects.ts doesn't have (not a repo of their own, or not picked up by the sync).
- * Their name, description and url must come from the override.
+ * Projects with no public GitHub repo to sync from (no repo, a private one, or not picked up by the
+ * sync): resolved from overrides alone. Their name, description and url must come from the override.
  */
-const virtualProjectIds = new Set(["opensona", "voidapply.com", "DownloadBetterGPU"]);
+const virtualProjectIds = new Set(["opensona", "ClassiForge", "voidapply.com", "DownloadBetterGPU"]);
 const isVirtualProject = (id: string) => virtualProjectIds.has(id);
 
 /** Resolve a project for the Projects page */
