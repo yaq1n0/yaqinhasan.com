@@ -54,14 +54,26 @@ export const cvData: CV = {
         "Agentic Coding"
       ]
     },
-    { name: "Backend", keywords: ["Quarkus", ".NET", "Node.js", "FastAPI", "REST", "GraphQL", "Distributed Systems"] },
-    { name: "Data & Storage", keywords: ["PostgreSQL", "Redis", "S3", "Redshift", "MongoDB", "ETL/ELT", "Schema Design", "Data Synchronisation"] },
-    { name: "Cloud & Infrastructure", keywords: ["AWS", "Kubernetes", "Docker", "Azure", "GitHub Actions", "CI/CD"] },
+    {
+      name: "Backend",
+      keywords: ["Quarkus", ".NET", "Node.js", "FastAPI", "REST", "GraphQL", "Distributed Systems"]
+    },
+    {
+      name: "Data & Storage",
+      keywords: ["PostgreSQL", "Redis", "S3", "Redshift", "MongoDB", "ETL/ELT", "Schema Design", "Data Synchronisation"]
+    },
+    {
+      name: "Cloud & Infrastructure",
+      keywords: ["AWS", "Kubernetes", "Docker", "Azure", "GitHub Actions", "CI/CD"]
+    },
     {
       name: "Analytics & Experimentation",
       keywords: ["OpenTelemetry", "AWS Kinesis Firehose", "Product Analytics", "A/B Testing", "Shadow Deployments", "Data Governance", "Data-driven iteration"]
     },
     { name: "Frontend", keywords: ["React", "Vue", "Vite", "Redux", "Pinia"] },
-    { name: "Practices", keywords: ["Product Engineering", "Hypothesis-driven Development", "TDD", "Vitest", "Playwright", "XUnit", "Code Review"] }
+    {
+      name: "Practices",
+      keywords: ["Product Engineering", "Hypothesis-driven Development", "TDD", "Vitest", "Playwright", "XUnit", "Code Review"]
+    }
   ]
 };
