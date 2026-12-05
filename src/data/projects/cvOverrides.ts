@@ -3,21 +3,22 @@ import { CVProject } from "../models/Project";
 // Array order = CV display order. Each entry's key is the GitHub repo name.
 // Only repos listed here appear in the CV.
 export const cvOverrides: Record<string, Partial<CVProject>> = {
-  opensona: {
-    name: "opensona • npm library",
+  ClassiForge: {
+    name: "ClassiForge • Agentic refinement & eval tooling for classifiers",
     description:
-      "Open source TypeScript framework for building graph RAG pipelines using Fandom wiki data. Powering persona-based chat on mikoshidb.net, running fully client-side with WebLLM",
+      "Agentically build, test and refine classifiers for your data set (LLM prompts, decision-API questions or code), each scored on a sealed test set for error cost against metered runtime cost, with sandboxing and automated cheat detection.",
+    keywords: ["Python", "Claude Code", "AI Agents", "Evals", "Sandboxing", "LLM Cost"]
+  },
+  opensona: {
+    name: "opensona • Graph RAG for persona data",
+    description:
+      "Open source TypeScript framework for timeline-aware graph RAG pipelines over Fandom wiki data. Powers personas on mikoshidb.net, alongside client-side WebLLM inference.",
     keywords: ["TypeScript", "AI", "LLM", "RAG", "WebLLM", "npm", "Developer Tooling"]
   },
   "opl-py": {
-    name: "opl-py • PyPI package",
+    name: "opl-py • Performance prediction using machine learning",
     description:
-      "Open source Python SDK and dockerised web app for querying and analysing OpenPowerlifting data, with performance prediction using machine learning",
+      "Machine learning performance prediction from OpenPowerlifting data, with an open source Python SDK and dockerised web app for querying and analytics.",
     keywords: ["Python", "FastAPI", "React", "Docker", "scikit-learn", "PyTorch", "PyPI", "Machine Learning", "Data analytics"]
-  },
-  STQL: {
-    name: "STQL • Interpreter",
-    description: "Interpreter for a custom SQL-inspired RDF querying language, implemented in Haskell",
-    keywords: ["Haskell", "Interpreter Design", "Compiler Theory", "Formal Language Theory"]
   }
 };

@@ -10,8 +10,8 @@ const findMatchedRepo = (id: string) => githubProjectsById.get(id);
 /** [] | undefined -> undefined */
 const normalizeEmptyArray = <T>(arr?: T[]): T[] | undefined => (arr && arr.length > 0 ? arr : undefined);
 
-/** Projects that exist, but don't exist as a github repo */
-const virtualProjectIds = new Set(["opensona"]);
+/** Projects with no public GitHub repo to sync from (no repo, or a private one): resolved from overrides alone, without a URL */
+const virtualProjectIds = new Set(["opensona", "ClassiForge"]);
 const isVirtualProject = (id: string) => virtualProjectIds.has(id);
 
 /** Resolve a project for the Projects page */
