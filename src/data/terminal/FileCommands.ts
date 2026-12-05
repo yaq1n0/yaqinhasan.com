@@ -10,7 +10,7 @@ export type Navigator = {
   home: () => void;
   /** A home section (a folder's preview) */
   section: (id: SectionId) => void;
-  /** A page in the app */
+  /** A page in the app (`open`: shown beside the terminal, or instead of it on small screens) */
   route: (route: string) => void;
   /** A file shown in the agent view (a file with no page, like llms.txt) */
   agent: (path: string) => void;

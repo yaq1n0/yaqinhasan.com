@@ -1,14 +1,23 @@
 <template>
-  <div class="site">
-    <!-- The terminal drops down across the top of the page; Esc and `exit` close it. Mounted on first
-         open (client only), then kept, so its output, history and cwd survive closing. -->
-    <div class="tdrop" :class="{ open: terminalOpen }" @keydown.esc="closeTerminal">
-      <dev-terminal v-if="terminalMounted" v-show="terminalOpen" id="terminal" ref="terminal" @close="closeTerminal" />
-    </div>
+  <!-- TUI mode (composables/terminal/tui.ts): off is the site as is; split puts the terminal in the sidebar's
+       place, with a divider, beside the page; full gives the terminal the viewport. The router alone decides
+       the page. The terminal is mounted on first open (client only), then kept, so its output, history and
+       cwd survive mode changes and navigation; with TUI mode off the prerendered HTML is all there is. -->
+  <div class="site" v-bind="tuiAttrs">
+    <template v-if="terminalMounted">
+      <section id="terminal" class="tpane" aria-label="Terminal">
+        <dev-terminal ref="terminal" />
+        <pane-divider class="divider" />
+      </section>
+      <!-- Small screens: a page opened from the terminal replaces it; this brings the terminal back -->
+      <button type="button" class="back" @click="send('back')"><icon-terminal />Back to terminal</button>
+    </template>
 
-    <site-sidebar ref="sidebar" :terminal-open="terminalOpen" @toggle-terminal="toggleTerminal" />
+    <site-sidebar ref="sidebar" :terminal-open="mode !== 'off'" @toggle-terminal="send('toggle')" />
 
-    <main id="main" class="main" :class="{ agentmain: agentShown }">
+    <main id="main" ref="main" class="main" :class="{ agentmain: agentShown }">
+      <!-- The sidebar holds the home page's h1 (the name); while TUI mode hides it, this stands in for screen readers -->
+      <h1 v-if="terminalMounted && isHome" class="tui-h1">{{ home.name }}</h1>
       <p v-if="joke" class="joke">{{ joke }}</p>
       <!-- The agent view swaps the page for its file; the page stays mounted underneath, so switching back keeps it as it was. -->
       <agent-view v-if="agentShown && agentFile" :file="agentFile" />
@@ -21,15 +30,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import AgentView from "@/components/AgentView.vue";
 import DevTerminal from "@/components/DevTerminal.vue";
+import PaneDivider from "@/components/PaneDivider.vue";
 import SiteSidebar from "@/components/SiteSidebar.vue";
+import IconTerminal from "@/components/icons/IconTerminal.vue";
+import { useTui } from "@/composables/terminal/useTui";
 import { useDevMode } from "@/composables/UseDevMode";
 import { clearPicked, useView } from "@/composables/useView";
 import { UseJokes } from "@/composables/UseJokes";
 import { homeModel } from "@/site/models";
+import { routes } from "@/site/paths";
 
 const home = homeModel();
 const footer = `${home.name} · ${home.location}`;
@@ -42,27 +55,59 @@ const agentShown = computed(() => view.value === "agent" && !!agentFile.value?.c
 onMounted(restore);
 const route = useRoute();
 watch(() => route.path, clearPicked);
+const isHome = computed(() => route.path === routes.home);
 
-const terminalOpen = ref(false);
+// --- TUI mode -------------------------------------------------------------------------------
+
+const { mode, send, paneWidth, narrow } = useTui();
 const terminalMounted = ref(false);
 const terminal = ref<InstanceType<typeof DevTerminal>>();
 const sidebar = ref<InstanceType<typeof SiteSidebar>>();
+const main = ref<HTMLElement>();
 
-// Focus moves into the terminal's input on open and back to the terminal icon on close.
-const openTerminal = async () => {
-  terminalMounted.value = true;
-  terminalOpen.value = true;
+// The mode's class and the pane width; nothing at all while off, so the hydrated page matches the prerendered HTML.
+const tuiAttrs = computed(() => (mode.value === "off" ? {} : { class: `tui-${mode.value}`, style: { "--tw": `${paneWidth.value}px` } }));
+
+const focusPage = () => {
+  main.value?.setAttribute("tabindex", "-1");
+  main.value?.focus({ preventScroll: true });
+};
+
+// Full screen hides the page, which loses the window's scroll; it is put back on leaving full screen,
+// unless the route changed meanwhile (the router then sets the scroll).
+let saved: { path: string; y: number } | null = null;
+
+// Focus follows the mode: into the terminal when it shows, back to the sidebar's terminal icon when
+// it closes, and to the page when a small screen swaps the terminal for it.
+watch(mode, async (next, prev) => {
+  if (next !== "off") terminalMounted.value = true;
+  if (next === "full" && prev !== "full") saved = { path: route.fullPath, y: window.scrollY };
   await nextTick();
-  terminal.value?.focus();
-};
+  if (prev === "full" && next !== "full") {
+    if (saved?.path === route.fullPath) window.scrollTo({ top: saved.y, behavior: "instant" });
+    saved = null;
+  }
+  if (next === "off") return prev !== "off" && sidebar.value?.focusTerminalIcon();
+  if (next === "split" && narrow.value) return focusPage();
+  if (!document.getElementById("terminal")?.contains(document.activeElement)) terminal.value?.focus();
+});
 
-const closeTerminal = () => {
-  if (!terminalOpen.value) return;
-  terminalOpen.value = false;
-  sidebar.value?.focusTerminalIcon();
-};
+// Narrowing the window in split hides the terminal pane; focus inside it moves to the page. The browser
+// may already have dropped that focus to <body> (the hidden pane) before this runs, so that counts too.
+watch(narrow, (isNarrow) => {
+  const active = document.activeElement;
+  const lost = !active || active === document.body || document.getElementById("terminal")?.contains(active);
+  if (isNarrow && mode.value === "split" && lost) focusPage();
+});
 
-const toggleTerminal = () => (terminalOpen.value ? closeTerminal() : openTerminal());
+// The Esc ladder: full screen → split → off, from anywhere on the page while the terminal is open.
+const onKey = (e: KeyboardEvent) => {
+  if (e.key !== "Escape" || e.isComposing || e.defaultPrevented || mode.value === "off") return;
+  e.preventDefault();
+  send("escape");
+};
+onMounted(() => document.addEventListener("keydown", onKey));
+onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 
 // Dev mode lives in sessionStorage, so it's known only on the client: show its joke after mount,
 // so the hydrated page matches the prerendered HTML.
@@ -110,20 +155,6 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
   font-size: 12.5px;
 }
 
-.tdrop {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
-  z-index: 15;
-  background: var(--bg);
-  pointer-events: none;
-}
-.tdrop.open {
-  border-bottom: 1px solid var(--rule);
-  pointer-events: auto;
-}
-
 @media (max-width: 900px) {
   .site {
     grid-template-columns: minmax(0, 1fr);
@@ -131,6 +162,112 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
   }
   .main {
     padding-top: 40px;
+  }
+}
+
+/* --- TUI mode. Screen only: print shows the page as when off. --------------------------------- */
+.tpane,
+.divider,
+.back,
+.tui-h1 {
+  display: none;
+}
+
+@media screen {
+  /* Split, wide screens: terminal pane | divider | the page. The pane and divider stay put (sticky, the
+     viewport's height) while the page scrolls the window as usual; the reading column keeps its width,
+     centred in what's left. --tw is the pane's width (PaneDivider.vue), already clamped to 60vw. */
+  @media (min-width: 901px) {
+    .site.tui-split {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      grid-template-columns: var(--tw) minmax(0, 1fr);
+      gap: 0;
+    }
+    /* .side is the sidebar's root (SiteSidebar.vue) */
+    .tui-split .side {
+      display: none;
+    }
+    .tui-split .tpane {
+      display: block;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+    }
+    /* On the pane's right edge (PaneDivider.vue places it) */
+    .tui-split .divider {
+      display: block;
+    }
+    .tui-split .tui-h1 {
+      display: block;
+    }
+    .tui-split .main {
+      justify-self: center;
+      width: min(620px, calc(100% - 2 * clamp(24px, 4vw, 64px)));
+    }
+    .tui-split .main.agentmain {
+      width: min(680px, calc(100% - 2 * clamp(24px, 4vw, 64px)));
+    }
+  }
+
+  /* The page takes focus (programmatically) when a small screen swaps the terminal for it */
+  .main:focus {
+    outline: none;
+  }
+
+  /* Full: the terminal is the viewport (also how it shows on narrow screens) */
+  .tui-full .tpane {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+  }
+  .tui-full .side,
+  .tui-full .main {
+    display: none;
+  }
+  .tui-full .tui-h1 {
+    display: block;
+  }
+  /* Visually hidden, read by screen readers */
+  .tui-h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Split, narrow screens: the page as usual, with a way back to the terminal */
+  @media (max-width: 900px) {
+    .tui-split .back {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font: 13px/1.2 var(--font-mono);
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 12%, transparent);
+    }
+    .back :deep(svg) {
+      width: 16px;
+      height: 14px;
+    }
+    /* Room below the footer, so the button never covers the page's end */
+    .tui-split .main {
+      padding-bottom: 160px;
+    }
   }
 }
 
@@ -148,7 +285,9 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
     padding: 0;
     max-width: none;
   }
-  .tdrop,
+  .tpane,
+  .divider,
+  .back,
   .joke,
   .foot {
     display: none !important;

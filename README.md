@@ -80,7 +80,12 @@ for the full gating table and caveats.
 
 ### Interactive "Terminal"
 
-- The terminal icon by the name drops a terminal down from the top of the page; `Esc` or `exit` closes it
+- The terminal icon by the name opens TUI mode: the terminal takes the sidebar's place, beside the page, with a divider
+  to resize it (drag, or arrow keys; Home or double-click resets; the width is remembered). `fullscreen` or the
+  header's button gives it the whole window, and `open` or a link in its output shows the page again. `Esc` steps
+  back (full screen → split → closed); `exit` or the close button closes it. On small screens the terminal is full
+  screen, and a page opened from it has a "Back to terminal" button. The router alone decides the page, so the URL,
+  Back and Forward work as usual (`src/composables/terminal/tui.ts`, `SiteLayout.vue`)
 - The site is a file system (`src/site/tree.ts`): `ls`, `cd`, `pwd`, `tree`, `cat` (prints the file as served) and
   `open` (its page, or its agent view if it has none) walk it; `view agent|human` switches the view. Tab
   completes commands, paths (relative to the current folder) and theme names. `cd projects` scrolls home to that section

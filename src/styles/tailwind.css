@@ -82,6 +82,14 @@
     background: color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
+  /* While the terminal pane's divider is dragged (PaneDivider.vue): no text selection, one cursor */
+  html.resizing,
+  html.resizing * {
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: col-resize !important;
+  }
+
   /* Print: the page prints as the CV alone, black on white (render:cv prints /cv to cv.pdf). */
   @media print {
     html,

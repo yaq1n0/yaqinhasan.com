@@ -15,6 +15,7 @@ export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Co
           addOutput("output", `  ${cmdName.padEnd(22)}${cmd.description}`);
         });
         addOutput("dim", "↑/↓ for history, Tab to complete commands, paths and themes");
+        addOutput("dim", "Esc steps back: full screen → split → closed (small screens: closes)");
       }
     },
     {

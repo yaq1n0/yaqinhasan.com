@@ -16,10 +16,15 @@ export const THEME_CONFIG = {
   /** The default theme: the design's greys, not a palette. */
   neutral: "neutral",
 
-  /** localStorage keys: the chosen `{ palette, mode }`, and the cached CSS variables for a palette. */
+  /**
+   * localStorage keys: the chosen `{ palette, mode }`, the cached CSS variables for a palette, and
+   * the terminal pane's width in TUI mode (`src/composables/terminal/useTui.ts`), kept here so the
+   * site's display preferences are listed in one place.
+   */
   storageKeys: {
     state: "theme",
-    vars: "theme-vars"
+    vars: "theme-vars",
+    paneWidth: "terminal-width"
   },
 
   /** Colour combinations that must pass WCAG AA for normal text, in every theme and both modes. */

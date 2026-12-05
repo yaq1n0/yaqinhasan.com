@@ -8,14 +8,19 @@ import { createFileCommands, type Navigator } from "@/data/terminal/FileCommands
 import { createDevCommands } from "@/data/terminal/DevCommands";
 import { createThemeCommands } from "@/data/terminal/ThemeCommands";
 import { createViewCommands } from "@/data/terminal/ViewCommands";
+import { createTuiCommands } from "@/data/terminal/TuiCommands";
 import { useView } from "@/composables/useView";
 import { dirs, routes, sectionRoute } from "@/site/paths";
 import { KEEP_SCROLL } from "@/router";
+import { useTui } from "./useTui";
 
 const scrollBehavior = (): ScrollBehavior => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
-export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void, exit: () => void) {
+export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void) {
   const router = useRouter();
+  const tui = useTui();
+  /** `open` shows the page: full screen drops to split (on narrow screens, the page with a way back) */
+  const shown = () => void tui.send("navigate");
   const { isDevMode } = useDevMode();
   const theme = useTheme();
   const { view, showFile } = useView();
@@ -38,8 +43,14 @@ export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void, e
       if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
       else void router.push(sectionRoute(id));
     },
-    route: (route) => void router.push(route),
-    agent: showFile,
+    route: (route) => {
+      shown();
+      void router.push(route);
+    },
+    agent: (path) => {
+      shown();
+      showFile(path);
+    },
     url: (url) => window.location.assign(url)
   };
 
@@ -49,7 +60,13 @@ export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void, e
     ...createThemeCommands(addOutput, theme),
     ...createViewCommands(addOutput, view),
     ...createDevCommands(addOutput, isDevMode),
-    { name: "exit", description: "Close the terminal", execute: exit }
+    ...createTuiCommands(addOutput, {
+      exit: () => void tui.send("close"),
+      fullscreen: () => {
+        const before = tui.mode.value;
+        return tui.send("fullscreen") !== before;
+      }
+    })
   ]);
 
   return { commands, cwd, isDevMode };
