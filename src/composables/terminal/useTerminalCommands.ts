@@ -1,5 +1,5 @@
-import { computed, ref, type Ref } from "vue";
-import { useRouter } from "vue-router";
+import { computed, type Ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useDevMode } from "@/composables/UseDevMode";
 import { useTheme } from "@/theme/useTheme";
 import type { Command, AddOutputFn } from "@/data/terminal/Command";
@@ -10,11 +10,12 @@ import { createThemeCommands } from "@/data/terminal/ThemeCommands";
 import { createViewCommands } from "@/data/terminal/ViewCommands";
 import { createTuiCommands } from "@/data/terminal/TuiCommands";
 import { useView } from "@/composables/useView";
-import { dirs } from "@/site/paths";
+import { cwdForRoute } from "@/site/shell";
 import { useTui } from "./useTui";
 
 export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void) {
   const router = useRouter();
+  const route = useRoute();
   const tui = useTui();
   /** `open` and `cd` show the page: full screen drops to split (on narrow screens, the page with a way back) */
   const shown = () => void tui.send("navigate");
@@ -22,8 +23,11 @@ export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void) {
   const theme = useTheme();
   const { view } = useView();
 
-  /** The current folder, a path from siteTree() ("/" is home, `~`) */
-  const cwd = ref<string>(dirs.root);
+  /**
+   * The current folder, a path from siteTree() ("/" is home, `~`): the folder of the page shown. The
+   * router is its only source, so Back/Forward and links move it too; `cd` navigates and it follows.
+   */
+  const cwd = computed(() => cwdForRoute(route.path));
 
   // `open` and `cd` navigate: the router alone decides the page.
   const go: Navigator = {

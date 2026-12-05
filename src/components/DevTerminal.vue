@@ -22,9 +22,14 @@
     <div ref="terminalBody" class="body">
       <!-- A link followed from the output shows its page: full screen drops to split -->
       <div class="out" role="log" aria-live="polite" @click="followed">
-        <div v-for="(line, index) in outputLines" :key="index" :class="line.type">
+        <div v-for="(line, index) in outputLines" :key="index" :class="[line.type, { row: line.row }]">
           <span v-if="line.prompt" class="ps">{{ `${line.prompt} ` }}</span>
-          <template v-for="(part, i) in line.parts" :key="i">
+          <!-- A two-column row (help): the term, then its description in a column of its own -->
+          <template v-if="line.row">
+            <span class="term-col">{{ partText(line.parts.slice(0, 1)) }}</span>
+            <span class="def-col">{{ partText(line.parts.slice(1)) }}</span>
+          </template>
+          <template v-for="(part, i) in line.row ? [] : line.parts" :key="i">
             <template v-if="typeof part === 'string'">{{ part }}</template>
             <router-link v-else-if="part.href && part.route" :to="part.href">{{ part.text }}</router-link>
             <a v-else-if="part.href" :href="part.href">{{ part.text }}</a>
@@ -59,13 +64,14 @@ import { useTerminalOutput } from "@/composables/terminal/useTerminalOutput";
 import { useTerminalCommands } from "@/composables/terminal/useTerminalCommands";
 import { useTerminalLogic } from "@/composables/terminal/useTerminalLogic";
 import { useTerminalHistory } from "@/composables/terminal/useTerminalHistory";
-import { useTerminalAutoComplete } from "@/composables/terminal/useTerminalAutoComplete";
+import { completeLine } from "@/composables/terminal/complete";
 import { useTui } from "@/composables/terminal/useTui";
 import IconExpand from "@/components/icons/IconExpand.vue";
 import IconCollapse from "@/components/icons/IconCollapse.vue";
 import IconClose from "@/components/icons/IconClose.vue";
 import { homeModel } from "@/site/models";
 import { promptPath } from "@/site/shell";
+import type { OutputPart } from "@/data/terminal/Command";
 
 const { mode, send } = useTui();
 const isFull = computed(() => mode.value === "full");
@@ -78,12 +84,14 @@ const { outputLines, addOutput, addCommand, clear } = useTerminalOutput(terminal
 const { commands, cwd, isDevMode } = useTerminalCommands(addOutput, clear);
 const { executeCommand } = useTerminalLogic(commands, addOutput);
 const { addToHistory, navigateHistory: navigateHistoryFn } = useTerminalHistory();
-const { autoComplete } = useTerminalAutoComplete(commands, addOutput);
 
 // guest@yaqin:~/projects$ ; dev mode swaps the user for `dev` (dev@yaqin:~/projects$), since the path is now the cwd.
 // The header strip shows the same identity, without the `$`.
 const identity = computed(() => `${isDevMode.value ? "dev" : "guest"}@yaqin:${promptPath(cwd.value)}`);
 const prompt = computed(() => `${identity.value}$`);
+
+/** The text of some output parts, links and all */
+const partText = (parts: OutputPart[]) => parts.map((p) => (typeof p === "string" ? p : p.text)).join("");
 
 function run(input: string) {
   addCommand(prompt.value, input);
@@ -104,9 +112,22 @@ function navigateHistory(direction: "up" | "down") {
   currentInput.value = navigateHistoryFn(direction);
 }
 
+/**
+ * Tab completes the last word. Several candidates are listed as a shell does: the line as typed,
+ * echoed under its prompt, then the candidates as one block; the input keeps the common prefix.
+ */
 function handleTab() {
-  const completion = autoComplete(currentInput.value);
-  if (completion !== null) currentInput.value = completion;
+  const input = currentInput.value;
+  const done = completeLine(commands.value, input);
+  if (!done) return;
+  if (done.matches.length) {
+    addCommand(prompt.value, input);
+    addOutput(
+      "output",
+      done.matches.flatMap((name, i) => [...(i ? ["  "] : []), { text: name, nowrap: true }])
+    );
+  }
+  currentInput.value = done.line;
 }
 
 function focus() {
@@ -215,6 +236,8 @@ defineExpose({ focus, run });
 }
 
 .body {
+  /* help's rows lay out by the pane's width */
+  container-type: inline-size;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -244,6 +267,23 @@ defineExpose({ focus, run });
 }
 .out .nowrap {
   white-space: nowrap;
+}
+/* help: the term in its own column, the description wrapping under itself (a hanging indent);
+   in a narrow pane (the 400px split, phones) the term sits above its description, which is indented */
+.out .row {
+  display: grid;
+  grid-template-columns: 22ch minmax(0, 1fr);
+  column-gap: 1ch;
+  padding-left: 2ch;
+}
+@container (max-width: 520px) {
+  .out .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .out .row .def-col {
+    margin-left: 2ch;
+    color: var(--mute);
+  }
 }
 .out .dim {
   color: var(--mute);

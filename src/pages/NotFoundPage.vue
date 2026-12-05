@@ -1,9 +1,9 @@
 <template>
   <article>
     <p class="page-crumbs">{{ notFoundPath }}</p>
-    <h1 class="page-h1">Page not found</h1>
+    <h1 class="page-h1">{{ notFoundCopy.heading }}</h1>
     <p class="back">
-      <router-link :to="routes.home">{{ home.name }}</router-link>
+      <router-link :to="routes.home">{{ notFoundCopy.backHome }}</router-link>
     </p>
   </article>
 </template>
@@ -12,10 +12,9 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useHead } from "@unhead/vue";
-import { homeModel } from "@/site/models";
+import { notFoundCopy } from "@/data/notFoundCopy";
 import { displayPath, routes } from "@/site/paths";
 
-const home = homeModel();
 const route = useRoute();
 
 /** The missing path, shown the way file pages show theirs: "/nope" → "~/nope" */

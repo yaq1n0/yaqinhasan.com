@@ -1,8 +1,8 @@
 <template>
   <!-- TUI mode (composables/terminal/tui.ts): off is the site as is; split puts the terminal in the sidebar's
        place, with a divider, beside the page; full gives the terminal the viewport. The router alone decides
-       the page. The terminal is mounted on first open (client only), then kept, so its output, history and
-       cwd survive mode changes and navigation; with TUI mode off the prerendered HTML is all there is. -->
+       the page. The terminal is mounted on first open (client only), then kept, so its output and history
+       survive mode changes and navigation (its cwd follows the page); with TUI mode off the prerendered HTML is all there is. -->
   <div class="site" v-bind="tuiAttrs">
     <template v-if="terminalMounted">
       <section id="terminal" class="tpane" aria-label="Terminal">
@@ -15,7 +15,7 @@
 
     <site-sidebar ref="sidebar" :terminal-open="mode !== 'off'" @toggle-terminal="send('toggle')" />
 
-    <main id="main" ref="main" class="main" :class="{ agentmain: agentShown }">
+    <main id="main" ref="main" class="main" :class="{ agentmain: agentShown, inner: !isHome }">
       <!-- The sidebar holds the home page's h1 (the name); while TUI mode hides it, this stands in for screen readers -->
       <h1 v-if="terminalMounted && isHome" class="tui-h1">{{ home.name }}</h1>
       <p v-if="joke" class="joke">{{ joke }}</p>
@@ -117,8 +117,8 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
 </script>
 
 <style scoped>
-/* Option 5 from .plan/design.html: a sticky 220px sidebar beside a 620px reading column;
-   below 900px the sidebar becomes the header and its index a sticky top row. */
+/* Option 5 from .plan/design.html: a pinned 220px sidebar beside a 620px reading column;
+   below 900px the sidebar becomes the header (home: in full, its index a sticky top row; other pages: compact). */
 .site {
   max-width: 1080px;
   margin: 0 auto;
@@ -162,6 +162,12 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
     padding-top: 40px;
   }
 }
+/* Below the compact header (SiteSidebar.vue): the page starts near the top. Screen only: print has no header. */
+@media screen and (max-width: 900px) {
+  .main.inner {
+    padding-top: 28px;
+  }
+}
 
 /* --- TUI mode. Screen only: print shows the page as when off. --------------------------------- */
 .tpane,
@@ -172,9 +178,10 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
 }
 
 @media screen {
-  /* Split, wide screens: terminal pane | divider | the page. The pane and divider stay put (sticky, the
-     viewport's height) while the page scrolls the window as usual; the reading column keeps its width,
-     centred in what's left. --tw is the pane's width (PaneDivider.vue), already clamped to 60vw. */
+  /* Split, wide screens: terminal pane | divider | the page. The pane and divider stay put (fixed, the
+     viewport's height, so scrolling something in the pane into view never scrolls the page) while the page
+     scrolls the window as usual in the second column; the reading column keeps its width, centred in what's
+     left. --tw is the pane's width (PaneDivider.vue), already clamped to 60vw. */
   @media (min-width: 901px) {
     .site.tui-split {
       max-width: none;
@@ -189,8 +196,10 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
     }
     .tui-split .tpane {
       display: block;
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      width: var(--tw);
       height: 100vh;
       height: 100dvh;
     }
@@ -202,6 +211,7 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
       display: block;
     }
     .tui-split .main {
+      grid-column: 2;
       justify-self: center;
       width: min(620px, calc(100% - 2 * clamp(24px, 4vw, 64px)));
     }

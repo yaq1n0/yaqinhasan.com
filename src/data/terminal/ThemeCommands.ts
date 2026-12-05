@@ -5,7 +5,10 @@ import type { Command, AddOutputFn } from "./Command";
 
 type ThemeComposable = ReturnType<typeof useTheme>;
 
-const USAGE = "usage: theme list | <name> | neutral | mode light|dark|auto";
+const USAGE = "usage: theme list | <name> | neutral | [mode] light|dark|auto";
+
+/** Whether a word is a mode: `theme dark` is short for `theme mode dark` (no palette is named after one) */
+const isMode = (word: string): boolean => (THEME_CONFIG.modes as readonly string[]).includes(word);
 
 /** The neutral theme, then every palette from palettes.ts */
 const themeNames = (theme: ThemeComposable) => [{ slug: THEME_CONFIG.neutral, name: "Neutral" }, ...theme.palettes];
@@ -37,10 +40,10 @@ export function createThemeCommands(addOutput: AddOutputFn, theme: ThemeComposab
   return [
     {
       name: "theme",
-      description: "Themes: list, <name>, mode light|dark|auto",
+      description: "Themes: list, <name>, light|dark|auto",
       complete: (args) => {
         const words = args.map((a) => a.toLowerCase());
-        if (words.length === 1) return completeWord(words[0], ["list", "mode", ...themeNames(theme).map((t) => t.slug)]);
+        if (words.length === 1) return completeWord(words[0], ["list", "mode", ...THEME_CONFIG.modes, ...themeNames(theme).map((t) => t.slug)]);
         if (words.length === 2 && words[0] === "mode") return completeWord(words[1], THEME_CONFIG.modes);
         return { word: args.at(-1) ?? "", matches: [] };
       },
@@ -49,6 +52,7 @@ export function createThemeCommands(addOutput: AddOutputFn, theme: ThemeComposab
         if (!subcommand) return status();
         if (subcommand === "list") return list();
         if (subcommand === "mode") return setMode(value);
+        if (isMode(subcommand)) return setMode(subcommand);
         setPalette(subcommand);
       }
     }

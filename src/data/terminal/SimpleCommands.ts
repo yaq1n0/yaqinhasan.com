@@ -10,9 +10,10 @@ export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Co
       description: "Display available commands",
       aliases: ["man", "?"],
       execute: () => {
+        // Two columns; a description wraps under its own column (the terminal lays the rows out)
         allCommands.value.forEach((cmd) => {
           const cmdName = cmd.aliases ? `${cmd.name} (${cmd.aliases.join(", ")})` : cmd.name;
-          addOutput("output", `  ${cmdName.padEnd(22)}${cmd.description}`);
+          addOutput("output", [cmdName, cmd.description], true);
         });
         addOutput("dim", "↑/↓ for history, Tab to complete commands, paths and themes");
         addOutput("dim", "Esc steps back: full screen → split → closed (small screens: closes)");

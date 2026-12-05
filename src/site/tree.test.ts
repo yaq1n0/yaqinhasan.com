@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { siteFiles, siteTree, walkTree } from "./tree";
+import { generatedFile, siteFiles, siteTree, walkTree } from "./tree";
 
 describe("siteTree", () => {
   const nodes = walkTree(siteTree());
@@ -40,5 +40,17 @@ describe("siteTree", () => {
         .find((f) => f.path === "/cv.json")
         ?.content?.()
     ).toBe(cvJsonText());
+  });
+
+  it("generates every file with content at its path, with its media type (the dev server serves these)", () => {
+    for (const file of siteFiles().filter((f) => f.content)) expect(generatedFile(file.path)?.body).toBe(file.content?.());
+    expect(generatedFile("/llms.txt")?.type).toBe("text/plain; charset=utf-8");
+    expect(generatedFile("/cv.json")?.type).toBe("application/json; charset=utf-8");
+    const md = siteFiles().find((f) => f.path.endsWith(".md"));
+    expect(generatedFile(md!.path)?.type).toBe("text/markdown; charset=utf-8");
+  });
+
+  it("generates nothing for cv.pdf, folders, pages or unknown paths", () => {
+    for (const path of ["/cv.pdf", "/projects/", "/projects", "/cv", "/", "/nope.md", "/projects/nope.md"]) expect(generatedFile(path)).toBeUndefined();
   });
 });

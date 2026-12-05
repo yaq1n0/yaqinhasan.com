@@ -15,7 +15,7 @@ export function useTerminalOutput(terminalBody: Ref<HTMLElement | null>) {
     nextTick(scrollToBottom);
   }
 
-  const addOutput: AddOutputFn = (type, content) => push({ type, parts: typeof content === "string" ? [content] : content });
+  const addOutput: AddOutputFn = (type, content, row) => push({ type, parts: typeof content === "string" ? [content] : content, ...(row && { row }) });
 
   /** Echoes a command line with the prompt it ran under */
   const addCommand = (prompt: string, input: string) => push({ type: "command", prompt, parts: [input] });

@@ -1,5 +1,6 @@
 <template>
-  <!-- Resizes the terminal pane in split mode: drag, arrow keys (Shift for bigger steps), Home or double-click to reset -->
+  <!-- Resizes the terminal pane in split mode: drag; arrow keys (Shift, PageUp/PageDown for bigger steps), Home/End for
+       the narrowest/widest; double-click resets -->
   <div
     class="divider"
     :class="{ dragging }"
@@ -66,29 +67,33 @@ const key = (e: KeyboardEvent) => {
 </script>
 
 <style scoped>
-/* A 1px rule on the terminal pane's right edge, with a wider (invisible) grab area and a small grip in the middle */
+/* An 11px grab area (invisible) straddling the terminal pane's right edge; ::before draws the 1px rule
+   (the pane's last pixel column), ::after a small grip in the middle */
 .divider {
   position: absolute;
   top: 0;
-  right: 0;
+  right: -5px;
   bottom: 0;
-  width: 1px;
-  background: var(--rule);
+  width: 11px;
   cursor: col-resize;
   touch-action: none;
   z-index: 2;
-  transition: background 0.15s;
 }
 .divider::before {
   content: "";
   position: absolute;
-  inset: 0 -5px;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 1px;
+  background: var(--rule);
+  transition: background 0.15s;
 }
 .divider::after {
   content: "";
   position: absolute;
   top: 50%;
-  left: -2px;
+  left: 3px;
   width: 5px;
   height: 36px;
   margin-top: -18px;
@@ -96,8 +101,8 @@ const key = (e: KeyboardEvent) => {
   background: color-mix(in srgb, var(--mute) 45%, var(--bg));
   transition: background 0.15s;
 }
-.divider:hover,
-.divider.dragging {
+.divider:hover::before,
+.divider.dragging::before {
   background: var(--mute);
 }
 .divider:hover::after,
@@ -106,13 +111,14 @@ const key = (e: KeyboardEvent) => {
 }
 .divider:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: -3px;
+  border-radius: 4px;
 }
 .divider:focus-visible::after {
   background: var(--accent);
 }
 @media (prefers-reduced-motion: reduce) {
-  .divider,
+  .divider::before,
   .divider::after {
     transition: none;
   }

@@ -12,6 +12,11 @@ export type OutputLine = {
   parts: OutputPart[];
   /** The prompt in force when a command line ran (the cwd changes) */
   prompt?: string;
+  /**
+   * A two-column row (`help`): the first part is the term, the rest describes it and wraps under its
+   * own column, not back at the term's; on a narrow pane the term sits above its description.
+   */
+  row?: boolean;
 };
 
 export type Command = {
@@ -23,5 +28,5 @@ export type Command = {
   complete?: (args: string[]) => Completion;
 };
 
-/** Prints a line. Output is text, never HTML. */
-export type AddOutputFn = (type: Exclude<OutputLine["type"], "command">, content: string | OutputPart[]) => void;
+/** Prints a line (`row`: a two-column row, see OutputLine). Output is text, never HTML. */
+export type AddOutputFn = (type: Exclude<OutputLine["type"], "command">, content: string | OutputPart[], row?: boolean) => void;

@@ -21,7 +21,7 @@ import {
   type FolderModel
 } from "./models";
 import { experienceMd, llmsTxt, postMd, projectMd } from "./markdown";
-import { dirRoute, dirs, dirTitle, fileLabels, files, routes } from "./paths";
+import { dirRoute, dirs, dirTitle, fileLabels, files, mediaType, routes } from "./paths";
 
 export type SiteFile = {
   kind: "file";
@@ -132,3 +132,13 @@ export const siteFiles = (): SiteFile[] => walkTree().filter((n): n is SiteFile 
 
 /** Every folder with a page of its own */
 export const siteFolders = (): (SiteDir & { route: string })[] => walkTree().filter((n): n is SiteDir & { route: string } => n.kind === "dir" && !!n.route);
+
+/**
+ * The file the tree generates at a URL path ("/projects/opl-py.md"), as served: its media type and
+ * contents. Undefined for anything else, cv.pdf included (a static file in public/). The build writes
+ * these files (scripts/generate-agent-files.ts); the dev server serves them from here (vite.config.mjs).
+ */
+export const generatedFile = (path: string): { type: string; body: string } | undefined => {
+  const file = siteFiles().find((f) => f.path === path);
+  return file?.content ? { type: `${mediaType(file.path)}; charset=utf-8`, body: file.content() } : undefined;
+};

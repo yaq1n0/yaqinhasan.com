@@ -87,13 +87,19 @@ describe("pane width", () => {
       expect(parseWidth(raw)).toBe(PANE.default);
   });
 
-  it("arrow keys step, Shift steps further, Home resets; other keys don't resize", () => {
+  it("arrow keys step, Shift and PageUp/PageDown step further, Home/End go to the ends; other keys don't resize", () => {
     expect(keyWidth("ArrowRight", false, 400, 1440)).toBe(400 + PANE.step);
     expect(keyWidth("ArrowLeft", false, 400, 1440)).toBe(400 - PANE.step);
     expect(keyWidth("ArrowRight", true, 400, 1440)).toBe(400 + PANE.bigStep);
     expect(keyWidth("ArrowLeft", true, 300, 1440)).toBe(PANE.min);
     expect(keyWidth("ArrowRight", true, 850, 1440)).toBe(864);
-    expect(keyWidth("Home", false, 700, 1440)).toBe(PANE.default);
+    expect(keyWidth("PageUp", false, 400, 1440)).toBe(400 + PANE.bigStep);
+    expect(keyWidth("PageDown", false, 400, 1440)).toBe(400 - PANE.bigStep);
+    expect(keyWidth("PageDown", false, 300, 1440)).toBe(PANE.min);
+    expect(keyWidth("PageUp", false, 850, 1440)).toBe(864);
+    expect(keyWidth("Home", false, 700, 1440)).toBe(PANE.min);
+    expect(keyWidth("End", false, 400, 1440)).toBe(864);
+    expect(keyWidth("End", false, 400, 300)).toBe(PANE.min);
     expect(keyWidth("Enter", false, 400, 1440)).toBeNull();
   });
 });

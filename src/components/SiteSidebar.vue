@@ -1,82 +1,87 @@
 <template>
-  <aside class="side rv">
-    <div class="who">
-      <component :is="isHome ? 'h1' : 'p'" class="name">
-        <button
-          ref="terminalIcon"
-          type="button"
-          class="ticon"
-          :aria-expanded="terminalOpen"
-          aria-controls="terminal"
-          :aria-label="terminalOpen ? 'Close terminal' : 'Open terminal'"
-          :title="terminalOpen ? 'Close terminal' : 'Open terminal'"
-          @click="emit('toggle-terminal')"
-        >
-          <icon-terminal />
-        </button>
-        <router-link :to="routes.home" class="home">{{ home.name }}</router-link>
-      </component>
-      <p class="role">{{ home.role }}</p>
-    </div>
+  <!-- The aside keeps the sidebar's grid column; .pin holds it in place (fixed, so nothing that scrolls an element
+       into view can scroll the page by way of the sidebar). Below 900px it is the page's header: in full on home,
+       compact elsewhere (the name, the terminal icon and the view toggle). -->
+  <aside class="side" :class="{ inner: !isHome }">
+    <div class="pin rv">
+      <div class="who">
+        <component :is="isHome ? 'h1' : 'p'" class="name">
+          <button
+            ref="terminalIcon"
+            type="button"
+            class="ticon"
+            :aria-expanded="terminalOpen"
+            aria-controls="terminal"
+            :aria-label="terminalOpen ? 'Close terminal' : 'Open terminal'"
+            :title="terminalOpen ? 'Close terminal' : 'Open terminal'"
+            @click="emit('toggle-terminal')"
+          >
+            <icon-terminal />
+          </button>
+          <router-link :to="routes.home" class="home">{{ home.name }}</router-link>
+        </component>
+        <p class="role">{{ home.role }}</p>
+      </div>
 
-    <p class="blurb">{{ home.blurb }}</p>
-    <p v-if="home.looking" class="looking">{{ home.looking }}</p>
+      <p class="blurb">{{ home.blurb }}</p>
+      <p v-if="home.looking" class="looking">{{ home.looking }}</p>
 
-    <div class="cvl">
-      <router-link :to="routes.cv" class="cvv">CV</router-link>
-      <a :href="files.cvPdf" class="dl" download aria-label="Download CV as PDF" title="Download PDF"><icon-download /></a>
-    </div>
+      <div class="cvl">
+        <router-link :to="routes.cv" class="cvv">CV</router-link>
+        <a :href="files.cvPdf" class="dl" download aria-label="Download CV as PDF" title="Download PDF"><icon-download /></a>
+      </div>
 
-    <nav v-if="view === 'human'" class="toc" aria-label="Sections">
-      <template v-for="s in sections" :key="s.id">
-        <a
-          v-if="isHome"
-          :href="`#${s.id}`"
-          :class="{ on: activeId === s.id }"
-          :aria-current="activeId === s.id ? 'true' : undefined"
-          @click.prevent="spy.go(s.id)"
-          >{{ s.label }}</a
-        >
-        <router-link v-else :to="sectionRoute(s.id)" :class="{ on: activeId === s.id }" :aria-current="activeId === s.id ? 'true' : undefined">{{
-          s.label
-        }}</router-link>
-      </template>
-    </nav>
+      <nav v-if="view === 'human'" class="toc" aria-label="Sections">
+        <template v-for="s in sections" :key="s.id">
+          <a
+            v-if="isHome"
+            :href="`#${s.id}`"
+            :class="{ on: activeId === s.id }"
+            :aria-current="activeId === s.id ? 'true' : undefined"
+            @click.prevent="spy.go(s.id)"
+            >{{ s.label }}</a
+          >
+          <router-link v-else :to="sectionRoute(s.id)" :class="{ on: activeId === s.id }" :aria-current="activeId === s.id ? 'true' : undefined">{{
+            s.label
+          }}</router-link>
+        </template>
+      </nav>
 
-    <!-- Agent view: the site's files in tree order, folders collapsed except the shown file's (or the shown folder) -->
-    <nav v-else class="toc files" aria-label="Files">
-      <template v-for="entry in fileEntries" :key="entry.path">
-        <button
-          v-if="entry.kind === 'dir'"
-          type="button"
-          class="dir"
-          :class="{ on: entry.on, sub: entry.depth }"
-          :aria-expanded="entry.open"
-          :aria-current="entry.on ? 'page' : undefined"
-          @click="toggleDir(entry.path)"
-        >
-          {{ entry.name }}
-        </button>
-        <router-link
-          v-else-if="entry.file.route"
-          :to="entry.file.route"
-          :class="{ on: entry.on, sub: entry.depth }"
-          :aria-current="entry.on ? 'page' : undefined"
-          >{{ entry.name }}</router-link
-        >
-        <a v-else :href="entry.file.path" :class="{ sub: entry.depth }">{{ entry.name }}</a>
-      </template>
-    </nav>
+      <!-- Agent view: the site's files in tree order, folders collapsed except the shown file's (or the shown folder) -->
+      <nav v-else class="toc files" aria-label="Files">
+        <template v-for="entry in fileEntries" :key="entry.path">
+          <button
+            v-if="entry.kind === 'dir'"
+            type="button"
+            class="dir"
+            :class="{ on: entry.on, sub: entry.depth }"
+            :aria-expanded="entry.open"
+            :aria-current="entry.on ? 'page' : undefined"
+            @click="toggleDir(entry.path)"
+          >
+            {{ entry.name }}
+          </button>
+          <router-link
+            v-else-if="entry.file.route"
+            :to="entry.file.route"
+            :class="{ on: entry.on, sub: entry.depth }"
+            :aria-current="entry.on ? 'page' : undefined"
+            >{{ entry.name }}</router-link
+          >
+          <a v-else :href="entry.file.path" :class="{ sub: entry.depth }">{{ entry.name }}</a>
+        </template>
+      </nav>
 
-    <div class="icons">
-      <a v-for="icon in icons" :key="icon.network" :href="icon.url" :aria-label="icon.network" :title="icon.network"><component :is="icon.component" /></a>
-    </div>
+      <div class="icons">
+        <a v-for="icon in icons" :key="icon.network" :href="icon.url" :aria-label="icon.network" :title="icon.network"><component :is="icon.component" /></a>
+      </div>
 
-    <!-- Human / agent view: the agent view shows the files agents receive (AgentView.vue). Kept in localStorage. -->
-    <div class="view" role="group" aria-label="Who is reading">
-      <button type="button" :aria-pressed="view === 'human'" @click="view = 'human'">human</button>
-      <span aria-hidden="true">/</span>
-      <button type="button" :aria-pressed="view === 'agent'" @click="view = 'agent'">agent</button>
+      <!-- Human / agent view: the agent view shows the files agents receive (AgentView.vue). Kept in localStorage. -->
+      <div class="view" role="group" aria-label="Who is reading">
+        <button type="button" :aria-pressed="view === 'human'" @click="view = 'human'">human</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" :aria-pressed="view === 'agent'" @click="view = 'agent'">agent</button>
+      </div>
     </div>
   </aside>
 </template>
@@ -163,13 +168,21 @@ onBeforeUnmount(spy.stop);
 </script>
 
 <style scoped>
-.side {
-  position: sticky;
-  top: 48px;
-  height: calc(100vh - 48px);
+.pin {
   padding: 96px 0 24px;
   display: flex;
   flex-direction: column;
+}
+/* Pinned 48px from the top, in the aside's column (left: auto keeps the aside's own position) */
+@media (min-width: 901px) {
+  .pin {
+    position: fixed;
+    top: 48px;
+    width: 220px;
+    height: calc(100vh - 48px);
+    /* Short windows (or zoom): the sidebar scrolls on its own, so nothing below the fold is lost */
+    overflow-y: auto;
+  }
 }
 
 .name {
@@ -456,7 +469,8 @@ onBeforeUnmount(spy.stop);
 /* Below 900px the sidebar is the page header: its children join the page's single column, so the
    index can stick to the top of the viewport for the whole page as a row of links. */
 @media (max-width: 900px) {
-  .side {
+  .side,
+  .pin {
     display: contents;
   }
   .who {
@@ -496,6 +510,37 @@ onBeforeUnmount(spy.stop);
   }
   .icons {
     margin-top: 12px;
+  }
+}
+
+/* Below 900px on every page but home: a compact header, one quiet row (the name with the terminal icon, then
+   the view toggle), so the page starts near the top. The rest of the sidebar is home's. */
+@media screen and (max-width: 900px) {
+  .side.inner {
+    display: block;
+  }
+  .inner .pin {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 20px 0 0;
+  }
+  .inner .who {
+    padding-top: 0;
+  }
+  .inner .role,
+  .inner .blurb,
+  .inner .looking,
+  .inner .cvl,
+  .inner .toc,
+  .inner .icons {
+    display: none;
+  }
+  .inner .view {
+    margin-top: 0;
   }
 }
 

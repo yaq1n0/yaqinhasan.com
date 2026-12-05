@@ -4,7 +4,8 @@
  * commands in src/data/terminal/FileCommands.ts call these and do the navigation.
  *
  * Paths: the tree's root `/` is the visitor's home, so `~` and `/` name the same folder. A cwd is
- * always a folder path from the tree ("/" or "/projects/").
+ * always a folder path from the tree ("/" or "/projects/"), and it is never stored: cwdForRoute()
+ * derives it from the page the router shows, so the prompt can't drift from the page.
  */
 import { siteFiles, siteFolders, siteTree, walkTree, type SiteDir, type SiteNode } from "./tree";
 import { dirs, routes } from "./paths";
@@ -16,34 +17,49 @@ export const nodeName = (node: SiteNode): string => {
   return trimmed.slice(trimmed.lastIndexOf("/") + 1) + (node.kind === "dir" ? "/" : "");
 };
 
-/** A folder as the prompt shows it: "/" → "~", "/projects/" → "~/projects" */
+/** A folder as the prompt and `pwd` show it: "/" → "~", "/projects/" → "~/projects" (the site's paths read `~/…` everywhere) */
 export const promptPath = (dir: string): string => (dir === dirs.root ? "~" : `~${dir.replace(/\/$/, "")}`);
 
-/** A folder as `pwd` prints it: "/" → "/", "/projects/" → "/projects" */
-export const pwdPath = (dir: string): string => (dir === dirs.root ? dir : dir.replace(/\/$/, ""));
+/**
+ * The folder a page sits in, which is the terminal's cwd: a file page's folder ("/projects/opl-py" →
+ * "/projects/"), a folder page's own folder ("/projects" → "/projects/"), and the root for home, /cv
+ * and anything that isn't in the tree (a 404). A trailing slash and letter case are ignored, as the
+ * router ignores them.
+ */
+export const cwdForRoute = (route: string, root: SiteDir = siteTree()): string => {
+  const path = (route.length > 1 ? route.replace(/\/+$/, "") : route).toLowerCase();
+  const same = (r: string | undefined) => r?.toLowerCase() === path;
+  const search = (dir: SiteDir): string | undefined => {
+    if (same(dir.route)) return dir.path;
+    for (const child of dir.children) {
+      if (child.kind === "file" && same(child.route)) return dir.path;
+      const found = child.kind === "dir" ? search(child) : undefined;
+      if (found) return found;
+    }
+    return undefined;
+  };
+  return search(root) ?? dirs.root;
+};
 
 /**
- * Resolves `arg` against `cwd` to a normalised path, or null if it climbs above the root.
- * `~`, `~/x`, `/x` start at the root; `.` and `..` work as usual. The result has no trailing slash
- * (except the root itself); findNode() matches it against files and folders alike.
+ * Resolves `arg` against `cwd` to a normalised path. `~`, `~/x`, `/x` start at the root; `.` and
+ * `..` work as usual, and `..` at the root stays there (as `cd /..` does in a shell). The result has
+ * no trailing slash (except the root itself); findNode() matches it against files and folders alike.
  */
-export const resolvePath = (cwd: string, arg: string): string | null => {
+export const resolvePath = (cwd: string, arg: string): string => {
   const absolute = arg === "~" || arg.startsWith("~/") || arg.startsWith("/");
   const rest = arg.startsWith("~") ? arg.slice(1) : arg;
   const parts: string[] = absolute ? [] : cwd.split("/").filter(Boolean);
   for (const part of rest.split("/")) {
     if (part === "" || part === ".") continue;
-    if (part === "..") {
-      if (!parts.length) return null;
-      parts.pop();
-    } else parts.push(part);
+    if (part === "..") parts.pop();
+    else parts.push(part);
   }
   return "/" + parts.join("/");
 };
 
 /** The node at a resolved path ("/projects" or "/projects/" finds the folder), if any */
-export const findNode = (path: string | null, root: SiteDir = siteTree()): SiteNode | undefined => {
-  if (path === null) return undefined;
+export const findNode = (path: string, root: SiteDir = siteTree()): SiteNode | undefined => {
   const bare = path.replace(/\/$/, "");
   return walkTree(root).find((n) => n.path === path || (n.kind === "dir" && n.path === `${bare}/`));
 };
@@ -101,11 +117,17 @@ export type Completion = {
 /**
  * Completes a word from candidates: one match completes fully (with `suffix` unless the match ends
  * in "/"), several extend to their common prefix and are listed, none leaves the word as it is.
+ * Case matters, unless nothing matches with it: then `cr` finds `CryptIt.md`.
  */
 export const completeWord = (word: string, candidates: readonly string[], suffix = " "): Completion => {
-  const matches = candidates.filter((c) => c.startsWith(word));
+  const exact = candidates.filter((c) => c.startsWith(word));
+  const matches = exact.length ? exact : candidates.filter((c) => c.toLowerCase().startsWith(word.toLowerCase()));
   if (matches.length === 1) return { word: matches[0].endsWith("/") ? matches[0] : matches[0] + suffix, matches: [] };
-  if (matches.length > 1) return { word: commonPrefix(matches), matches };
+  if (matches.length > 1) {
+    // Matched ignoring case, the common prefix may be shorter than what was typed: keep the typed word then.
+    const prefix = commonPrefix(matches);
+    return { word: prefix.length >= word.length ? prefix : word, matches };
+  }
   return { word, matches: [] };
 };
 
@@ -122,4 +144,35 @@ export const completePath = (cwd: string, word: string, only?: "dir", root: Site
   const names = dir.children.filter((c) => !only || c.kind === only).map(nodeName);
   const done = completeWord(stem, names);
   return { word: base + done.word, matches: done.matches };
+};
+
+/** A command's arguments split into its single-letter flags and its operands */
+export type ParsedArgs = {
+  /** Every flag letter given (`-la` gives l and a) */
+  flags: Set<string>;
+  operands: string[];
+  /** The first flag the command doesn't know, as the shell names it: "x" for `-x`, "--long" for `--long` */
+  invalid?: string;
+};
+
+/**
+ * Splits `args` into flags and operands, like a shell utility: `-la`, `-al` and `-l -a` are the same
+ * flags, a lone `-` is an operand, `--` ends the flags. Flags outside `known` are reported in `invalid`.
+ */
+export const parseArgs = (args: readonly string[], known: string): ParsedArgs => {
+  const flags = new Set<string>();
+  const operands: string[] = [];
+  let invalid: string | undefined;
+  let ended = false;
+  for (const arg of args) {
+    if (ended || arg === "-" || !arg.startsWith("-")) operands.push(arg);
+    else if (arg === "--") ended = true;
+    else if (arg.startsWith("--")) invalid ??= arg;
+    else
+      for (const letter of arg.slice(1)) {
+        if (known.includes(letter)) flags.add(letter);
+        else invalid ??= letter;
+      }
+  }
+  return { flags, operands, invalid };
 };

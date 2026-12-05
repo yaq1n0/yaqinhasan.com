@@ -1,7 +1,7 @@
 import type { Ref } from "vue";
 import type { Command, AddOutputFn } from "./Command";
 import type { SiteNode } from "../../site/tree";
-import { completePath, dirPage, listNode, longListing, lookup, nodeName, pwdPath, treeLines } from "../../site/shell";
+import { completePath, dirPage, listNode, longListing, lookup, nodeName, parseArgs, promptPath, treeLines } from "../../site/shell";
 
 /** How the terminal moves the page; the composable implements these. */
 export type Navigator = {
@@ -15,8 +15,15 @@ export type Navigator = {
 export const openTarget = (node: SiteNode): { kind: "route" | "url"; href: string } =>
   node.kind === "dir" ? { kind: "route", href: dirPage(node) } : node.route ? { kind: "route", href: node.route } : { kind: "url", href: node.path };
 
-/** The file system over siteTree(): ls, cd, pwd, tree, cat, open. `cwd` is a folder path ("/projects/"); folders are pages too. */
-export function createFileCommands(addOutput: AddOutputFn, cwd: Ref<string>, go: Navigator): Command[] {
+/** `ls`'s flags: -l long listing, -a all (there are no hidden files, so it changes nothing) */
+const LS_FLAGS = "al";
+
+/**
+ * The file system over siteTree(): ls, cd, pwd, tree, cat, open. `cwd` is a folder path ("/projects/")
+ * derived from the page shown (cwdForRoute()), so it is read-only here: `cd` and `open` navigate, and
+ * the cwd follows the page. Folders are pages too.
+ */
+export function createFileCommands(addOutput: AddOutputFn, cwd: Readonly<Ref<string>>, go: Navigator): Command[] {
   /** The node an argument names, or an error printed as `cmd: arg: No such file or directory` */
   const find = (cmd: string, arg: string): SiteNode | undefined => {
     const node = lookup(cwd.value, arg);
@@ -33,12 +40,16 @@ export function createFileCommands(addOutput: AddOutputFn, cwd: Ref<string>, go:
       description: "List a folder (ls projects, ls -l projects)",
       complete: anyPath,
       execute: (args) => {
-        // -l may come before or after the path
-        const long = args.includes("-l");
-        const node = find("ls", args.find((a) => a !== "-l") ?? ".");
+        // Flags may come before or after the path, alone or combined (-la)
+        const { flags, operands, invalid } = parseArgs(args, LS_FLAGS);
+        if (invalid) {
+          addOutput("error", invalid.startsWith("--") ? `ls: unrecognized option '${invalid}'` : `ls: invalid option -- '${invalid}'`);
+          return addOutput("dim", `usage: ls [-${LS_FLAGS}] [path]`);
+        }
+        const node = find("ls", operands[0] ?? ".");
         if (!node) return;
-        // -l: one line per entry with its title and page (a folder page's agent view shows the same)
-        if (long) {
+        // -l: one line per entry with its title (a folder page's agent view shows the same)
+        if (flags.has("l")) {
           for (const line of longListing(node.kind === "dir" ? node.children : [node])) addOutput("output", line);
           return;
         }
@@ -58,14 +69,14 @@ export function createFileCommands(addOutput: AddOutputFn, cwd: Ref<string>, go:
         const node = find("cd", arg);
         if (!node) return;
         if (node.kind !== "dir") return addOutput("error", `cd: ${arg}: Not a directory`);
-        cwd.value = node.path;
+        // The folder's page; the cwd follows the page
         go.route(dirPage(node));
       }
     },
     {
       name: "pwd",
       description: "Print the current folder",
-      execute: () => addOutput("output", pwdPath(cwd.value))
+      execute: () => addOutput("output", promptPath(cwd.value))
     },
     {
       name: "tree",
@@ -107,7 +118,7 @@ export function createFileCommands(addOutput: AddOutputFn, cwd: Ref<string>, go:
         if (!arg) return addOutput("error", "open: missing file operand");
         const node = find("open", arg);
         if (!node) return;
-        // A folder opens its page too; unlike `cd`, the cwd stays.
+        // A folder opens its page too (as `cd` does); the cwd follows the page shown.
         const target = openTarget(node);
         addOutput("dim", `Opening ${target.href}`);
         if (target.kind === "route") go.route(target.href);

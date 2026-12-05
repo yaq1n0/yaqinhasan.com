@@ -13,11 +13,46 @@ function hasBlogImages() {
   return fs.readdirSync(imagesDir).some((f) => !f.startsWith("."));
 }
 
+/**
+ * Dev server only: serves the files siteTree() generates (/llms.txt, /cv.json, every .md) at their paths
+ * with their media types, from the same generators the build's postbuild uses
+ * (scripts/generate-agent-files.ts), so `npm run dev` answers the agent path like the built site.
+ * Loaded through Vite, so edits to the data show on the next request. The build is untouched.
+ */
+function agentFilesInDev() {
+  return {
+    name: "agent-files-dev",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if ((req.method !== "GET" && req.method !== "HEAD") || !req.url) return next();
+        let path;
+        try {
+          path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+        } catch {
+          return next();
+        }
+        if (!/\.(md|txt|json)$/.test(path)) return next();
+        try {
+          const { generatedFile } = await server.ssrLoadModule("/src/site/tree.ts");
+          const file = generatedFile(path);
+          if (!file) return next();
+          res.setHeader("Content-Type", file.type);
+          res.end(req.method === "HEAD" ? undefined : file.body);
+        } catch (e) {
+          next(e);
+        }
+      });
+    }
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     tailwindcss(),
     vue(),
+    agentFilesInDev(),
     ...(hasBlogImages()
       ? [
           viteStaticCopy({

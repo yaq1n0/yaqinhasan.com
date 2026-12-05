@@ -56,7 +56,7 @@ export const PANE = {
   min: 280,
   /** Largest share of the viewport width the pane may take */
   maxShare: 0.6,
-  /** Arrow-key step, and with Shift */
+  /** Arrow-key step, and with Shift (PageUp/PageDown step as far) */
   step: 16,
   bigStep: 80
 } as const;
@@ -78,7 +78,11 @@ export function parseWidth(raw: string | null | undefined): number {
   return width >= PANE.min ? width : PANE.default;
 }
 
-/** The width after a key press on the divider, or null if the key doesn't resize */
+/**
+ * The width after a key press on the divider, or null if the key doesn't resize. As for any
+ * separator: arrows step (Shift steps further), PageUp/PageDown step further too, Home and End go to
+ * the minimum and maximum. Double-click resets to the default (PaneDivider.vue).
+ */
 export function keyWidth(key: string, shift: boolean, width: number, viewportWidth: number): number | null {
   const step = shift ? PANE.bigStep : PANE.step;
   switch (key) {
@@ -86,8 +90,14 @@ export function keyWidth(key: string, shift: boolean, width: number, viewportWid
       return clampWidth(width - step, viewportWidth);
     case "ArrowRight":
       return clampWidth(width + step, viewportWidth);
+    case "PageDown":
+      return clampWidth(width - PANE.bigStep, viewportWidth);
+    case "PageUp":
+      return clampWidth(width + PANE.bigStep, viewportWidth);
     case "Home":
-      return clampWidth(PANE.default, viewportWidth);
+      return PANE.min;
+    case "End":
+      return maxWidth(viewportWidth);
     default:
       return null;
   }
