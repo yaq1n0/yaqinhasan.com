@@ -10,16 +10,13 @@ import { createThemeCommands } from "@/data/terminal/ThemeCommands";
 import { createViewCommands } from "@/data/terminal/ViewCommands";
 import { createTuiCommands } from "@/data/terminal/TuiCommands";
 import { useView } from "@/composables/useView";
-import { dirs, routes, sectionRoute } from "@/site/paths";
-import { KEEP_SCROLL } from "@/router";
+import { dirs } from "@/site/paths";
 import { useTui } from "./useTui";
-
-const scrollBehavior = (): ScrollBehavior => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
 export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void) {
   const router = useRouter();
   const tui = useTui();
-  /** `open` shows the page: full screen drops to split (on narrow screens, the page with a way back) */
+  /** `open` and `cd` show the page: full screen drops to split (on narrow screens, the page with a way back) */
   const shown = () => void tui.send("navigate");
   const { isDevMode } = useDevMode();
   const theme = useTheme();
@@ -28,21 +25,8 @@ export function useTerminalCommands(addOutput: AddOutputFn, clear: () => void) {
   /** The current folder, a path from siteTree() ("/" is home, `~`) */
   const cwd = ref<string>(dirs.root);
 
-  const onHome = () => router.currentRoute.value.path === routes.home;
-
-  // On the home page, scroll (smoothly unless reduced motion is preferred); elsewhere, navigate home.
+  // `open` and `cd` navigate: the router alone decides the page.
   const go: Navigator = {
-    home: async () => {
-      if (!onHome()) return void router.push(routes.home);
-      // Drop a section hash (#projects) from the URL; KEEP_SCROLL stops the router jumping, so the scroll can be smooth.
-      if (router.currentRoute.value.hash) await router.replace({ path: routes.home, state: { [KEEP_SCROLL]: true } });
-      window.scrollTo({ top: 0, behavior: scrollBehavior() });
-    },
-    section: (id) => {
-      const el = onHome() ? document.getElementById(id) : null;
-      if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
-      else void router.push(sectionRoute(id));
-    },
     route: (route) => {
       shown();
       void router.push(route);

@@ -1,6 +1,6 @@
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { siteFiles, type SiteFile } from "@/site/tree";
+import { siteFiles, siteFolders, type SiteDir, type SiteFile } from "@/site/tree";
 
 export type View = "human" | "agent";
 
@@ -17,8 +17,9 @@ const view = ref<View>("human");
 /** A file picked in the agent view that has no page of its own (llms.txt, cv.json); cleared on navigation */
 const picked = ref<string | null>(null);
 
-/** The site's files; the tree is fixed for the life of the page */
+/** The site's files and folder pages; the tree is fixed for the life of the page */
 const files = siteFiles();
+const folders = siteFolders();
 
 let restored = false;
 
@@ -42,19 +43,24 @@ const restore = () => {
   watch(view, store);
 };
 
+const bare = (path: string) => (path.length > 1 ? path.replace(/\/$/, "") : path);
+
 /** The file each page shows in the agent view: the file whose route is the page */
-const fileForRoute = (path: string): SiteFile | undefined => {
-  const bare = path.length > 1 ? path.replace(/\/$/, "") : path;
-  return files.find((f) => f.route === bare);
-};
+const fileForRoute = (path: string): SiteFile | undefined => files.find((f) => f.route === bare(path));
+
+/** The folder whose page this is (/projects); its agent view lists the folder */
+const folderForRoute = (path: string): SiteDir | undefined => folders.find((d) => d.route === bare(path));
+
+/** Whether a node has something to show in the agent view: a file's text, or a folder's listing (cv.pdf has neither) */
+export const hasAgentView = (node: SiteFile | SiteDir | undefined): node is SiteFile | SiteDir => !!node && (node.kind === "dir" || !!node.content);
 
 export function useView() {
   const route = useRoute();
 
-  /** The file the agent view shows: one picked from the tree, else the current page's */
-  const agentFile = computed<SiteFile | undefined>(() => {
-    return (picked.value ? files.find((f) => f.path === picked.value) : undefined) ?? fileForRoute(route.path);
-  });
+  /** What the agent view shows: a file picked from the tree, else the current page's file, else (a folder page) its folder */
+  const agentNode = computed<SiteFile | SiteDir | undefined>(
+    () => (picked.value ? files.find((f) => f.path === picked.value) : undefined) ?? fileForRoute(route.path) ?? folderForRoute(route.path)
+  );
 
   /** The current page's own file, if it has one */
   const pageFile = computed(() => fileForRoute(route.path));
@@ -65,7 +71,7 @@ export function useView() {
     view.value = "agent";
   };
 
-  return { view, agentFile, pageFile, picked, showFile, restore };
+  return { view, agentNode, pageFile, picked, showFile, restore };
 }
 
 /** Clears a picked file; the layout calls this when the route changes */

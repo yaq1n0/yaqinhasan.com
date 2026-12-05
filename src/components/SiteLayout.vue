@@ -20,7 +20,7 @@
       <h1 v-if="terminalMounted && isHome" class="tui-h1">{{ home.name }}</h1>
       <p v-if="joke" class="joke">{{ joke }}</p>
       <!-- The agent view swaps the page for its file; the page stays mounted underneath, so switching back keeps it as it was. -->
-      <agent-view v-if="agentShown && agentFile" :file="agentFile" />
+      <agent-view v-if="agentShown && agentNode" :node="agentNode" />
       <div v-show="!agentShown">
         <slot />
         <footer class="foot">{{ footer }}</footer>
@@ -39,7 +39,7 @@ import SiteSidebar from "@/components/SiteSidebar.vue";
 import IconTerminal from "@/components/icons/IconTerminal.vue";
 import { useTui } from "@/composables/terminal/useTui";
 import { useDevMode } from "@/composables/UseDevMode";
-import { clearPicked, useView } from "@/composables/useView";
+import { clearPicked, hasAgentView, useView } from "@/composables/useView";
 import { UseJokes } from "@/composables/UseJokes";
 import { homeModel } from "@/site/models";
 import { routes } from "@/site/paths";
@@ -48,10 +48,10 @@ const home = homeModel();
 const footer = `${home.name} · ${home.location}`;
 
 // Human or agent view. The stored choice is applied after mount, so hydration matches the prerendered
-// (human) HTML. Pages without a file (404, folder redirects) stay human. A file picked from the tree
-// without a page of its own (llms.txt) is shown until the next navigation.
-const { view, agentFile, restore } = useView();
-const agentShown = computed(() => view.value === "agent" && !!agentFile.value?.content);
+// (human) HTML. A folder page shows its listing; pages without a file or folder (404) stay human. A file
+// picked from the tree without a page of its own (llms.txt) is shown until the next navigation.
+const { view, agentNode, restore } = useView();
+const agentShown = computed(() => view.value === "agent" && hasAgentView(agentNode.value));
 onMounted(restore);
 const route = useRoute();
 watch(() => route.path, clearPicked);

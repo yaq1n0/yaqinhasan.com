@@ -29,7 +29,7 @@
 import { computed } from "vue";
 import { useHead } from "@unhead/vue";
 import FileBreadcrumb from "@/components/FileBreadcrumb.vue";
-import { homeModel, type PostModel } from "@/site/models";
+import { homeModel, longDate, type PostModel } from "@/site/models";
 import { routes } from "@/site/paths";
 
 /** A blog post; the router passes its model and its file's path (siteTree) */
@@ -41,10 +41,7 @@ const index = computed(() => posts.findIndex((p) => p.href === routes.post(props
 const prev = computed(() => (index.value > 0 ? posts[index.value - 1] : null));
 const next = computed(() => (index.value >= 0 && index.value < posts.length - 1 ? posts[index.value + 1] : null));
 
-/** "2026-03-30" → "30 March 2026", the same on the server and in every time zone */
-const formattedDate = computed(() =>
-  new Date(`${props.model.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-);
+const formattedDate = computed(() => longDate(props.model.date));
 
 // A computed head: the router reuses this component between posts, so the props change in place.
 useHead(

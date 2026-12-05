@@ -1,44 +1,54 @@
 <template>
-  <!-- What an agent fetching this page's file receives: the request, the file as served, and Copy -->
+  <!-- What an agent fetching this page's file receives: the request, the file as served, and Copy.
+       A folder page has no file: it shows the folder's `ls -l` instead (nothing is served for it). -->
   <div class="agent" aria-label="Agent view" role="region">
     <p class="req">
-      <span>GET {{ file.path }}</span
-      ><span>200 · {{ type }}</span>
+      <template v-if="file"
+        ><span>GET {{ file.path }}</span
+        ><span>200 · {{ type }}</span></template
+      >
+      <span v-else>$ ls -l {{ displayPath(node.path) }}</span>
     </p>
     <!-- Escaped and only wrapped in spans by highlight(), so its text is exactly the served file -->
     <!-- eslint-disable-next-line vue/no-v-html -->
-    <pre class="md" data-agent-file :data-path="file.path" v-html="html" />
+    <pre v-if="file" class="md" data-agent-file :data-path="file.path" v-html="html" />
+    <!-- Columns, so it scrolls sideways rather than wrap; focusable so the keyboard can scroll it -->
+    <pre v-else class="md ls" data-agent-listing :data-path="node.path" tabindex="0">{{ text }}</pre>
     <div class="aft">
       <button type="button" class="copy" @click="copy">{{ copyLabel }}</button>
-      <a :href="file.path">{{ file.path }}</a>
+      <a v-if="file" :href="file.path">{{ file.path }}</a>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import type { SiteFile } from "@/site/tree";
+import type { SiteDir, SiteFile } from "@/site/tree";
 import { highlight } from "@/site/highlight";
-import { mediaType } from "@/site/paths";
+import { longListing } from "@/site/shell";
+import { displayPath, mediaType } from "@/site/paths";
 
-const props = defineProps<{ file: SiteFile }>();
+/** A file (its text as served), or a folder (its listing) */
+const props = defineProps<{ node: SiteFile | SiteDir }>();
 
-/** The file as served (the same generator the build writes to dist/), less its final newline */
-const text = computed(() => (props.file.content?.() ?? "").replace(/\n$/, ""));
-const html = computed(() => highlight(props.file.path, text.value));
-const type = computed(() => mediaType(props.file.path));
+const file = computed(() => (props.node.kind === "file" ? props.node : undefined));
+
+/** The file as served (the same generator the build writes to dist/), or the folder's listing; without a final newline */
+const text = computed(() => (props.node.kind === "file" ? (props.node.content?.() ?? "").replace(/\n$/, "") : longListing(props.node.children).join("\n")));
+const html = computed(() => highlight(props.node.path, text.value));
+const type = computed(() => mediaType(props.node.path));
 
 const labels = { idle: "Copy", done: "Copied", failed: "Selected, press Cmd/Ctrl+C" } as const;
 const copyLabel = ref<string>(labels.idle);
 watch(
-  () => props.file.path,
+  () => props.node.path,
   () => (copyLabel.value = labels.idle)
 );
 
-/** Copies the file; where the clipboard is unavailable, selects it for a manual copy */
+/** Copies the file (or listing); where the clipboard is unavailable, selects it for a manual copy */
 const copy = async (e: MouseEvent) => {
   try {
-    await navigator.clipboard.writeText(props.file.content?.() ?? "");
+    await navigator.clipboard.writeText(file.value ? (file.value.content?.() ?? "") : `${text.value}\n`);
     copyLabel.value = labels.done;
     setTimeout(() => (copyLabel.value = labels.idle), 1500);
   } catch {
@@ -71,6 +81,15 @@ const copy = async (e: MouseEvent) => {
   overflow-wrap: anywhere;
   color: var(--ink);
   tab-size: 2;
+}
+.md.ls {
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+.md.ls:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .md :deep(.h) {
   font-weight: 600;

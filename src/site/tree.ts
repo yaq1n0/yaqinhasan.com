@@ -2,10 +2,26 @@
  * The site as a file system: the single list of every file the site serves and every file page.
  * Built from the models, never hand-listed. Anything that enumerates files or routes (build
  * outputs, llms.txt, agent-view nav, terminal, router, prerendered routes) walks this tree.
+ * Folders are pages too (/projects lists the folder's files); they are not files, so the build
+ * writes nothing for them.
  */
-import { cvJson, cvJsonText, experienceIds, experienceModel, homeModel, postModel, postSlugs, projectIds, projectModel } from "./models";
+import {
+  cvJson,
+  cvJsonText,
+  experienceFolderModel,
+  experienceIds,
+  experienceModel,
+  homeModel,
+  postModel,
+  postsFolderModel,
+  postSlugs,
+  projectIds,
+  projectModel,
+  projectsFolderModel,
+  type FolderModel
+} from "./models";
 import { cvMd, experienceMd, homeMd, llmsTxt, postMd, projectMd } from "./markdown";
-import { dirs, fileLabels, files, routes } from "./paths";
+import { dirRoute, dirs, dirTitle, fileLabels, files, routes } from "./paths";
 
 export type SiteFile = {
   kind: "file";
@@ -27,12 +43,25 @@ export type SiteDir = {
   kind: "dir";
   /** e.g. "/experience/"; the root is "/" */
   path: string;
+  /** The folder's title, its home section's label ("Writing" for /blog/); the root has none */
+  title?: string;
+  /** The folder's page ("/experience"); the root has none (its page is index.md's, home) */
+  route?: string;
+  /** The folder page's model; the root has none */
+  model?: () => FolderModel;
   children: SiteNode[];
 };
 
 export type SiteNode = SiteFile | SiteDir;
 
 const dir = (path: string, children: SiteNode[]): SiteDir => ({ kind: "dir", path, children });
+
+/** A folder with a page of its own: its title is its home section's label */
+const folder = (path: string, children: SiteNode[], model: () => FolderModel): SiteDir => {
+  const title = dirTitle(path);
+  if (!title) throw new Error(`[tree] No home section for ${path}`);
+  return { kind: "dir", path, title, route: dirRoute(path), model, children };
+};
 
 /** A model that must exist: the ids come from the same data, so a miss is a bug */
 const must = <T>(model: T | undefined, what: string): T => {
@@ -90,9 +119,9 @@ export const siteTree = (): SiteDir =>
     { kind: "file", path: files.cvJson, title: fileLabels.cvJson, model: cvJson, content: cvJsonText },
     // Rendered from /cv by `render:cv` and committed under public/.
     { kind: "file", path: files.cvPdf, title: fileLabels.cvPdf },
-    dir(dirs.experience, experienceIds().map(experienceFile)),
-    dir(dirs.projects, projectIds().map(projectFile)),
-    dir(dirs.blog, postSlugs().map(postFile))
+    folder(dirs.experience, experienceIds().map(experienceFile), experienceFolderModel),
+    folder(dirs.projects, projectIds().map(projectFile), projectsFolderModel),
+    folder(dirs.blog, postSlugs().map(postFile), postsFolderModel)
   ]);
 
 /** Every node in the tree, depth first (directories before their children) */
@@ -101,3 +130,6 @@ export const walkTree = (node: SiteNode = siteTree()): SiteNode[] =>
 
 /** Every file in the tree */
 export const siteFiles = (): SiteFile[] => walkTree().filter((n): n is SiteFile => n.kind === "file");
+
+/** Every folder with a page of its own */
+export const siteFolders = (): (SiteDir & { route: string })[] => walkTree().filter((n): n is SiteDir & { route: string } => n.kind === "dir" && !!n.route);

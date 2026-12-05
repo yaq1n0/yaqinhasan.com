@@ -6,8 +6,8 @@
  * Paths: the tree's root `/` is the visitor's home, so `~` and `/` name the same folder. A cwd is
  * always a folder path from the tree ("/" or "/projects/").
  */
-import { siteFiles, siteTree, walkTree, type SiteDir, type SiteNode } from "./tree";
-import { dirs, routes, sections, type Section } from "./paths";
+import { siteFiles, siteFolders, siteTree, walkTree, type SiteDir, type SiteNode } from "./tree";
+import { dirs, routes } from "./paths";
 
 /** A node's own name: "/projects/opl-py.md" → "opl-py.md", "/projects/" → "projects/" */
 export const nodeName = (node: SiteNode): string => {
@@ -54,6 +54,20 @@ export const lookup = (cwd: string, arg: string, root: SiteDir = siteTree()): Si
 /** `ls`: a folder's entries (folders end in "/"), or a file's own name */
 export const listNode = (node: SiteNode): string[] => (node.kind === "dir" ? node.children.map(nodeName) : [nodeName(node)]);
 
+/**
+ * `ls -l`: one line per node, in columns: its name, its title and its page (or "-"). A folder page's
+ * agent view shows this for the folder's entries. Byte-stable: derived from the tree alone.
+ */
+export const longListing = (nodes: SiteNode[]): string[] => {
+  const rows = nodes.map((c) => [nodeName(c), c.title ?? "", c.route ?? "-"]);
+  const width = (i: number) => Math.max(0, ...rows.map((r) => r[i].length));
+  const [name, title] = [width(0), width(1)];
+  return rows.map(([n, t, r]) => `${n.padEnd(name)}  ${t.padEnd(title)}  ${r}`);
+};
+
+/** The page a folder opens: its own, or home for the root */
+export const dirPage = (dir: SiteDir): string => dir.route ?? routes.home;
+
 /** `tree`: the folder and everything under it, drawn like tree(1) */
 export const treeLines = (dir: SiteDir): string[] => {
   const lines = [dir.path === dirs.root ? "~" : nodeName(dir)];
@@ -67,11 +81,8 @@ export const treeLines = (dir: SiteDir): string[] => {
   return lines;
 };
 
-/** The home section that shows a folder (`cd projects` scrolls home to it); none for the root */
-export const sectionForDir = (dir: string): Section | undefined => sections.find((s) => "dir" in s && s.dir === dir);
-
-/** Whether an href is one of the site's pages (the tree's file routes): in-app links navigate with the router. */
-export const isRoute = (href: string): boolean => href === routes.home || siteFiles().some((f) => f.route === href);
+/** Whether an href is one of the site's pages (the tree's file and folder routes): in-app links navigate with the router. */
+export const isRoute = (href: string): boolean => href === routes.home || [...siteFiles(), ...siteFolders()].some((n) => n.route === href);
 
 /** The longest prefix the strings share */
 export const commonPrefix = (words: string[]): string =>

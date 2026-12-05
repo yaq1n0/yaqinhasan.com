@@ -43,8 +43,10 @@ npm run prettier:fix
 - A sticky sidebar (name, role, blurb, CV links, section index, profile icons) beside one quiet reading
   column; below 900px the sidebar becomes the header and the index a sticky row (`SiteLayout.vue`, `SiteSidebar.vue`).
 - The site is a file tree (`src/site/tree.ts`): `/` previews each folder (Experience, Projects, Writing), and every
-  file has its own page (`/experience/<id>`, `/projects/<id>`, `/blog/<slug>`, `/cv`). The router and the
-  prerendered routes are generated from that tree; `/experience`, `/projects` and `/blog` redirect to the home sections.
+  file has its own page (`/experience/<id>`, `/projects/<id>`, `/blog/<slug>`, `/cv`). Folders are pages too:
+  `/experience`, `/projects` and `/blog` list every file in the folder, expanded (`FolderPage.vue`); home's section
+  paths (`~/projects/`) and file pages' breadcrumbs link to them. The router and the prerendered routes are generated
+  from that tree.
 - Every visible string comes from `src/data` or `content/blog` through `src/site/models.ts`; a test fails if a
   `.vue` template holds copy (`src/no-copy-in-templates.test.ts`).
 - `/cv` shows the CV in the site's type on screen; print CSS turns it into the classic PDF layout that `render:cv` prints.
@@ -55,8 +57,8 @@ npm run prettier:fix
   `/cv.json`, `/cv.pdf`, `/experience/<id>.md`, `/projects/<id>.md`, `/blog/<slug>.md`. The Markdown comes from pure
   functions in `src/site/markdown.ts`; `postbuild` (`scripts/generate-agent-files.ts`) writes them into `dist/`.
 - The sidebar's **human / agent** switch (or `view agent|human` in the terminal) swaps the page for exactly the file an
-  agent receives, rendered by the same functions, with a Copy button; the sidebar index becomes the file tree. The
-  choice persists in `localStorage`.
+  agent receives, rendered by the same functions, with a Copy button; the sidebar index becomes the file tree. A
+  folder page shows the folder's `ls -l` listing (generated, not served). The choice persists in `localStorage`.
 - Each page with a Markdown twin links it with `<link rel="alternate" type="text/markdown">`; `/` carries JSON-LD `Person`.
   There is no `Accept: text/markdown` negotiation.
 - No contact details: agent outputs go through `publicCv()`.
@@ -86,9 +88,10 @@ for the full gating table and caveats.
   back (full screen → split → closed); `exit` or the close button closes it. On small screens the terminal is full
   screen, and a page opened from it has a "Back to terminal" button. The router alone decides the page, so the URL,
   Back and Forward work as usual (`src/composables/terminal/tui.ts`, `SiteLayout.vue`)
-- The site is a file system (`src/site/tree.ts`): `ls`, `cd`, `pwd`, `tree`, `cat` (prints the file as served) and
-  `open` (its page, or its agent view if it has none) walk it; `view agent|human` switches the view. Tab
-  completes commands, paths (relative to the current folder) and theme names. `cd projects` scrolls home to that section
+- The site is a file system (`src/site/tree.ts`): `ls` (`-l` adds each entry's title and page), `cd`, `pwd`, `tree`,
+  `cat` (prints the file as served) and `open` (its page, or its agent view if it has none) walk it; `view agent|human`
+  switches the view. Tab completes commands, paths (relative to the current folder) and theme names. `cd projects`
+  moves to the folder and shows its page, `/projects` (`cd ~` goes home); like `open`, it drops full screen to split
 - Power-users can switch themes (`theme …`) and dev mode (`dev --enable`: a joke line and the joke projects)
 - Is quite fun (supposedly)
 
@@ -112,7 +115,7 @@ There is a barebones CI pipeline in `.github/workflows/ci.yml` which does
 
 The build process generates a `dist/` folder with:
 
-- Static HTML for every page in the site tree, plus the folder redirects
+- Static HTML for every page in the site tree, folder pages included
 - Optimized JavaScript and CSS bundles
 - All public assets with proper paths
 - 404.html, which Cloudflare serves with a 404 status for unknown paths

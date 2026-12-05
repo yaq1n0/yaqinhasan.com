@@ -29,8 +29,8 @@ export default defineConfig({
   ssgOptions: {
     script: "async",
     formatting: "minify",
-    // Prerender every static route. src/router.ts builds one route per file page by walking siteTree()
-    // (plus the folder redirects), so this list is the tree; only the catch-all 404 route is dropped.
+    // Prerender every static route. src/router.ts builds one route per file page and per folder page by
+    // walking siteTree(), so this list is the tree; only the catch-all 404 route is dropped.
     includedRoutes(paths) {
       return paths.filter((p) => !p.includes(":"));
     },

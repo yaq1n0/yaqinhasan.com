@@ -49,7 +49,7 @@ export const routes = {
   post: (slug: string) => `${dirs.blog}${slug}`
 } as const;
 
-/** The home page's sections, in order: the sidebar index, the home page and the folder redirects read this. */
+/** The home page's sections, in order: the sidebar index and the home page read this; a folder's title is its section's label. */
 export const sections = [
   { id: "about", label: "About" },
   { id: "experience", label: "Experience", dir: dirs.experience },
@@ -66,8 +66,12 @@ export const sectionRoute = (id: SectionId): string => `${routes.home}#${id}`;
 /** A folder as shown to people: "/experience/" → "~/experience/" */
 export const displayPath = (path: string): string => `~${path}`;
 
-/** The section that holds a page's folder ("/projects/opl-py" → projects), if any */
-export const sectionForRoute = (route: string): Section | undefined => sections.find((s) => "dir" in s && route.startsWith(s.dir));
+/** A folder's page ("/projects/" → "/projects"); the root's page is home */
+export const dirRoute = (dir: string): string => (dir === dirs.root ? routes.home : dir.replace(/\/$/, ""));
 
-/** The folder's own URL ("/projects/" → "/projects"), which redirects to its home section */
-export const dirRoute = (dir: string): string => dir.replace(/\/$/, "");
+/** The section that holds a page's folder ("/projects/opl-py" → projects, and the folder's own page "/projects"), if any */
+export const sectionForRoute = (route: string): Section | undefined =>
+  sections.find((s) => "dir" in s && (route.startsWith(s.dir) || route === dirRoute(s.dir)));
+
+/** A folder's title, its home section's label ("/blog/" → "Writing"), if it has one */
+export const dirTitle = (dir: string): string | undefined => sections.find((s) => "dir" in s && s.dir === dir)?.label;

@@ -43,10 +43,18 @@
       </template>
     </nav>
 
-    <!-- Agent view: the site's files in tree order, folders collapsed except the shown file's -->
+    <!-- Agent view: the site's files in tree order, folders collapsed except the shown file's (or the shown folder) -->
     <nav v-else class="toc files" aria-label="Files">
       <template v-for="entry in fileEntries" :key="entry.path">
-        <button v-if="entry.kind === 'dir'" type="button" class="dir" :class="{ sub: entry.depth }" :aria-expanded="entry.open" @click="toggleDir(entry.path)">
+        <button
+          v-if="entry.kind === 'dir'"
+          type="button"
+          class="dir"
+          :class="{ on: entry.on, sub: entry.depth }"
+          :aria-expanded="entry.open"
+          :aria-current="entry.on ? 'page' : undefined"
+          @click="toggleDir(entry.path)"
+        >
           {{ entry.name }}
         </button>
         <router-link
@@ -110,35 +118,36 @@ const icons = Object.entries(iconFor).flatMap(([network, component]) => {
   return profile ? [{ network, url: profile.url, component }] : [];
 });
 
-const { view, agentFile, showFile } = useView();
+const { view, agentNode, showFile } = useView();
 
 // --- Agent view: the file tree --------------------------------------------------------------
 
 const tree = siteTree();
-/** Folders opened (or closed) by hand; the shown file's folder starts open */
+/** Folders opened (or closed) by hand; the shown file's folder (or the shown folder) starts open */
 const toggled = ref(new Set<string>());
 const toggleDir = (path: string) => {
   const next = new Set(toggled.value);
   if (!next.delete(path)) next.add(path);
   toggled.value = next;
 };
-watch(agentFile, () => (toggled.value = new Set()));
+watch(agentNode, () => (toggled.value = new Set()));
 
 type FileEntry =
-  | { kind: "dir"; path: string; name: string; depth: number; open: boolean }
+  | { kind: "dir"; path: string; name: string; depth: number; open: boolean; on: boolean }
   | { kind: "file"; path: string; name: string; depth: number; on: boolean; file: SiteFile };
 
+/** Whether a node is, or holds, the shown file or folder */
 const holds = (node: SiteNode, path: string | undefined): boolean =>
-  !!path && (node.kind === "file" ? node.path === path : node.children.some((c) => holds(c, path)));
+  !!path && (node.path === path || (node.kind === "dir" && node.children.some((c) => holds(c, path))));
 
 /** The tree as a flat list in its own order; only the shown file's folder (and any opened by hand) is expanded */
 const fileEntries = computed<FileEntry[]>(() => {
-  const shown = agentFile.value?.path;
+  const shown = agentNode.value?.path;
   const entries = (nodes: SiteNode[], depth: number): FileEntry[] =>
     nodes.flatMap((node): FileEntry[] => {
       if (node.kind === "file") return [{ kind: "file", path: node.path, name: nodeName(node), depth, on: node.path === shown, file: node }];
       const open = holds(node, shown) !== toggled.value.has(node.path);
-      return [{ kind: "dir", path: node.path, name: nodeName(node), depth, open }, ...(open ? entries(node.children, depth + 1) : [])];
+      return [{ kind: "dir", path: node.path, name: nodeName(node), depth, open, on: node.path === shown }, ...(open ? entries(node.children, depth + 1) : [])];
     });
   return entries(tree.children, 0);
 });
@@ -329,6 +338,22 @@ onBeforeUnmount(spy.stop);
   font-family: var(--font-mono);
   font-size: 13px;
   width: max-content;
+  display: flex;
+  align-items: center;
+}
+/* The shown folder (a folder page in the agent view) is marked like the shown file */
+.files .dir::before {
+  content: "";
+  width: 0;
+  height: 1px;
+  background: currentColor;
+}
+.files .dir.on {
+  color: var(--ink);
+}
+.files .dir.on::before {
+  width: 14px;
+  margin-right: 10px;
 }
 .files .dir:focus-visible {
   outline: 2px solid var(--accent);

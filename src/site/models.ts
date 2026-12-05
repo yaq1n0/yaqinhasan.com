@@ -11,7 +11,7 @@ import { fullExperiences, cvExperiencesById } from "../data/experience/experienc
 import { fullProjects, CVProjects } from "../data/projects/projectHelpers";
 import { curated } from "../data/projects/curated";
 import { blogPosts, blogPostsBySlug } from "../data/blog/blogPosts";
-import { fileLabels, files, routes } from "./paths";
+import { dirs, dirTitle, fileLabels, files, routes } from "./paths";
 import type { CV } from "../data/models/CV";
 import type { FullExperience } from "../data/models/Experience";
 import type { FullProject } from "../data/models/Project";
@@ -36,6 +36,10 @@ export const yearPeriod = (start: string, end: string): string => `${yearOf(star
 
 /** Dates as written in the data: "June 2026 – now", "May 2024 – January 2026" */
 const fullPeriod = (start: string, end: string): string => `${start} – ${end === PRESENT ? "now" : end}`;
+
+/** A post's date in words: "2026-03-30" → "30 March 2026", the same on the server and in every time zone */
+export const longDate = (iso: string): string =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /** A one-liner fit for a list: non-empty, trimmed, at most 120 characters and not shouting. */
 export const isUsableDescription = (text: string | undefined): text is string =>
@@ -147,12 +151,17 @@ const experienceItem = (e: FullExperience): HomeExperienceItem => ({
   href: routes.experience(e.id)
 });
 
+/** A role's full bullets: the CV's, matched by id; roles not on the CV fall back to their website highlights. */
+const roleBullets = (role: FullExperience): string[] => cvExperiencesById[role.id]?.highlights ?? role.highlights.map((h) => h.text);
+
 const educationItem = (edu: Education): HomeExperienceItem => ({
   company: edu.institution ?? "",
   role: edu.studyType ?? "",
   period: yearPeriod(String(edu.startDate ?? ""), String(edu.endDate ?? "")),
   href: routes.experience(educationId(edu))
 });
+
+const postItem = (p: (typeof blogPosts)[number]): HomePostItem => ({ title: p.title, description: p.description, date: p.date, href: routes.post(p.slug) });
 
 export const homeModel = (): HomeModel => {
   const current = currentExperience();
@@ -180,7 +189,7 @@ export const homeModel = (): HomeModel => {
         .sort((a, b) => a.order - b.order)
         .map((p) => projectItem(p, false))
     },
-    posts: blogPosts.map((p) => ({ title: p.title, description: p.description, date: p.date, href: routes.post(p.slug) })),
+    posts: blogPosts.map(postItem),
     links: [
       { label: fileLabels.cvMd, href: routes.cv },
       { label: fileLabels.cvPdf, href: files.cvPdf },
@@ -247,8 +256,7 @@ export const experienceModel = (id: string): ExperienceModel | undefined => {
       period: yearPeriod(role.startDate, role.endDate),
       dates: fullPeriod(role.startDate, role.endDate),
       summary: role.summary,
-      // The CV bullets, matched by id; roles not on the CV fall back to their website highlights.
-      bullets: cvExperiencesById[id]?.highlights ?? role.highlights.map((h) => h.text)
+      bullets: roleBullets(role)
     };
   }
 
@@ -312,6 +320,77 @@ export const postModel = (slug: string): PostModel | undefined => {
     coverImage: p.coverImage,
     content: p.content,
     htmlContent: p.htmlContent
+  };
+};
+
+// --- Folder pages --------------------------------------------------------------------------
+
+/** A role or education entry as the home page lists it, plus a role's full CV bullets (none for education) */
+export type ExperienceFolderItem = HomeExperienceItem & { bullets: string[] };
+
+/**
+ * A folder's page (/experience, /projects, /blog): home's section for that folder, expanded. Every
+ * file in the folder, in the tree's order, each linking to its page.
+ */
+export type FolderModel = { /** The page's meta description, from the folder's title and its entries' names */ description: string } & (
+  | { kind: "experience"; items: ExperienceFolderItem[] }
+  | { kind: "projects"; items: HomeProjectItem[] }
+  | { kind: "posts"; items: HomePostItem[] }
+);
+
+/** The longest a folder page's meta description gets (search snippets show about this much) */
+const DESCRIPTION_MAX = 160;
+
+/**
+ * A folder page's meta description: its title, then its entries' names ("Projects: opl-py, CryptIt, …").
+ * Derived, so no new prose; cut at a whole name, ending in "…", to stay within DESCRIPTION_MAX.
+ */
+export const folderDescription = (dir: string, names: string[]): string => {
+  const head = `${dirTitle(dir) ?? dir}: `;
+  let text = head + names.join(", ");
+  for (let n = names.length - 1; text.length > DESCRIPTION_MAX && n > 0; n--) text = `${head}${names.slice(0, n).join(", ")}, …`;
+  return text;
+};
+
+/** /experience: every role with its full CV bullets, then education */
+export const experienceFolderModel = (): FolderModel => {
+  const items = [
+    ...fullExperiences.map((e) => ({ ...experienceItem(e), bullets: roleBullets(e) })),
+    ...education().map((e) => ({ ...educationItem(e), bullets: [] }))
+  ];
+  return {
+    kind: "experience",
+    items,
+    description: folderDescription(
+      dirs.experience,
+      items.map((i) => i.company)
+    )
+  };
+};
+
+/** /projects: every curated project, featured then more, with no disclosure */
+export const projectsFolderModel = (): FolderModel => {
+  const items = curatedProjects(projectIds()).map((p) => projectItem(p, true));
+  return {
+    kind: "projects",
+    items,
+    description: folderDescription(
+      dirs.projects,
+      items.map((i) => i.name)
+    )
+  };
+};
+
+/** /blog: every post, newest first */
+export const postsFolderModel = (): FolderModel => {
+  const items = blogPosts.map(postItem);
+  return {
+    kind: "posts",
+    items,
+    description: folderDescription(
+      dirs.blog,
+      items.map((i) => i.title)
+    )
   };
 };
 

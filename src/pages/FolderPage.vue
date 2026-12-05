@@ -1,0 +1,34 @@
+<template>
+  <article>
+    <file-breadcrumb :path="dir" />
+
+    <h1 class="page-h1 title">{{ title }}</h1>
+
+    <!-- Home's section for this folder, expanded: every file, each linking to its page -->
+    <experience-list v-if="model.kind === 'experience'" :items="model.items" :level="2" />
+    <project-list v-else-if="model.kind === 'projects'" :items="model.items" />
+    <post-list v-else :items="model.items" expanded />
+  </article>
+</template>
+
+<script setup lang="ts">
+import { computed } from "vue";
+import { useHead } from "@unhead/vue";
+import FileBreadcrumb from "@/components/FileBreadcrumb.vue";
+import ExperienceList from "@/components/lists/ExperienceList.vue";
+import ProjectList from "@/components/lists/ProjectList.vue";
+import PostList from "@/components/lists/PostList.vue";
+import type { FolderModel } from "@/site/models";
+
+/** A folder of the site tree (/projects); the router passes its model, its path ("/projects/") and its title (siteTree) */
+const props = defineProps<{ model: FolderModel; dir: string; title: string }>();
+
+// A computed head: the router reuses this component between folders, so the props change in place.
+useHead(computed(() => ({ title: props.title, meta: [{ name: "description", content: props.model.description }] })));
+</script>
+
+<style scoped>
+.title {
+  margin-bottom: 28px;
+}
+</style>

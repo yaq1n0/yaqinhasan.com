@@ -155,7 +155,6 @@ export const llmsTxt = (tree: SiteDir, home: HomeModel): string => {
   const item = (f: SiteFile) => `[${f.title}](${home.url}${f.path})${f.description ? `: ${f.description}` : ""}`;
   const rootFiles = tree.children.filter((n): n is SiteFile => n.kind === "file" && n.path !== files.llms);
   const folders = tree.children.filter((n): n is SiteDir => n.kind === "dir");
-  const folderLabel = (dir: SiteDir) => sections.find((s) => "dir" in s && s.dir === dir.path)?.label ?? dir.path;
 
   return doc(
     `# ${home.name}`,
@@ -163,6 +162,6 @@ export const llmsTxt = (tree: SiteDir, home: HomeModel): string => {
     llmsNote,
     "## Site",
     list(rootFiles.map(item)),
-    ...folders.flatMap((dir) => [`## ${folderLabel(dir)}`, list(dir.children.filter((n): n is SiteFile => n.kind === "file").map(item))])
+    ...folders.flatMap((dir) => [`## ${dir.title ?? dir.path}`, list(dir.children.filter((n): n is SiteFile => n.kind === "file").map(item))])
   );
 };

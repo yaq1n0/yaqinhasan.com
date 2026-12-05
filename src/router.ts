@@ -5,10 +5,10 @@ import CVPage from "@/pages/CVPage.vue";
 import ExperiencePage from "@/pages/ExperiencePage.vue";
 import ProjectPage from "@/pages/ProjectPage.vue";
 import BlogPostPage from "@/pages/BlogPostPage.vue";
-import RedirectPage from "@/pages/RedirectPage.vue";
+import FolderPage from "@/pages/FolderPage.vue";
 import NotFoundPage from "@/pages/NotFoundPage.vue";
-import { siteTree, type SiteFile } from "@/site/tree";
-import { dirRoute, dirs, routes as paths, sectionRoute, sections } from "@/site/paths";
+import { siteFolders, siteTree, type SiteFile } from "@/site/tree";
+import { dirs, routes as paths } from "@/site/paths";
 
 /** The page component for each file route at the root, and for the files in each folder */
 const rootPages: Record<string, Component> = { [paths.home]: HomePage, [paths.cv]: CVPage };
@@ -32,13 +32,13 @@ const fileRoutes = (): RouteRecordRaw[] =>
         : []
   );
 
-/** Folder URLs (/experience, /projects, /blog) redirect to their home section. */
-const folderRedirects = (): RouteRecordRaw[] =>
-  sections.flatMap((s) => ("dir" in s ? [{ path: dirRoute(s.dir), component: RedirectPage, props: { to: sectionRoute(s.id), label: s.label } }] : []));
+/** One route per folder page (/experience, /projects, /blog), walked from siteTree() too */
+const folderRoutes = (): RouteRecordRaw[] =>
+  siteFolders().map((dir) => ({ path: dir.route, component: FolderPage, props: () => ({ model: dir.model?.(), dir: dir.path, title: dir.title }) }));
 
 export const routes: RouteRecordRaw[] = [
   ...fileRoutes(),
-  ...folderRedirects(),
+  ...folderRoutes(),
   {
     path: "/:pathMatch(.*)*",
     name: "not-found",
@@ -54,12 +54,8 @@ const hashTop = (hash: string): number | undefined => {
   return el.getBoundingClientRect().top + window.scrollY - margin;
 };
 
-/** History state flag: the navigation leaves the scroll to the caller (the terminal's `cd ~` scrolls smoothly itself) */
-export const KEEP_SCROLL = "keepScroll";
-
 export const scrollBehavior: RouterScrollBehavior = (to, _from, savedPosition) => {
   if (savedPosition) return savedPosition;
-  if ((window.history.state as Record<string, unknown> | null)?.[KEEP_SCROLL]) return false;
   if (to.hash) {
     const top = hashTop(to.hash);
     if (top !== undefined) return { top };
