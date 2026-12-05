@@ -11,7 +11,7 @@ export function useDevMode() {
     }
   };
 
-  const { state: isDevMode, toggleState: toggleDevMode } = useBooleanState("devMode", applyDevMode);
+  const { state: isDevMode } = useBooleanState("devMode", applyDevMode);
 
-  return { isDevMode, toggleDevMode };
+  return { isDevMode };
 }

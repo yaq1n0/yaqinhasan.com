@@ -1,31 +1,54 @@
 <template>
-  <div class="terminal">
-    <div class="terminal-header">
-      <div class="terminal-title"><span class="terminal-icon">$</span><span>yaqinhasan.com/terminal</span></div>
-    </div>
+  <!-- The terminal, in its pane (SiteLayout.vue, TUI mode): a header strip, then the output and the prompt line -->
+  <div class="term" :class="{ full: isFull }" @click="focusFromClick">
+    <header class="bar">
+      <span class="id">{{ identity }}</span>
+      <button
+        type="button"
+        class="tbtn full"
+        :aria-label="isFull ? 'Exit full screen' : 'Full screen'"
+        :title="isFull ? 'Exit full screen' : 'Full screen'"
+        :aria-pressed="isFull"
+        @click.stop="send('fullscreen')"
+      >
+        <icon-collapse v-if="isFull" />
+        <icon-expand v-else />
+      </button>
+      <button type="button" class="tbtn" aria-label="Close terminal" title="Close terminal" @click.stop="send('close')">
+        <icon-close />
+      </button>
+    </header>
 
-    <div ref="terminalBody" class="terminal-body">
-      <div class="terminal-output">
-        <div v-for="(line, index) in outputLines" :key="index" class="output-line">
-          <span v-if="line.type === 'command'" class="prompt">{{ prompt }}</span>
-
-          <!-- Congratulations, you can attack your own browser, big woop -->
-          <!-- eslint-disable-next-line vue/no-v-html -->
-          <span :class="[`output-${line.type}`]" v-html="line.content"></span>
+    <div ref="terminalBody" class="body">
+      <!-- A link followed from the output shows its page: full screen drops to split -->
+      <div class="out" role="log" aria-live="polite" @click="followed">
+        <div v-for="(line, index) in outputLines" :key="index" :class="[line.type, { row: line.row }]">
+          <span v-if="line.prompt" class="ps">{{ `${line.prompt} ` }}</span>
+          <!-- A two-column row (help): the term, then its description in a column of its own -->
+          <template v-if="line.row">
+            <span class="term-col">{{ partText(line.parts.slice(0, 1)) }}</span>
+            <span class="def-col">{{ partText(line.parts.slice(1)) }}</span>
+          </template>
+          <template v-for="(part, i) in line.row ? [] : line.parts" :key="i">
+            <template v-if="typeof part === 'string'">{{ part }}</template>
+            <router-link v-else-if="part.href && part.route" :to="part.href">{{ part.text }}</router-link>
+            <a v-else-if="part.href" :href="part.href">{{ part.text }}</a>
+            <span v-else :class="{ nowrap: part.nowrap }">{{ part.text }}</span>
+          </template>
         </div>
       </div>
 
-      <div class="terminal-input-line">
-        <span class="prompt">{{ prompt }}</span>
+      <div class="line">
+        <label for="term-in" class="ps">{{ prompt }}</label>
         <input
+          id="term-in"
           ref="terminalInput"
           v-model="currentInput"
           type="text"
-          class="terminal-input"
-          placeholder="Type 'help' for available commands..."
-          spellcheck="false"
           autocomplete="off"
-          @keydown.enter="handleExecuteCommand"
+          autocapitalize="off"
+          spellcheck="false"
+          @keydown.enter.prevent="handleExecuteCommand"
           @keydown.up.prevent="navigateHistory('up')"
           @keydown.down.prevent="navigateHistory('down')"
           @keydown.tab.prevent="handleTab"
@@ -41,221 +64,257 @@ import { useTerminalOutput } from "@/composables/terminal/useTerminalOutput";
 import { useTerminalCommands } from "@/composables/terminal/useTerminalCommands";
 import { useTerminalLogic } from "@/composables/terminal/useTerminalLogic";
 import { useTerminalHistory } from "@/composables/terminal/useTerminalHistory";
-import { useTerminalAutoComplete } from "@/composables/terminal/useTerminalAutoComplete";
+import { completeLine } from "@/composables/terminal/complete";
+import { useTui } from "@/composables/terminal/useTui";
+import IconExpand from "@/components/icons/IconExpand.vue";
+import IconCollapse from "@/components/icons/IconCollapse.vue";
+import IconClose from "@/components/icons/IconClose.vue";
+import { homeModel } from "@/site/models";
+import { promptPath } from "@/site/shell";
+import type { OutputPart } from "@/data/terminal/Command";
 
-defineEmits<{
-  close: [];
-}>();
+const { mode, send } = useTui();
+const isFull = computed(() => mode.value === "full");
 
 const terminalBody = ref<HTMLElement | null>(null);
 const terminalInput = ref<HTMLInputElement | null>(null);
 const currentInput = ref("");
 
-// Output management (owns outputLines, addOutput, scrollToBottom)
-const { outputLines, addOutput, showWelcomeMessage } = useTerminalOutput(terminalBody);
-
-// Commands (consumes composables internally — no callback bag needed)
-const { commands, isDevMode } = useTerminalCommands(addOutput);
-
-// Execution engine
+const { outputLines, addOutput, addCommand, clear } = useTerminalOutput(terminalBody);
+const { commands, cwd, isDevMode } = useTerminalCommands(addOutput, clear);
 const { executeCommand } = useTerminalLogic(commands, addOutput);
-
-// Prompt derived from dev mode
-const prompt = computed(() => `guest@yaqin:~/${isDevMode.value ? "dev" : "user"}$`);
-
-// History navigation
 const { addToHistory, navigateHistory: navigateHistoryFn } = useTerminalHistory();
 
-// Auto-completion
-const { autoComplete } = useTerminalAutoComplete(commands, addOutput);
+// guest@yaqin:~/projects$ ; dev mode swaps the user for `dev` (dev@yaqin:~/projects$), since the path is now the cwd.
+// The header strip shows the same identity, without the `$`.
+const identity = computed(() => `${isDevMode.value ? "dev" : "guest"}@yaqin:${promptPath(cwd.value)}`);
+const prompt = computed(() => `${identity.value}$`);
 
-function handleExecuteCommand() {
-  const input = currentInput.value.trim();
+/** The text of some output parts, links and all */
+const partText = (parts: OutputPart[]) => parts.map((p) => (typeof p === "string" ? p : p.text)).join("");
 
-  if (!input) {
-    return;
-  }
-
-  // Add to history
-  addToHistory(input);
-
-  // Execute command
+function run(input: string) {
+  addCommand(prompt.value, input);
+  if (!input.trim()) return;
+  addToHistory(input.trim());
   executeCommand(input);
+}
 
-  // Clear input
+// Enter's default is prevented: `exit` moves focus to the terminal icon mid-keystroke, and the
+// keypress would otherwise click it and reopen the terminal.
+function handleExecuteCommand() {
+  const input = currentInput.value;
   currentInput.value = "";
+  run(input);
 }
 
 function navigateHistory(direction: "up" | "down") {
-  const historyValue = navigateHistoryFn(direction);
-  currentInput.value = historyValue;
+  currentInput.value = navigateHistoryFn(direction);
 }
 
+/**
+ * Tab completes the last word. Several candidates are listed as a shell does: the line as typed,
+ * echoed under its prompt, then the candidates as one block; the input keeps the common prefix.
+ */
 function handleTab() {
-  const completion = autoComplete(currentInput.value);
-  if (completion) {
-    currentInput.value = completion;
+  const input = currentInput.value;
+  const done = completeLine(commands.value, input);
+  if (!done) return;
+  if (done.matches.length) {
+    addCommand(prompt.value, input);
+    addOutput(
+      "output",
+      done.matches.flatMap((name, i) => [...(i ? ["  "] : []), { text: name, nowrap: true }])
+    );
   }
+  currentInput.value = done.line;
+}
+
+function focus() {
+  terminalInput.value?.focus({ preventScroll: true });
+}
+
+/**
+ * A link clicked in the output shows its page (an in-app route navigates; the rest leave the site).
+ * Not a click that opens elsewhere (a modifier key or another button): this tab stays put.
+ */
+function followed(e: MouseEvent) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if ((e.target as HTMLElement).closest("a")) send("navigate");
+}
+
+/** A click anywhere in the terminal focuses the input, unless it follows a link or selects text */
+function focusFromClick(e: MouseEvent) {
+  if ((e.target as HTMLElement).closest("a, button") || window.getSelection()?.toString()) return;
+  focus();
 }
 
 onMounted(() => {
-  // Show welcome message
-  showWelcomeMessage();
-
-  // Auto-focus input
-  terminalInput.value?.focus();
+  addOutput("dim", `${new URL(homeModel().url).host} terminal. Type help for commands.`);
+  run("whoami");
+  focus();
 });
 
-// Focus the terminal input
-function focus() {
-  terminalInput.value?.focus();
-}
-
-// Export for extensibility - other components can add commands
-defineExpose({
-  addCommand: () => {
-    // Note: Since commands is computed, we'd need to handle dynamic registration differently
-    // For now, this maintains the API but won't work with the current structure
-    console.warn("Dynamic command registration not yet supported with new architecture");
-  },
-  addOutput,
-  executeCommand: (cmd: string) => {
-    currentInput.value = cmd;
-    handleExecuteCommand();
-  },
-  focus
-});
+defineExpose({ focus, run });
 </script>
 
 <style scoped>
-.terminal {
-  font-family: var(--font-mono), "Courier New", monospace;
-  background: #1e1e1e;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  margin: 2rem 0;
-  max-width: 100%;
-  transition: all 0.3s ease;
-}
-
-.terminal-header {
-  background: #2d2d2d;
-  padding: 0.75rem 1rem;
+/* Fills its pane (SiteLayout.vue sizes it): header strip, then output and prompt scrolling together */
+.term {
+  height: 100%;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #3d3d3d;
-  user-select: none;
+  flex-direction: column;
+  background: var(--surface);
+  font: 13px/1.5 var(--font-mono);
+  animation: slide 0.18s ease-out;
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .term {
+    animation: none;
+  }
 }
 
-.terminal-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #d4d4d4;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.terminal-icon {
-  color: var(--color-accent, #4ec9b0);
-  font-weight: bold;
-}
-
-.terminal-controls {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.terminal-body {
-  padding: 1rem;
-  max-height: 500px;
-  overflow-y: auto;
-  background: #1e1e1e;
-}
-
-.terminal-output {
-  margin-bottom: 0.5rem;
-}
-
-.output-line {
-  display: flex;
-  margin-bottom: 0.25rem;
-  line-height: 1.6;
-  word-wrap: break-word;
-}
-
-.prompt {
-  color: var(--color-accent, #4ec9b0);
-  margin-right: 0.5rem;
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.output-command {
-  color: #d4d4d4;
-}
-
-.output-output {
-  color: #cccccc;
-}
-
-.output-error {
-  color: #f48771;
-}
-
-.output-success {
-  color: #89d185;
-}
-
-.output-info {
-  color: #569cd6;
-}
-
-.terminal-input-line {
+/* Header strip: who and where on the left, full screen and close on the right */
+.bar {
+  flex: none;
   display: flex;
   align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 10px 0 20px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--mute);
+  font-size: 12px;
 }
-
-.terminal-input {
+.id {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Icon buttons in the sidebar icons' style */
+.tbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  border-radius: 6px;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.tbtn:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.tbtn :deep(svg) {
+  width: 15px;
+  height: 15px;
+}
+/* Small screens are always full screen */
+@media (max-width: 900px) {
+  .tbtn.full {
+    display: none;
+  }
+}
+
+.body {
+  /* help's rows lay out by the pane's width */
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 20px 20px;
+  scrollbar-width: thin;
+}
+
+/* Full screen: a wider margin, like the site's */
+@media (min-width: 901px) {
+  .term.full .bar {
+    padding-left: max(20px, 4vw);
+    padding-right: max(10px, calc(4vw - 10px));
+  }
+  .term.full .body {
+    padding-inline: max(20px, 4vw);
+  }
+}
+
+.out {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Keep blank lines (e.g. in `cat` output) one line tall */
+.out > div {
+  min-height: 1.5em;
+}
+.out .nowrap {
+  white-space: nowrap;
+}
+/* help: the term in its own column, the description wrapping under itself (a hanging indent);
+   in a narrow pane (the 400px split, phones) the term sits above its description, which is indented */
+.out .row {
+  display: grid;
+  grid-template-columns: 22ch minmax(0, 1fr);
+  column-gap: 1ch;
+  padding-left: 2ch;
+}
+@container (max-width: 520px) {
+  .out .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .out .row .def-col {
+    margin-left: 2ch;
+    color: var(--mute);
+  }
+}
+.out .dim {
+  color: var(--mute);
+}
+.out .error {
+  color: light-dark(#b00020, #ff8a80);
+}
+
+.ps {
+  color: var(--mute);
+}
+.line {
+  display: flex;
+  gap: 0.6ch;
+  align-items: baseline;
+}
+.term:focus-within .line .ps {
+  color: var(--accent);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  /* 16px stops iOS zooming into the field */
+  font-size: 16px;
+  color: var(--ink);
   background: transparent;
-  border: none;
+  border: 0;
+  padding: 0.2em 0;
   outline: none;
-  color: #d4d4d4;
-  font-family: inherit;
-  font-size: 0.9rem;
-  caret-color: var(--color-accent, #4ec9b0);
-}
-
-.terminal-input::placeholder {
-  color: #666;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .terminal {
-    margin: 1rem 0;
-    border-radius: 4px;
-  }
-
-  .terminal-body {
-    max-height: 400px;
-    padding: 0.75rem;
-  }
-
-  .terminal-header {
-    padding: 0.5rem 0.75rem;
-  }
-
-  .terminal-title {
-    font-size: 0.8rem;
-  }
-
-  .terminal-input,
-  .output-line {
-    font-size: 0.85rem;
-  }
+  caret-color: var(--accent);
 }
 </style>

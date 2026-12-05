@@ -5,7 +5,7 @@ export type CVExperience = NonNullable<CV["work"]>[number];
 
 // --- Rich experience types for the website pipeline ---
 
-/** Tag categories for filtering highlights via carousel navigation */
+/** Tag categories for grouping highlights */
 export type HighlightTag = "Featured" | "AI" | "Backend" | "Integrations" | "Infra" | "DevOps" | "Mentoring";
 
 /** A single highlight with tags for filtering/grouping */
@@ -22,6 +22,8 @@ export type BaseExperience = {
   techStack: string[];
   startDate: string;
   endDate: string;
+  /** One plain sentence on what the role is about, for the home page. */
+  summary?: string;
   highlights: TaggedHighlight[];
 };
 
@@ -39,6 +41,7 @@ export type FullExperience = {
   techStack: string[];
   startDate: string;
   endDate: string;
+  summary?: string;
   highlights: TaggedHighlight[];
   /** All unique tags across highlights, in display order */
   tags: HighlightTag[];

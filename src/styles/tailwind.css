@@ -1,288 +1,147 @@
+/* Layer order: components sit between base and utilities, so utilities still win. */
+@layer theme, base, components, utilities;
+
 @import "tailwindcss/theme" layer(theme);
 @import "tailwindcss/preflight" layer(base);
 @import "tailwindcss/utilities" layer(utilities);
 
-/* Swiper CSS in base layer — below utilities in cascade */
-@import "swiper/css" layer(base);
-@import "swiper/css/navigation" layer(base);
-@import "swiper/css/pagination" layer(base);
-@import "swiper/css/effect-fade" layer(base);
+/* `static`: emit every variable, because scoped styles use them through var() */
+@theme static {
+  /* Theme tokens. Values: the neutral theme in :root below; palette themes set them inline on <html> (src/theme/). */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
 
-@theme {
-  /* Background colors */
-  --color-bg-primary: var(--color-bg-primary);
-  --color-bg-secondary: var(--color-bg-secondary);
-  --color-bg-tertiary: var(--color-bg-tertiary);
-
-  /* Text colors */
-  --color-text-primary: var(--color-text-primary);
-  --color-text-secondary: var(--color-text-secondary);
-
-  /* Accent colors */
-  --color-accent: var(--color-accent);
-  --color-accent-light: var(--color-accent-light);
-  --color-accent-dark: var(--color-accent-dark);
-  --color-accent-translucent: var(--color-accent-translucent);
-
-  /* Border colors */
-  --color-border: var(--color-border);
-  --color-border-light: var(--color-border-light);
-
-  /* Dev-mode highlight (static, not themed) */
-  --color-dev-highlight: #9c27b0;
-
-  /* Typography */
-  --font-family-base: "Avenir", Helvetica, Arial, sans-serif;
-  --font-family-mono: "Courier New", Courier, monospace;
-
-  /* Spacing tokens not in Tailwind defaults */
-  --spacing-base: 1rem;
-
-  /* Transition durations */
-  --transition-duration-fast: 150ms;
-  --transition-duration-base: 300ms;
-  --transition-duration-slow: 500ms;
+  /* Typography: Inter for the page, IBM Plex Mono for paths, code and the terminal (self-hosted via @fontsource, imported in main.ts) */
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 /* ─── Base styles (reset extensions, global elements, themes) ─── */
 @layer base {
+  /*
+   * Neutral theme, the default: the design's greys. This block is its single source; validate:contrast
+   * and tokens.test.ts parse it. Light --mute is #6f6f6f rather than the design's #787878, which fails AA.
+   * --surface is --bg moved 3% toward --ink, the same rule palettes follow (SURFACE_MIX in src/theme/tokens.ts).
+   * light-dark() follows color-scheme, which src/theme/state.ts sets from the chosen mode.
+   */
   :root {
-    --font-mono: "Courier New", Courier, monospace;
-
-    /* Toggle button animation duration */
-    --toggle-animation-duration: 300ms;
-    --toggle-animation-delay-1: 100ms;
-    --toggle-animation-delay-2: 200ms;
-    --toggle-animation-delay-3: 300ms;
+    color-scheme: light dark;
+    --bg: light-dark(#fcfcfc, #111111);
+    --surface: light-dark(#f5f5f5, #181818);
+    --ink: light-dark(#161616, #ededed);
+    --mute: light-dark(#6f6f6f, #8e8e8e);
+    --rule: light-dark(#e6e6e6, #2a2a2a);
+    --accent: light-dark(#0057ff, #7aa7ff);
   }
 
   html,
   body {
-    height: 100%;
-    font-family: "Avenir", Helvetica, Arial, sans-serif;
+    font: 16px/1.6 var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-size: 16px;
-    line-height: 1.5;
-    background-color: var(--color-bg-primary);
-    color: var(--color-text-primary);
+    background-color: var(--bg);
+    color: var(--ink);
   }
 
-  #app {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+  body {
+    overflow-x: clip;
   }
 
-  /* Global link styles */
+  /* Links: ink with a hairline underline that darkens on hover (the design's quiet links) */
   a {
     color: inherit;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    transition:
+      text-decoration-color 0.2s,
+      color 0.2s;
   }
   a:hover {
-    color: var(--color-accent-light);
+    text-decoration-color: var(--ink);
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 
-  /* Global button styles */
   button {
     cursor: pointer;
-    border: none;
-    background: none;
-    font-family: inherit;
+    font: inherit;
     color: inherit;
   }
-  button:disabled {
-    cursor: not-allowed;
-    opacity: 0.7;
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
-  /* Scrollbar styling */
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: var(--color-bg-secondary);
-  }
-  ::-webkit-scrollbar-thumb {
-    background: var(--color-border);
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-text-secondary);
+  /* While the terminal pane's divider is dragged (PaneDivider.vue): no text selection, one cursor */
+  html.resizing,
+  html.resizing * {
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: col-resize !important;
   }
 
-  /* Dev mode */
-  .dev-mode {
-    --color-dev-highlight: #9c27b0;
-  }
-
-  /* ─── Print styles (critical for RenderCV / render-pdf.ts) ─── */
-  .print-mode-app {
-    background: white !important;
-    min-height: 100vh;
-  }
-  .print-mode-app main {
-    background: white !important;
-  }
-
+  /* Print: the page prints as the CV alone, black on white (render:cv prints /cv to cv.pdf). */
   @media print {
     html,
     body {
       background: white !important;
+      color: black;
+    }
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
     }
   }
 
   /* ═══════════════════════════════════════════
-     THEMES
-     ═══════════════════════════════════════════ */
-
-  /* Default Light (Solarized-inspired) */
-  [data-theme="default-light"] {
-    --color-bg-primary: #fdf6e3;
-    --color-bg-secondary: #eee8d5;
-    --color-bg-tertiary: #d9d2c4;
-    --color-text-primary: #2c3e50;
-    --color-text-secondary: #546e7a;
-    --color-accent: #1565c0;
-    --color-accent-light: #00695c;
-    --color-accent-dark: #c62828;
-    --color-accent-translucent: rgba(21, 101, 192, 0.15);
-    --color-border: rgba(0, 0, 0, 0.12);
-    --color-border-light: rgba(0, 0, 0, 0.06);
-  }
-
-  /* Default Dark */
-  [data-theme="default-dark"] {
-    --color-bg-primary: #1a1d2e;
-    --color-bg-secondary: #242837;
-    --color-bg-tertiary: #2e3347;
-    --color-text-primary: #ffffff;
-    --color-text-secondary: #b8c1d9;
-    --color-accent: #64b5f6;
-    --color-accent-light: #4dd0e1;
-    --color-accent-dark: #f48fb1;
-    --color-accent-translucent: rgba(100, 181, 246, 0.15);
-    --color-border: rgba(255, 255, 255, 0.15);
-    --color-border-light: rgba(255, 255, 255, 0.08);
-  }
-
-  /* Futuristic Light */
-  [data-theme="futuristic-light"] {
-    --color-bg-primary: #f5f7fa;
-    --color-bg-secondary: #e4e9f0;
-    --color-bg-tertiary: #cbd5e1;
-    --color-text-primary: #0f172a;
-    --color-text-secondary: #475569;
-    --color-accent: #0e7490;
-    --color-accent-light: #6d28d9;
-    --color-accent-dark: #be185d;
-    --color-accent-translucent: rgba(14, 116, 144, 0.15);
-    --color-border: rgba(0, 0, 0, 0.12);
-    --color-border-light: rgba(0, 0, 0, 0.06);
-  }
-
-  /* Futuristic Dark (Cyberpunk) */
-  [data-theme="futuristic-dark"] {
-    --color-bg-primary: #0f1419;
-    --color-bg-secondary: #1a1f2e;
-    --color-bg-tertiary: #252b3d;
-    --color-text-primary: #f0f6fc;
-    --color-text-secondary: #c9d1d9;
-    --color-accent: #00e5ff;
-    --color-accent-light: #c084fc;
-    --color-accent-dark: #ff6bd6;
-    --color-accent-translucent: rgba(0, 229, 255, 0.15);
-    --color-border: rgba(0, 229, 255, 0.25);
-    --color-border-light: rgba(0, 229, 255, 0.12);
-  }
-
-  /* Pastel Light */
-  [data-theme="pastel-light"] {
-    --color-bg-primary: #faf8f5;
-    --color-bg-secondary: #f1ede7;
-    --color-bg-tertiary: #e8dfd5;
-    --color-text-primary: #2d3748;
-    --color-text-secondary: #4a5568;
-    --color-accent: #2c7a7b;
-    --color-accent-light: #be185d;
-    --color-accent-dark: #7c3aed;
-    --color-accent-translucent: rgba(44, 122, 123, 0.15);
-    --color-border: rgba(0, 0, 0, 0.1);
-    --color-border-light: rgba(0, 0, 0, 0.05);
-  }
-
-  /* Pastel Dark */
-  [data-theme="pastel-dark"] {
-    --color-bg-primary: #2e303e;
-    --color-bg-secondary: #3b3d4f;
-    --color-bg-tertiary: #494b5e;
-    --color-text-primary: #f5f5f5;
-    --color-text-secondary: #d3cfc9;
-    --color-accent: #7dc4c4;
-    --color-accent-light: #e9adc3;
-    --color-accent-dark: #c3a3c9;
-    --color-accent-translucent: rgba(125, 196, 196, 0.15);
-    --color-border: rgba(255, 255, 255, 0.15);
-    --color-border-light: rgba(255, 255, 255, 0.08);
-  }
-
-  /* ═══════════════════════════════════════════
-     PROSE — theme-aware typography overrides
+     PROSE: blog posts and project READMEs, in the site's quiet type
      ═══════════════════════════════════════════ */
   .prose {
-    --tw-prose-body: var(--color-text-primary);
-    --tw-prose-headings: var(--color-accent-light);
-    --tw-prose-lead: var(--color-text-secondary);
-    --tw-prose-links: var(--color-accent);
-    --tw-prose-bold: var(--color-text-primary);
-    --tw-prose-counters: var(--color-text-secondary);
-    --tw-prose-bullets: var(--color-text-secondary);
-    --tw-prose-hr: var(--color-border);
-    --tw-prose-quotes: var(--color-text-secondary);
-    --tw-prose-quote-borders: var(--color-accent-translucent);
-    --tw-prose-captions: var(--color-text-secondary);
-    --tw-prose-kbd: var(--color-text-primary);
-    --tw-prose-kbd-shadows: 0 0 0;
-    --tw-prose-code: var(--color-accent-dark);
-    --tw-prose-pre-code: inherit;
-    --tw-prose-pre-bg: var(--color-bg-secondary);
-    --tw-prose-th-borders: var(--color-border);
-    --tw-prose-td-borders: var(--color-border-light);
-    color: var(--color-text-primary);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .prose > :first-child {
+    margin-top: 0;
   }
 
-  /* Headings */
-  .prose :where(h1, h2, h3, h4) {
-    color: var(--color-accent-light);
-    font-weight: 700;
-  }
-  .prose :where(h1) {
-    font-size: 1.875rem;
-    margin-top: 0;
-    margin-bottom: 1rem;
-  }
-  .prose :where(h2) {
-    font-size: 1.5rem;
+  .prose :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.35;
     margin-top: 2rem;
     margin-bottom: 0.75rem;
   }
-  .prose :where(h3) {
-    font-size: 1.25rem;
-    margin-top: 1.75rem;
-    margin-bottom: 0.5rem;
+  /* Quiet sizes: a README's own title shouldn't shout over the page's */
+  .prose :where(h1) {
+    font-size: 1.0625rem;
+  }
+  .prose :where(h2) {
+    font-size: 1rem;
+  }
+  .prose :where(h3, h4, h5, h6) {
+    font-size: 1em;
   }
 
-  /* Paragraphs & lists */
   .prose :where(p) {
     margin-top: 0.75rem;
     margin-bottom: 0.75rem;
-    line-height: 1.75;
   }
   .prose :where(ul, ol) {
     margin-top: 0.5rem;
     margin-bottom: 0.75rem;
-    padding-left: 1.5rem;
+    padding-left: 1.25rem;
   }
   .prose :where(ul) {
     list-style-type: disc;
@@ -294,129 +153,194 @@
     margin-top: 0.25rem;
     margin-bottom: 0.25rem;
   }
-
-  /* Links */
-  .prose :where(a) {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    transition: color var(--transition-duration-fast);
-  }
-  .prose :where(a:hover) {
-    color: var(--color-accent-light);
+  .prose :where(li)::marker {
+    color: var(--mute);
   }
 
-  /* Bold */
   .prose :where(strong) {
-    color: var(--color-text-primary);
+    color: var(--ink);
     font-weight: 600;
   }
 
   /* Inline code */
   .prose :where(code):not(:where(pre code)) {
-    color: var(--color-accent-dark);
-    background: var(--color-bg-secondary);
-    padding: 0.15em 0.4em;
-    border-radius: 0.25rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 0.05em 0.35em;
+    border-radius: 4px;
     font-size: 0.875em;
-    font-family: var(--font-family-mono);
-  }
-  .prose :where(code)::before,
-  .prose :where(code)::after {
-    content: none;
+    font-family: var(--font-mono);
   }
 
-  /* Blockquotes */
   .prose :where(blockquote) {
-    border-left: 3px solid var(--color-accent-translucent);
+    border-left: 2px solid var(--rule);
     padding-left: 1rem;
-    color: var(--color-text-secondary);
-    font-style: italic;
+    color: var(--mute);
     margin-top: 1rem;
     margin-bottom: 1rem;
   }
 
-  /* Horizontal rule */
   .prose :where(hr) {
-    border-color: var(--color-border-light);
+    border: 0;
+    border-top: 1px solid var(--rule);
     margin-top: 2rem;
     margin-bottom: 2rem;
   }
 
-  /* Images */
+  /* Images never overflow the column; README badges stay inline */
   .prose :where(img) {
-    border-radius: 0.5rem;
-    margin-top: 1.5rem;
-    margin-bottom: 1.5rem;
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    vertical-align: middle;
+  }
+  .prose :where(p > img:only-child) {
+    display: block;
+    margin: 1.5rem 0;
+    border-radius: 6px;
   }
 
-  /* Tables */
+  /* Tables scroll inside the column instead of overflowing it */
   .prose :where(table) {
-    width: 100%;
-    font-size: 0.875rem;
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.875em;
+    margin: 1rem 0;
   }
   .prose :where(th) {
-    color: var(--color-text-primary);
+    text-align: left;
     font-weight: 600;
-    border-bottom: 1px solid var(--color-border);
-    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    padding: 0.4rem 0.75rem 0.4rem 0;
   }
   .prose :where(td) {
-    border-bottom: 1px solid var(--color-border-light);
-    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    padding: 0.4rem 0.75rem 0.4rem 0;
+    vertical-align: top;
   }
 
-  /* ═══════════════════════════════════════════
-     SHIKI — code block styling & theme switching
-     ═══════════════════════════════════════════ */
-
-  /* Code block container */
+  /* Code blocks: shiki (blog posts) and plain <pre> (READMEs) */
   .prose :where(pre),
   .shiki {
-    background: var(--color-bg-secondary) !important;
-    border: 1px solid var(--color-border-light);
-    border-radius: 0.5rem;
-    padding: 1rem 1.25rem;
+    background: var(--surface) !important;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.875rem 1rem;
     overflow-x: auto;
-    font-family: var(--font-family-mono);
-    font-size: 0.875rem;
-    line-height: 1.7;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.65;
     margin-top: 1rem;
     margin-bottom: 1rem;
+    overflow-wrap: normal;
   }
-
+  .prose :where(pre code),
   .shiki code {
     background: none !important;
+    border: 0;
     padding: 0;
     border-radius: 0;
     font-size: inherit;
     color: inherit;
   }
 
-  /* Shiki dual-theme: light themes use --shiki-light, dark themes use --shiki-dark */
-  [data-theme$="-light"] .shiki,
-  [data-theme$="-light"] .shiki span {
-    color: var(--shiki-light) !important;
-    background-color: var(--shiki-light-bg) !important;
+  /* Shiki dual-theme: spans carry --shiki-light and --shiki-dark; light-dark() picks one from the page's color-scheme */
+  .shiki,
+  .shiki span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark)) !important;
   }
-  [data-theme$="-light"] .shiki code,
-  [data-theme$="-light"] .shiki code span {
+  .shiki span {
     background-color: transparent !important;
   }
+}
 
-  [data-theme$="-dark"] .shiki,
-  [data-theme$="-dark"] .shiki span {
-    color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
+/* ═══════════════════════════════════════════
+   MAIN COLUMN: the type every page shares (from .plan/design.html, option 5)
+   Inter at one size, ink and grey only, hairline rules.
+   ═══════════════════════════════════════════ */
+@layer components {
+  /* Section and page headings: small and grey; a folder's heading shows its path */
+  .page-h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--mute);
+    margin-bottom: 20px;
   }
-  [data-theme$="-dark"] .shiki code,
-  [data-theme$="-dark"] .shiki code span {
-    background-color: transparent !important;
+  .page-path {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  /* The path links to the folder's page */
+  a.page-path {
+    color: var(--mute);
+  }
+  a.page-path:hover {
+    color: var(--ink);
+  }
+  .page-h1,
+  .page-h3 {
+    font-size: 14.5px;
+    font-weight: 500;
   }
 
-  /* Override shiki container bg with theme color (not github's bg) */
-  [data-theme$="-light"] .shiki,
-  [data-theme$="-dark"] .shiki {
-    background-color: var(--color-bg-secondary) !important;
+  /* A title with its dates on the right; stacked on phones */
+  .page-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: baseline;
+  }
+  .page-when {
+    color: var(--mute);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .page-mute {
+    color: var(--mute);
+  }
+  .page-desc {
+    margin-top: 4px;
+  }
+
+  /* Dash bullets */
+  .page-bullets li {
+    position: relative;
+    padding-left: 16px;
+  }
+  .page-bullets li + li {
+    margin-top: 6px;
+  }
+  .page-bullets li::before {
+    content: "–";
+    position: absolute;
+    left: 0;
+    color: var(--mute);
+  }
+
+  /* The breadcrumb path atop a file or folder page */
+  .page-crumbs {
+    font: 12.5px/1.5 var(--font-mono);
+    color: var(--mute);
+    margin-bottom: 32px;
+    overflow-wrap: anywhere;
+  }
+  .page-crumbs a {
+    color: var(--mute);
+  }
+  .page-crumbs a:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 480px) {
+    .page-row {
+      flex-direction: column;
+      gap: 0;
+    }
   }
 }

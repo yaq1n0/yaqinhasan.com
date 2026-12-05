@@ -1,5 +1,5 @@
 <template>
-  <div class="cv-container" :class="{ 'print-mode': isCVPage }">
+  <div class="cv-container">
     <!-- Header -->
     <header class="cv-header">
       <h1 class="name">{{ cv.basics?.name }}</h1>
@@ -81,15 +81,11 @@
 <script setup lang="ts">
 import type { CV } from "@/data/models/CV";
 import { computed } from "vue";
-import { useRoute } from "vue-router";
 import { looking } from "@/data/featureFlags";
 
 const props = defineProps<{
   cv: CV;
 }>();
-
-const route = useRoute();
-const isCVPage = computed(() => route.path === "/cv");
 
 /** remove https:// from valid links and make them pretty for display */
 const simplifyLink = (url?: string) => {
@@ -131,269 +127,266 @@ const buildCoursesLine = (courses: string[]) => {
 </script>
 
 <style scoped>
+/*
+ * Two looks. On screen, the CV sits in the site's main column in the site's type and tokens.
+ * In print (render:cv prints /cv to public/cv.pdf), it is the classic serif CV, black on white:
+ * the @media print block below restates every property the screen styles set, so the PDF does
+ * not depend on them. Change the print block only on purpose, and re-check cv.pdf against the
+ * previous one (page count and text).
+ */
+
+/* ─── Screen ─── */
 .cv-container {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 1.5rem;
-  font-family: "Georgia", "Times New Roman", serif;
-  font-size: 11pt;
-  line-height: 1.4;
-  color: var(--color-text-primary);
+  color: var(--ink);
 }
 
-.cv-container.print-mode {
-  max-width: 210mm;
-  padding: 0;
-  background: white;
-  color: #000;
-  font-size: 9pt;
-  line-height: 1.15;
-}
-
-.cv-container.print-mode a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Header Styles */
 .cv-header {
-  text-align: center;
-  margin-bottom: 0.75rem;
-  padding-bottom: 0.75rem;
+  margin-bottom: 40px;
 }
-
-.print-mode .cv-header {
-  margin-bottom: 5pt;
-  padding-bottom: 0;
-}
-
 .name {
-  font-size: 24pt;
-  font-weight: normal;
-  margin: 0 0 0.25rem;
-  color: var(--color-text-primary);
-}
-
-.print-mode .name {
-  color: #000;
-  font-size: 18pt;
-  margin: 0 0 2pt;
-}
-
-.tagline {
-  font-size: 11pt;
-  color: #0891b2;
+  font-size: 14.5px;
   font-weight: 500;
-  margin: 0 0 0.25rem;
 }
-
-.print-mode .tagline {
-  color: #000;
-  font-size: 9pt;
-  margin: 0 0 2pt;
-}
-
+.tagline,
 .objective {
-  font-size: 10pt;
-  font-style: italic;
-  margin: 0 0 0.5rem;
-  color: var(--color-text-secondary);
+  color: var(--mute);
 }
-
-.print-mode .objective {
-  color: #333;
-  margin: 0 0 2pt;
-}
-
 .contact-details {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 9pt;
+  margin-top: 8px;
+  font: 12.5px/1.6 var(--font-mono);
+  color: var(--mute);
 }
-
 .contact-details a {
-  color: var(--color-accent);
-}
-
-.print-mode .contact-details a {
   color: inherit;
 }
 
-.cv-section {
-  margin-bottom: 1.5rem;
+.cv-section + .cv-section {
+  margin-top: 48px;
 }
-
-.print-mode .cv-section {
-  margin-bottom: 5pt;
-}
-
 .section-title {
-  font-size: 14pt;
-  font-weight: bold;
-  color: #0891b2;
-  margin: 0 0 0.5rem;
-  border-bottom: 1px solid #0891b2;
-  padding-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--mute);
+  margin-bottom: 20px;
 }
 
-.print-mode .section-title {
-  color: #000;
-  border-bottom-color: #000;
-  font-size: 11pt;
-  margin: 0 0 3pt;
-  padding-bottom: 3px;
+.experience-item + .experience-item,
+.education-item + .education-item {
+  margin-top: 28px;
 }
-
-/* Experience Styles */
-.experience-item {
-  margin-bottom: 0.75rem;
-}
-
-.print-mode .experience-item {
-  margin-bottom: 4pt;
-}
-
-.item-header {
-  margin-bottom: 0.25rem;
-}
-
-.print-mode .item-header {
-  margin-bottom: 1pt;
-}
-
 .company,
 .institution {
-  font-size: 12pt;
-  font-weight: bold;
-  margin: 0;
-  color: var(--color-text-primary);
+  font-size: 14.5px;
+  font-weight: 500;
 }
-
-.print-mode .company,
-.print-mode .institution {
-  color: #000;
-  font-size: 10pt;
-}
-
 .role,
-.degree {
-  font-size: 10pt;
-  font-style: italic;
-  margin: 2px 0 0;
-  color: var(--color-text-secondary);
-}
-
-.print-mode .role,
-.print-mode .degree {
-  color: #333;
-}
-
-.degree-subtitle {
-  font-size: 9pt;
-  color: var(--color-text-secondary);
-}
-
-.print-mode .degree-subtitle {
-  color: #333;
-}
-
-.bullets,
-.subsections {
-  margin: 0.25rem 0 0 1.5rem;
-  padding: 0;
-  list-style-type: disc;
-}
-
-.bullets li,
-.subsections li {
-  margin-bottom: 4px;
-  font-size: 10pt;
-}
-
-.print-mode .bullets,
-.print-mode .subsections {
-  margin: 2pt 0 0 14pt;
-}
-
-.print-mode .bullets li,
-.print-mode .subsections li {
-  margin-bottom: 1pt;
-}
-
-/* Education Styles */
-.education-item {
-  margin-bottom: 0.75rem;
-}
-
-.print-mode .education-item {
-  margin-bottom: 4pt;
-}
-
+.degree,
+.degree-subtitle,
 .grade {
-  font-size: 10pt;
-  font-style: italic;
-  margin: 4px 0 0 1.5rem;
-  color: var(--color-text-secondary);
+  color: var(--mute);
+}
+.degree-subtitle,
+.grade {
+  margin-top: 4px;
 }
 
-.print-mode .grade {
-  margin-left: 20pt;
-  color: #333;
+.bullets {
+  margin-top: 10px;
+}
+.bullets li {
+  position: relative;
+  padding-left: 16px;
+}
+.bullets li + li {
+  margin-top: 6px;
+}
+.bullets li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--mute);
 }
 
-/* Project Styles */
-.project-item {
-  margin-bottom: 0.5rem;
+.project-item + .project-item {
+  margin-top: 14px;
 }
-
-.print-mode .project-item {
-  margin-bottom: 2pt;
-}
-
 .project-name {
-  font-size: 10pt;
-  font-weight: normal;
-  margin: 0;
-  display: block;
+  font-size: inherit;
+  font-weight: 400;
 }
-
 .project-title {
-  font-weight: bold;
+  font-weight: 500;
 }
-
 .project-description {
-  font-weight: normal;
+  color: var(--mute);
 }
-
 .skills-list {
-  font-size: 9pt;
-  color: var(--color-text-secondary);
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  color: var(--mute);
 }
-
-.print-mode .skills-list {
-  color: #555;
+.project-item .skills-list {
+  font-size: 13px;
 }
-
-/* Skimmed by parsers more than people: smaller than the experience text. */
-.skill-row {
-  font-size: 8.5pt;
-  margin-bottom: 3px;
-  color: var(--color-text-secondary);
+.skill-row + .skill-row {
+  margin-top: 6px;
 }
-
-.print-mode .skill-row {
-  color: #333;
-  margin-bottom: 1pt;
-}
-
 .category-name {
-  font-weight: bold;
-  color: var(--color-text-primary);
+  color: var(--ink);
+  font-weight: 500;
 }
 
-.print-mode .category-name {
-  color: #000;
+/* ─── Print: the CV as cv.pdf has always looked ─── */
+@media print {
+  .cv-container {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 0;
+    background: white;
+    color: #000;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 9pt;
+    line-height: 1.15;
+  }
+  .cv-container a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .cv-header {
+    text-align: center;
+    margin-bottom: 5pt;
+    padding-bottom: 0;
+  }
+  .name {
+    font-size: 18pt;
+    font-weight: normal;
+    margin: 0 0 2pt;
+    color: #000;
+  }
+  .tagline {
+    font-size: 9pt;
+    color: #000;
+    font-weight: 500;
+    margin: 0 0 2pt;
+  }
+  .objective {
+    font-size: 10pt;
+    font-style: italic;
+    margin: 0 0 2pt;
+    color: #333;
+  }
+  .contact-details {
+    margin-top: 0;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 9pt;
+    line-height: inherit;
+    color: inherit;
+  }
+
+  .cv-section,
+  .cv-section + .cv-section {
+    margin-top: 0;
+    margin-bottom: 5pt;
+  }
+  .section-title {
+    font-size: 11pt;
+    font-weight: bold;
+    color: #000;
+    margin: 0 0 3pt;
+    border-bottom: 1px solid #000;
+    padding-bottom: 3px;
+  }
+
+  .experience-item,
+  .experience-item + .experience-item,
+  .education-item,
+  .education-item + .education-item {
+    margin-top: 0;
+    margin-bottom: 4pt;
+  }
+  .item-header {
+    margin-bottom: 1pt;
+  }
+  .company,
+  .institution {
+    font-size: 10pt;
+    font-weight: bold;
+    margin: 0;
+    color: #000;
+  }
+  .role,
+  .degree {
+    font-size: 10pt;
+    font-style: italic;
+    margin: 2px 0 0;
+    color: #333;
+  }
+  .degree-subtitle {
+    margin-top: 0;
+    font-size: 9pt;
+    color: #333;
+  }
+
+  .bullets {
+    margin: 2pt 0 0 14pt;
+    padding: 0;
+    list-style-type: disc;
+  }
+  .bullets li,
+  .bullets li + li {
+    position: static;
+    padding-left: 0;
+    margin-top: 0;
+    margin-bottom: 1pt;
+    font-size: 10pt;
+  }
+  .bullets li::before {
+    content: none;
+  }
+
+  .grade {
+    font-size: 10pt;
+    font-style: italic;
+    margin: 4px 0 0 20pt;
+    color: #333;
+  }
+
+  .project-item,
+  .project-item + .project-item {
+    margin-top: 0;
+    margin-bottom: 2pt;
+  }
+  .project-name {
+    font-size: 10pt;
+    font-weight: normal;
+    margin: 0;
+    display: block;
+  }
+  .project-title {
+    font-weight: bold;
+  }
+  .project-description {
+    font-weight: normal;
+    color: inherit;
+  }
+
+  .skills-list,
+  .project-item .skills-list {
+    font-size: 9pt;
+    color: #555;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .skill-row,
+  .skill-row + .skill-row {
+    font-size: 8.5pt;
+    margin-top: 0;
+    margin-bottom: 1pt;
+    color: #333;
+  }
+  .category-name {
+    font-weight: bold;
+    color: #000;
+  }
 }
 </style>

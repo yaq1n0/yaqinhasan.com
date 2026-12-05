@@ -1,6 +1,6 @@
 import type { BaseExperience } from "@/data/models/Experience";
 
-/** Source-of-truth experience data. Tags drive the carousel filter on ExperiencePage. */
+/** Source-of-truth experience data. Highlights carry tags (ordered by TAG_ORDER in experienceHelpers). */
 export const experiences: BaseExperience[] = [
   {
     id: "portswigger",
@@ -9,6 +9,7 @@ export const experiences: BaseExperience[] = [
     techStack: ["Java (Quarkus)", "Python (Strands)", "AWS", "Kubernetes", "PostgreSQL", "LLM Agents"],
     startDate: "June 2026",
     endDate: "Present",
+    summary: "Building AI agent features people can trust, and measuring whether each one works.",
     highlights: [
       {
         text: "Reduced user approval friction without compromising safety by driving evals-led, end-to-end delivery of an LLM action classifier that auto-approves safe agent actions.",
@@ -35,6 +36,7 @@ export const experiences: BaseExperience[] = [
     techStack: ["C# .NET", "TypeScript", "Azure", "MongoDB", "Vue", "GraphQL"],
     startDate: "May 2024",
     endDate: "January 2026",
+    summary: "Made customer onboarding faster, and connected the accounting tools customers already used.",
     highlights: [
       {
         text: "Reduced customer onboarding configuration from hours to seconds by leading end-to-end delivery of LLM-powered workflow automation, owning requirements scoping, system architecture and team coordination.",

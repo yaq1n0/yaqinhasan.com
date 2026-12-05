@@ -1,133 +1,59 @@
-import type { useTheme } from "@/composables/theme/UseTheme";
-import { isValidVariant, isValidMode, isValidTheme } from "@/composables/theme/ThemeRegistry";
+import type { useTheme } from "@/theme/useTheme";
+import { THEME_CONFIG } from "@/theme/ThemeConfig";
+import { completeWord } from "../../site/shell";
 import type { Command, AddOutputFn } from "./Command";
 
 type ThemeComposable = ReturnType<typeof useTheme>;
 
-function handleThemeStatus(theme: ThemeComposable, addOutput: AddOutputFn): void {
-  addOutput("info", `Current theme: <strong>${theme.currentTheme.value}</strong>`);
-  addOutput("info", `  Variant: <strong>${theme.currentVariant.value}</strong> | Mode: <strong>${theme.currentMode.value}</strong>`);
-  addOutput("output", "");
-  addOutput("output", "Usage: theme [list|set|variant|mode]");
-}
+const USAGE = "usage: theme list | <name> | neutral | [mode] light|dark|auto";
 
-function handleThemeList(theme: ThemeComposable, addOutput: AddOutputFn): void {
-  addOutput("info", "<strong>Available themes:</strong>");
-  addOutput("output", "");
+/** Whether a word is a mode: `theme dark` is short for `theme mode dark` (no palette is named after one) */
+const isMode = (word: string): boolean => (THEME_CONFIG.modes as readonly string[]).includes(word);
 
-  const variants = ["default", "futuristic", "pastel"] as const;
-  variants.forEach((variant) => {
-    const variantThemes = theme.themeRegistry.filter((t) => t.variant === variant);
-    const isCurrent = theme.currentVariant.value === variant;
-    const marker = isCurrent ? " <strong style='color: var(--color-accent);'>◄</strong>" : "";
+/** The neutral theme, then every palette from palettes.ts */
+const themeNames = (theme: ThemeComposable) => [{ slug: THEME_CONFIG.neutral, name: "Neutral" }, ...theme.palettes];
 
-    addOutput("output", `  <strong>${variant}${marker}</strong>`);
-    variantThemes.forEach((t) => {
-      const current = t.id === theme.currentTheme.value ? " <strong style='color: var(--color-accent);'>(active)</strong>" : "";
-      addOutput("output", `    • ${t.name}: ${t.description}${current}`);
-    });
-    addOutput("output", "");
-  });
-
-  addOutput("info", "Use: theme set <theme-id>");
-}
-
-function handleThemeReset(theme: ThemeComposable, addOutput: AddOutputFn): void {
-  theme.resetTheme();
-  addOutput("success", "✓ Theme settings reset to default.");
-  addOutput("info", `Current theme: <strong>${theme.currentTheme.value}</strong>`);
-}
-
-function handleThemeSet(args: string[], theme: ThemeComposable, addOutput: AddOutputFn): void {
-  if (!args[1]) {
-    addOutput("error", "Please specify a theme. Use 'theme list' to see options.");
-    return;
-  }
-
-  const themeId = args[1];
-
-  if (isValidTheme(themeId)) {
-    theme.setTheme(themeId);
-    const themeDef = theme.themeRegistry.find((t) => t.id === themeId);
-    addOutput("success", `✓ Theme set to: <strong>${themeDef?.name}</strong>`);
-  } else {
-    addOutput("error", `Invalid theme: ${themeId}`);
-    addOutput("info", "Use 'theme list' to see available themes.");
-  }
-}
-
-function handleThemeVariant(args: string[], theme: ThemeComposable, addOutput: AddOutputFn): void {
-  if (!args[1]) {
-    const variants = theme.availableVariants.join(", ");
-    addOutput("error", `Please specify a variant (${variants}).`);
-    return;
-  }
-
-  const variant = args[1];
-  if (!isValidVariant(variant)) {
-    const variants = theme.availableVariants.join(", ");
-    addOutput("error", `Invalid variant: ${variant}`);
-    addOutput("info", `Valid variants: ${variants}`);
-    return;
-  }
-
-  theme.setVariant(variant);
-  addOutput("success", `✓ Variant changed to: <strong>${variant}</strong>`);
-  addOutput("info", `Current theme: ${theme.currentTheme.value}`);
-}
-
-function handleThemeMode(args: string[], theme: ThemeComposable, addOutput: AddOutputFn): void {
-  if (!args[1]) {
-    addOutput("error", "Please specify a mode (light or dark).");
-    return;
-  }
-
-  const mode = args[1];
-  if (!isValidMode(mode)) {
-    addOutput("error", `Invalid mode: ${mode}`);
-    addOutput("info", "Valid modes: light, dark");
-    return;
-  }
-
-  theme.setMode(mode);
-  addOutput("success", `✓ Mode changed to: <strong>${mode}</strong>`);
-  addOutput("info", `Current theme: ${theme.currentTheme.value}`);
-}
-
+/** The theme engine (src/theme): visitors switch palettes and modes only here, and the choice persists. */
 export function createThemeCommands(addOutput: AddOutputFn, theme: ThemeComposable): Command[] {
+  const status = () => {
+    addOutput("output", `theme ${theme.palette.value}, mode ${theme.mode.value}`);
+    addOutput("dim", USAGE);
+  };
+
+  const list = () => {
+    for (const { slug, name } of themeNames(theme)) addOutput("output", `${slug === theme.palette.value ? "*" : " "} ${slug.padEnd(16)}${name}`);
+  };
+
+  const setMode = (mode: string | undefined) => {
+    if (!mode || !theme.setMode(mode)) return addOutput("error", `theme: mode must be one of ${THEME_CONFIG.modes.join(", ")}`);
+    addOutput("output", `Mode set to ${mode}`);
+  };
+
+  const setPalette = (name: string) => {
+    if (!theme.setPalette(name)) {
+      addOutput("error", `theme: ${name}: no such theme`);
+      return addOutput("dim", "Type 'theme list' for the themes");
+    }
+    addOutput("output", `Theme set to ${name}`);
+  };
+
   return [
     {
       name: "theme",
-      description: "Manage themes (list, set <theme>, variant <name>, mode <light|dark>, toggle)",
-      aliases: ["th"],
+      description: "Themes: list, <name>, light|dark|auto",
+      complete: (args) => {
+        const words = args.map((a) => a.toLowerCase());
+        if (words.length === 1) return completeWord(words[0], ["list", "mode", ...THEME_CONFIG.modes, ...themeNames(theme).map((t) => t.slug)]);
+        if (words.length === 2 && words[0] === "mode") return completeWord(words[1], THEME_CONFIG.modes);
+        return { word: args.at(-1) ?? "", matches: [] };
+      },
       execute: (args) => {
-        if (args.length === 0) {
-          handleThemeStatus(theme, addOutput);
-          return;
-        }
-
-        const subcommand = args[0].toLowerCase();
-
-        switch (subcommand) {
-          case "list":
-            handleThemeList(theme, addOutput);
-            break;
-          case "reset":
-            handleThemeReset(theme, addOutput);
-            break;
-          case "set":
-            handleThemeSet(args, theme, addOutput);
-            break;
-          case "variant":
-            handleThemeVariant(args, theme, addOutput);
-            break;
-          case "mode":
-            handleThemeMode(args, theme, addOutput);
-            break;
-          default:
-            addOutput("error", `Unknown subcommand: ${subcommand}`);
-            addOutput("output", "Usage: theme [list|set|variant|mode]");
-        }
+        const [subcommand, value] = args.map((a) => a.toLowerCase());
+        if (!subcommand) return status();
+        if (subcommand === "list") return list();
+        if (subcommand === "mode") return setMode(value);
+        if (isMode(subcommand)) return setMode(subcommand);
+        setPalette(subcommand);
       }
     }
   ];

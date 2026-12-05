@@ -1,22 +1,35 @@
 <template>
-  <div :class="{ 'print-mode-app': onCVPage }">
-    <nav-bar v-if="!onCVPage" />
-    <main>
-      <router-view />
-    </main>
-  </div>
+  <site-layout>
+    <router-view />
+  </site-layout>
 </template>
 
 <script setup lang="ts">
-import NavBar from "./components/NavBar.vue";
-import { useTheme } from "@/composables/theme/UseTheme";
 import { computed } from "vue";
-import { useRoute } from "vue-router";
+import { useHead } from "@unhead/vue";
+import SiteLayout from "@/components/SiteLayout.vue";
+import { useTheme } from "@/theme/useTheme";
+import { homeModel, siteDescription } from "@/site/models";
+import { useView } from "@/composables/useView";
+import { mediaType } from "@/site/paths";
 
-// Initialize theme system on app startup (useTheme -> init())
+// Apply the stored theme (migrating old values) on app startup
 useTheme();
 
-// Check if we're on the /cv route, and hide the navbar if so, since we're only going there is we want to see just the CV.
-const route = useRoute();
-const onCVPage = computed(() => route.path === "/cv");
+const home = homeModel();
+
+// Site-wide head: pages set their own title (and may override the description).
+useHead({
+  htmlAttrs: { lang: "en" },
+  titleTemplate: (title?: string) => (title ? `${title} · ${home.name}` : home.name),
+  meta: [{ name: "description", content: siteDescription(home) }]
+});
+
+// Every page with a file (siteTree()) points agents at it: Markdown, or llms.txt on / and cv.json on /cv.
+const { pageFile } = useView();
+useHead({
+  link: computed(() =>
+    pageFile.value?.content ? [{ rel: "alternate", type: mediaType(pageFile.value.path), href: pageFile.value.path, title: pageFile.value.title }] : []
+  )
+});
 </script>

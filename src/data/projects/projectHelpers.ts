@@ -10,8 +10,11 @@ const findMatchedRepo = (id: string) => githubProjectsById.get(id);
 /** [] | undefined -> undefined */
 const normalizeEmptyArray = <T>(arr?: T[]): T[] | undefined => (arr && arr.length > 0 ? arr : undefined);
 
-/** Projects with no public GitHub repo to sync from (no repo, or a private one): resolved from overrides alone, without a URL */
-const virtualProjectIds = new Set(["opensona", "ClassiForge"]);
+/**
+ * Projects with no public GitHub repo to sync from (no repo, a private one, or not picked up by the
+ * sync): resolved from overrides alone. Their name, description and url must come from the override.
+ */
+const virtualProjectIds = new Set(["opensona", "ClassiForge", "voidapply.com", "DownloadBetterGPU"]);
 const isVirtualProject = (id: string) => virtualProjectIds.has(id);
 
 /** Resolve a project for the Projects page */
@@ -25,10 +28,10 @@ const resolveFullProject = (id: string): FullProject | undefined => {
   const override = projectOverrides[id];
   return {
     id,
-    name: override.name ?? gh?.name ?? "",
+    name: override.name ?? gh?.name ?? id, // id = repo name
     description: override.description ?? gh?.description ?? undefined,
     htmlDescription: override.htmlDescription ?? gh?.htmlDescription ?? undefined,
-    url: gh?.url,
+    url: override.url ?? gh?.url,
     keywords: normalizeEmptyArray(override.keywords) ?? normalizeEmptyArray(gh?.topics),
     category: override.category,
     status: override.status ?? (gh?.archived ? "Archived" : undefined),
@@ -36,7 +39,7 @@ const resolveFullProject = (id: string): FullProject | undefined => {
   };
 };
 
-/** For ProjectsPage.vue — all projects with category attached, in definition order */
+/** All projects with category attached, in definition order (src/site/models.ts picks the curated ones for the site) */
 const getFullProjects = (): FullProject[] =>
   Object.keys(projectOverrides)
     .map(resolveFullProject)

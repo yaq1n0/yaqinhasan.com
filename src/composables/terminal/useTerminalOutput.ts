@@ -1,18 +1,8 @@
 import { ref, nextTick, type Ref } from "vue";
-import type { OutputLine } from "@/data/terminal/Command";
+import type { AddOutputFn, OutputLine } from "@/data/terminal/Command";
 
 export function useTerminalOutput(terminalBody: Ref<HTMLElement | null>) {
   const outputLines = ref<OutputLine[]>([]);
-
-  function addOutput(type: OutputLine["type"], content: string) {
-    if (type === "info" && content === "__CLEAR__") {
-      outputLines.value = [];
-      return;
-    }
-
-    outputLines.value.push({ type, content });
-    nextTick(() => scrollToBottom());
-  }
 
   function scrollToBottom() {
     if (terminalBody.value) {
@@ -20,19 +10,24 @@ export function useTerminalOutput(terminalBody: Ref<HTMLElement | null>) {
     }
   }
 
-  function showWelcomeMessage() {
-    addOutput("success", "=".repeat(60));
-    addOutput("success", "  Welcome to yaqinhasan.com interactive terminal! 🚀");
-    addOutput("success", "=".repeat(60));
-    addOutput("output", "");
-    addOutput("info", "Type <strong>help</strong> to see available commands");
-    addOutput("output", "");
+  function push(line: OutputLine) {
+    outputLines.value.push(line);
+    nextTick(scrollToBottom);
+  }
+
+  const addOutput: AddOutputFn = (type, content, row) => push({ type, parts: typeof content === "string" ? [content] : content, ...(row && { row }) });
+
+  /** Echoes a command line with the prompt it ran under */
+  const addCommand = (prompt: string, input: string) => push({ type: "command", prompt, parts: [input] });
+
+  function clear() {
+    outputLines.value = [];
   }
 
   return {
     outputLines,
     addOutput,
-    scrollToBottom,
-    showWelcomeMessage
+    addCommand,
+    clear
   };
 }
