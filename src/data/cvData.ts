@@ -4,9 +4,10 @@ import { cvExperiences } from "@/data/experience/resolve";
 import { profile } from "./profile";
 
 // Contact details are injected from the environment so they never live in the
-// repo or on the deployed site. Set VITE_CV_EMAIL / VITE_CV_PHONE in a local
-// .env.local (gitignored) to render a CV with contact info — see README. Only the
-// /cv page shows them, and only while looking (cvPageModel in src/site/models/cv.ts).
+// repo. Set VITE_CV_EMAIL / VITE_CV_PHONE in a local .env.local (gitignored) to
+// render a CV with contact info — see README. Only the /cv page shows them, and
+// only while looking (cvPageModel in src/site/models/cv.ts), but a build that sets
+// them inlines them into the JS bundle every page loads: they are then public.
 // `import.meta.env` is undefined when this module is loaded outside Vite
 // (the tsx scripts that write the build's agent files), so guard the access.
 const env = import.meta.env as ImportMetaEnv | undefined;

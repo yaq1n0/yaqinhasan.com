@@ -1,6 +1,6 @@
 /**
  * postbuild: finishes dist/ after `vite-ssg build` (which empties it):
- * - writes 404.html, a copy of the prerendered home page. Cloudflare serves it for unknown paths with a
+ * - writes 404.html, a copy of the prerendered home page minus its JSON-LD (see below). Cloudflare serves it for unknown paths with a
  *   real 404 status (wrangler.jsonc: assets.not_found_handling "404-page"); Vue Router's catch-all then
  *   renders NotFoundPage on the client.
  * - writes every file of siteTree() at its path (llms.txt, cv.json, experience/, projects/ and blog/ .md
@@ -21,8 +21,9 @@ import { ROOT } from "./lib/paths";
 const dist = join(ROOT, "dist");
 if (!existsSync(dist)) throw new Error(`[postbuild] ${dist} doesn't exist: run vite-ssg build first`);
 
-// The copy drops the home page's own head tags (its Markdown alternate link and Person JSON-LD):
-// a 404 has no Markdown twin and isn't the home page.
+// The copy drops the home page's Person JSON-LD (a 404 isn't the home page) and any text/markdown
+// alternate link (a 404 has no Markdown twin). Home's only alternate today is the text/plain llms.txt
+// link, so that pattern matches nothing and 404.html keeps the llms.txt alternate.
 const notFound = readFileSync(join(dist, "index.html"), "utf-8")
   .replace(/<link rel="alternate" type="text\/markdown"[^>]*>/g, "")
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");

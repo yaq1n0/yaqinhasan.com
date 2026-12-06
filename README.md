@@ -131,11 +131,12 @@ src/
 
 #### Contact info (email & phone)
 
-Contact details are never committed to the repo or shipped on the deployed site. `cvData.ts`
+Contact details are never committed to the repo, and the deployed site has none unless you opt in. `cvData.ts`
 reads them from `VITE_CV_EMAIL` / `VITE_CV_PHONE`, which you set in a **gitignored `.env.local`**
 (see `.env.example`). With those vars unset, every consumer (web CV, `cv.json`, `cv.pdf`)
-simply omits them. The live site is scrubbed by default and
-only shows contact info if those env vars are explicitly added to the Workers Builds build variables. See
+simply omits them. The live site is scrubbed by default. Opting in means adding those vars to the Workers Builds
+build variables, and that makes them **public**: Vite inlines them into the site's main JS bundle, which every page
+loads, so anyone can read them from the JS. They are not limited to the `/cv` HTML. See
 [`scripts/SCRIPTS.md`](scripts/SCRIPTS.md#contact-info-gating-email-and-phone)
 for the full gating table and caveats.
 
