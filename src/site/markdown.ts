@@ -45,7 +45,7 @@ const readmeUrl = (url: string | undefined): string | undefined => (url && /^htt
 export const experienceMd = (model: ExperienceModel): string =>
   model.kind === "role"
     ? doc(
-        frontMatter({ company: model.company, role: model.role, dates: model.dates, summary: model.summary }),
+        frontMatter({ company: model.company, role: model.role, product: model.product, dates: model.dates, summary: model.summary }),
         `# ${model.role}, ${model.company}`,
         model.summary,
         list(model.bullets)
@@ -75,7 +75,7 @@ export const postMd = (post: PostModel): string =>
 
 /**
  * /llms.txt (llmstxt.org), home's file: H1 name, a blockquote summary, then prose (a note on the
- * formats, About), then H2 lists only: the CV and profile links, and one per folder of the tree listing
+ * formats, About and the lede), then H2 lists only: the CV and profile links, and one per folder of the tree listing
  * its files with absolute links.
  * Walks the tree, so every served file is listed.
  */
@@ -90,6 +90,7 @@ export const llmsTxt = (tree: SiteDir, home: HomeModel): string => {
     `> ${siteDescription(home)}`,
     llmsNote,
     ...home.about,
+    home.lede,
     "## Links",
     list([...rootFiles.map(item), ...home.profiles.map((p) => `[${p.network}](${p.url})`)]),
     ...folders.flatMap((dir) => [`## ${dir.title ?? dir.path}`, list(dir.children.filter((n): n is SiteFile => n.kind === "file").map(item))])

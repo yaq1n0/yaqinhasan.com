@@ -30,6 +30,7 @@ const resolveFullExperience = (id: string): FullExperience | undefined => {
     id,
     company: override.company ?? base.company,
     title: override.title ?? base.title,
+    product: override.product ?? base.product,
     techStack: override.techStack ?? base.techStack,
     startDate: override.startDate ?? base.startDate,
     endDate: override.endDate ?? base.endDate,

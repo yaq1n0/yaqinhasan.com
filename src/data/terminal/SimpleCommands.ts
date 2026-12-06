@@ -1,22 +1,44 @@
 import type { Ref } from "vue";
-import type { Command, AddOutputFn } from "./Command";
+import { findCommand, type Command, type AddOutputFn } from "./Command";
 import { homeModel } from "../../site/models";
 import { isRoute } from "../../site/shell";
+
+/** help's text: a line on the site, the commands in groups (any not listed are left out), then the keys */
+export const helpCopy = {
+  intro: "This site is a file system: folders are pages, files are what agents read.",
+  groups: [
+    ["Files", ["ls", "cd", "pwd", "tree", "cat", "open"]],
+    ["This site", ["theme", "view", "fullscreen", "exit"]],
+    ["Other", ["whoami", "echo", "date", "clear", "help", "dev"]]
+  ] as const,
+  hints: ["↑/↓ for history, Tab to complete commands, paths and themes", "Esc steps back: full screen → split → closed (small screens: closes)"]
+};
 
 export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Command[]>, clear: () => void): Command[] {
   return [
     {
       name: "help",
-      description: "Display available commands",
+      description: "Show the commands, or one command (help ls)",
       aliases: ["man", "?"],
-      execute: () => {
-        // Two columns; a description wraps under its own column (the terminal lays the rows out)
-        allCommands.value.forEach((cmd) => {
-          const cmdName = cmd.aliases ? `${cmd.name} (${cmd.aliases.join(", ")})` : cmd.name;
-          addOutput("output", [cmdName, cmd.description], true);
-        });
-        addOutput("dim", "↑/↓ for history, Tab to complete commands, paths and themes");
-        addOutput("dim", "Esc steps back: full screen → split → closed (small screens: closes)");
+      execute: (args) => {
+        const row = (cmd: Command, indent = "") =>
+          addOutput("output", [`${indent}${cmd.aliases ? `${cmd.name} (${cmd.aliases.join(", ")})` : cmd.name}`, cmd.description], true);
+        if (args[0]) {
+          const cmd = findCommand(allCommands.value, args[0].toLowerCase());
+          return cmd ? row(cmd) : addOutput("error", `help: no help for ${args[0]}`);
+        }
+        addOutput("dim", helpCopy.intro);
+        // Two columns, grouped; a description wraps under its own column (the terminal lays the rows out)
+        for (const [title, names] of helpCopy.groups) {
+          addOutput("dim", "");
+          addOutput("dim", title);
+          for (const name of names) {
+            const cmd = findCommand(allCommands.value, name);
+            if (cmd) row(cmd, "  ");
+          }
+        }
+        addOutput("dim", "");
+        for (const hint of helpCopy.hints) addOutput("dim", hint);
       }
     },
     {

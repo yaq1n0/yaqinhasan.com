@@ -1,7 +1,7 @@
 <template>
   <!-- The aside keeps the sidebar's grid column; .pin holds it in place (fixed, so nothing that scrolls an element
-       into view can scroll the page by way of the sidebar). Below 900px it is the page's header: in full on home,
-       compact elsewhere (the name, the terminal icon and the view toggle). -->
+       into view can scroll the page by way of the sidebar). Below 900px its children join the page's single column as
+       the header: in full on home; elsewhere one row (the name, the view toggle) over the sticky nav. -->
   <aside class="side" :class="{ inner: !isHome }">
     <div class="pin rv">
       <div class="who">
@@ -20,29 +20,29 @@
           </button>
           <router-link :to="routes.home" class="home">{{ home.name }}</router-link>
         </component>
-        <p class="role">{{ home.role }}</p>
+        <p class="role">{{ home.role }} · {{ home.address.city }}</p>
+        <!-- Who is reading: the agent view shows the files agents receive (AgentView.vue). Kept in localStorage. -->
+        <div class="view" role="group" aria-label="Who is reading">
+          <button type="button" :aria-pressed="view === 'human'" @click="view = 'human'">human</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" :aria-pressed="view === 'agent'" @click="view = 'agent'">agent</button>
+        </div>
       </div>
 
       <p class="blurb">{{ home.blurb }}</p>
-      <p v-if="home.looking" class="looking">{{ home.looking }}</p>
+      <p v-if="home.tagline" class="tagline">{{ home.tagline }}</p>
 
-      <div class="cvl">
-        <router-link :to="routes.cv" class="cvv">CV</router-link>
-        <a :href="files.cvPdf" class="dl" download aria-label="Download CV as PDF" title="Download PDF"><icon-download /></a>
-      </div>
-
-      <nav v-if="view === 'human'" class="toc" aria-label="Sections">
-        <template v-for="s in sections" :key="s.id">
-          <a
-            v-if="isHome"
-            :href="`#${s.id}`"
-            :class="{ on: activeId === s.id }"
-            :aria-current="activeId === s.id ? 'true' : undefined"
-            @click.prevent="spy.go(s.id)"
-            >{{ s.label }}</a
-          >
-          <router-link v-else :to="sectionRoute(s.id)" :class="{ on: activeId === s.id }" :aria-current="activeId === s.id ? 'true' : undefined">{{
-            s.label
+      <!-- Pages, not sections of home; CV carries its PDF download like a letter after the word -->
+      <nav v-if="view === 'human'" class="toc" aria-label="Site">
+        <template v-for="link in nav" :key="link.href">
+          <span v-if="link.href === routes.cv" class="cv">
+            <router-link :to="link.href" :class="{ on: navOn(link.href, route.path) }" :aria-current="navOn(link.href, route.path) ? 'page' : undefined">{{
+              link.label
+            }}</router-link>
+            <a :href="files.cvPdf" class="dl" download aria-label="Download CV as PDF" title="Download PDF"><icon-download /></a>
+          </span>
+          <router-link v-else :to="link.href" :class="{ on: navOn(link.href, route.path) }" :aria-current="navOn(link.href, route.path) ? 'page' : undefined">{{
+            link.label
           }}</router-link>
         </template>
       </nav>
@@ -72,33 +72,29 @@
         </template>
       </nav>
 
+      <!-- Last, as wide screens show it (so the tab order matches); phones show it above the nav (order, below), on home only -->
       <div class="icons">
         <a v-for="icon in icons" :key="icon.network" :href="icon.url" :aria-label="icon.network" :title="icon.network"><component :is="icon.component" /></a>
-      </div>
-
-      <!-- Human / agent view: the agent view shows the files agents receive (AgentView.vue). Kept in localStorage. -->
-      <div class="view" role="group" aria-label="Who is reading">
-        <button type="button" :aria-pressed="view === 'human'" @click="view = 'human'">human</button>
-        <span aria-hidden="true">/</span>
-        <button type="button" :aria-pressed="view === 'agent'" @click="view = 'agent'">agent</button>
+        <!-- The theme wheel's trigger, last in the row; it opens the wheel as a popover (teleported to body) -->
+        <theme-wheel />
       </div>
     </div>
   </aside>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from "vue";
+import { computed, ref, watch, type Component } from "vue";
 import { useRoute } from "vue-router";
 import IconTerminal from "@/components/icons/IconTerminal.vue";
 import IconDownload from "@/components/icons/IconDownload.vue";
 import IconGitHub from "@/components/icons/IconGitHub.vue";
 import IconLinkedIn from "@/components/icons/IconLinkedIn.vue";
-import { useScrollSpy } from "@/composables/useScrollSpy";
+import ThemeWheel from "@/components/ThemeWheel.vue";
 import { useView } from "@/composables/useView";
 import { nodeName } from "@/site/shell";
 import { siteTree, type SiteFile, type SiteNode } from "@/site/tree";
 import { homeModel } from "@/site/models";
-import { files, routes, sectionForRoute, sectionRoute, sections } from "@/site/paths";
+import { files, nav, navOn, routes } from "@/site/paths";
 
 defineProps<{ terminalOpen: boolean }>();
 const emit = defineEmits<{ "toggle-terminal": [] }>();
@@ -151,20 +147,6 @@ const fileEntries = computed<FileEntry[]>(() => {
 // The layout returns focus here when the terminal closes.
 const terminalIcon = ref<HTMLButtonElement>();
 defineExpose({ focusTerminalIcon: () => terminalIcon.value?.focus() });
-
-// The index follows the scroll on the home page; elsewhere it marks the page's folder.
-const spy = useScrollSpy();
-const activeId = computed(() => (isHome.value ? spy.active.value : (sectionForRoute(route.path)?.id ?? null)));
-
-const syncSpy = async () => {
-  if (!isHome.value) return spy.stop();
-  await nextTick();
-  spy.start(sections.map((s) => s.id));
-};
-
-onMounted(syncSpy);
-watch(() => route.path, syncSpy);
-onBeforeUnmount(spy.stop);
 </script>
 
 <style scoped>
@@ -200,15 +182,45 @@ onBeforeUnmount(spy.stop);
   text-decoration: none;
 }
 .role,
-.blurb,
-.looking {
+.tagline {
   color: var(--mute);
 }
 .blurb {
   margin-top: 16px;
 }
-.looking {
-  margin-top: 12px;
+.tagline {
+  margin-top: 8px;
+}
+
+/* Who is reading: a quiet label under the role, the first thing a reader (or an agent) meets */
+.view {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mute);
+  font: 12px/1.5 var(--font-mono);
+}
+.view button {
+  all: unset;
+  cursor: pointer;
+  padding: 2px 0;
+  color: var(--mute);
+  transition: color 0.2s;
+}
+.view button:hover {
+  color: var(--ink);
+}
+.view button[aria-pressed="true"] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent);
+}
+.view button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 /* Terminal icon with a blinking cursor */
@@ -222,7 +234,7 @@ onBeforeUnmount(spy.stop);
   padding: 0;
   border: 0;
   background: none;
-  color: var(--mute);
+  color: var(--accent);
   border-radius: 6px;
   transition:
     color 0.2s,
@@ -251,40 +263,7 @@ onBeforeUnmount(spy.stop);
   }
 }
 
-/* CV link and its download icon */
-.cvl {
-  margin-top: 24px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.cvv {
-  color: var(--ink);
-  font-weight: 500;
-}
-.dl {
-  display: inline-flex;
-  width: 28px;
-  height: 28px;
-  align-items: center;
-  justify-content: center;
-  color: var(--mute);
-  border-radius: 6px;
-  text-decoration: none;
-  transition:
-    color 0.2s,
-    background 0.2s;
-}
-.dl:hover {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-}
-.dl :deep(svg) {
-  width: 15px;
-  height: 15px;
-}
-
-/* Section index */
+/* The nav */
 .toc {
   margin-top: 32px;
   display: flex;
@@ -297,18 +276,7 @@ onBeforeUnmount(spy.stop);
   display: flex;
   align-items: center;
   width: max-content;
-}
-.toc a::before {
-  content: "";
-  width: 0;
-  height: 1px;
-  background: currentColor;
-  transition:
-    width 0.25s,
-    margin 0.25s;
-}
-.toc a.on {
-  color: var(--ink);
+  transition: color 0.2s;
 }
 /* Hover only where there's a pointer, so a tapped link doesn't look active on phones */
 @media (hover: hover) {
@@ -316,12 +284,40 @@ onBeforeUnmount(spy.stop);
     color: var(--ink);
   }
 }
-.toc a.on::before {
-  width: 14px;
-  margin-right: 10px;
+.toc a.on {
+  color: var(--accent);
+  font-weight: 500;
 }
 
-/* The agent view's file tree. Rows are tighter than the section index so the largest open folder
+/* The download glyph as a letter after "CV": exactly cap height (10.75px at 14.5px Inter), its bar on the text baseline
+   (flex baseline alignment puts the box bottom there; the round cap reaches the box edge), a stroke as heavy as the
+   letters' stems, a word space and a bit after. No box; hover is colour only. */
+.cv {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+/* A .toc link otherwise (colour, hover) */
+.toc .cv .dl {
+  width: 10.75px;
+  height: 10.75px;
+  justify-content: center;
+  flex: none;
+  position: relative;
+  top: 0.5px;
+}
+.toc .cv .dl :deep(svg) {
+  width: 10.75px;
+  height: 10.75px;
+  display: block;
+}
+.toc .cv .dl:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* The agent view's file tree. Rows are tighter than the nav so the largest open folder
    (projects/) fits a 900px-high window; on shorter windows the tree scrolls on its own. */
 .toc.files {
   margin-top: 24px;
@@ -377,7 +373,7 @@ onBeforeUnmount(spy.stop);
   padding-left: 2ch;
 }
 
-/* Profile icons */
+/* Profile icons (and the theme wheel's trigger) */
 .icons {
   margin-top: 20px;
   display: flex;
@@ -398,38 +394,9 @@ onBeforeUnmount(spy.stop);
 .icons a:hover {
   color: var(--ink);
 }
-.icons :deep(svg) {
+.icons a :deep(svg) {
   width: 17px;
   height: 17px;
-}
-
-/* Human / agent toggle */
-.view {
-  margin-top: 28px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--mute);
-  font-size: 13px;
-}
-.view button {
-  all: unset;
-  cursor: pointer;
-  padding: 4px 2px;
-  color: var(--mute);
-  transition: color 0.2s;
-}
-.view button:hover,
-.view button[aria-pressed="true"] {
-  color: var(--ink);
-}
-.view button[aria-pressed="true"] {
-  font-weight: 500;
-}
-.view button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 3px;
 }
 
 /* One purposeful motion: the sidebar rises in on first load */
@@ -470,81 +437,71 @@ onBeforeUnmount(spy.stop);
   }
 }
 
-/* Below 900px the sidebar is the page header: its children join the page's single column, so the
-   index can stick to the top of the viewport for the whole page as a row of links. */
+/* Below 900px the sidebar is the page header: its children join the page's single column, so the nav can
+   stick to the top of the viewport for the whole page as a row of links, bleeding to the viewport's edges. */
 @media (max-width: 900px) {
   .side,
   .pin {
     display: contents;
   }
   .who {
-    padding-top: 56px;
+    padding-top: 32px;
   }
+  /* The icons come last in the DOM (wide screens' order, and tab order); here they sit above the nav. Order 1
+     moves the nav, and the page after it (SiteLayout.vue gives .main order 1 too), below them. */
   .toc {
+    order: 1;
     position: sticky;
     top: 0;
     z-index: 5;
     flex-direction: row;
-    gap: 18px;
+    /* 18px, tightening below ~370px so all five links (about 244px of text) fit the column down to 320px */
+    gap: clamp(6px, calc((100vw - 296px) / 4), 18px);
     overflow-x: auto;
     scrollbar-width: none;
-    margin: 32px calc(-1 * max(5vw, 24px)) 0;
-    padding: 10px max(5vw, 24px);
+    /* !important: over .toc.files and the column's own margins, as on home */
+    margin: 16px calc(50% - 50vw) 0 !important;
+    padding: 10px calc(50vw - 50%);
     background: color-mix(in srgb, var(--bg) 90%, transparent);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--rule));
   }
   .toc a {
     flex: none;
-  }
-  .toc a.on::before {
-    display: none;
   }
   .files .dir,
   .files .sub {
     flex: none;
     padding-left: 0;
   }
-  .view {
-    margin-top: 12px;
-  }
-  .cvl {
-    margin-top: 16px;
-  }
   .icons {
-    margin-top: 12px;
+    margin-top: 16px;
   }
 }
 
-/* Below 900px on every page but home: a compact header, one quiet row (the name with the terminal icon, then
-   the view toggle), so the page starts near the top. The rest of the sidebar is home's. */
+/* Below 900px on every page but home: one row (the name with the terminal icon, then the view toggle), then the
+   same sticky nav as home, so Home is always one tap away. The role, blurb, tagline and icons are home's. */
 @media screen and (max-width: 900px) {
-  .side.inner {
-    display: block;
-  }
-  .inner .pin {
+  .inner .who {
+    padding-top: 20px;
     display: flex;
-    flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 4px 16px;
-    padding: 20px 0 0;
-  }
-  .inner .who {
-    padding-top: 0;
   }
   .inner .role,
   .inner .blurb,
-  .inner .looking,
-  .inner .cvl,
-  .inner .toc,
+  .inner .tagline,
   .inner .icons {
     display: none;
   }
   .inner .view {
     margin-top: 0;
+  }
+  .inner .toc {
+    margin-top: 12px !important;
   }
 }
 

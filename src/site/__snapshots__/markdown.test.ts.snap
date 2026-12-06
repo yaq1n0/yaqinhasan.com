@@ -20,13 +20,14 @@ exports[`Markdown snapshots > experienceMd (role) 1`] = `
 "---
 company: "PortSwigger"
 role: "Product Engineer"
+product: "Burp AT & Burp Suite"
 dates: "June 2026 – now"
-summary: "Building AI agent features people can trust, and measuring whether each one works."
+summary: "Building safe agentic AI for pentesting and AppSec that people can trust."
 ---
 
 # Product Engineer, PortSwigger
 
-Building AI agent features people can trust, and measuring whether each one works.
+Building safe agentic AI for pentesting and AppSec that people can trust.
 
 - Reduced approval fatigue without compromising safety for users of Burp AT, the AI pentesting agent in Burp Suite, by owning Smart approvals. Scoped from customer feedback alongside PortSwigger Research, built as a launch feature for Black Hat USA and led further continuous iteration.
 - Improved accuracy of Smart approvals while cutting cost and latency by designing and implementing a tiered classifier (architecture, prompts, model choice, risk policy) that weighs action risk, user intent and approval precedent, tuned against custom evals of false allows vs false escalations.
@@ -39,13 +40,13 @@ Building AI agent features people can trust, and measuring whether each one work
 exports[`Markdown snapshots > llmsTxt 1`] = `
 "# Yaqin Hasan
 
-> Yaqin Hasan, Product Engineer at PortSwigger, London, UK. I solve complex problems pragmatically. Pull requests on weekdays, personal records on weekends.
+> Yaqin Hasan, Product Engineer, London, UK. Deliver value, delight users, ship fast and iterate. Pull requests on weekdays, personal records on weekends.
 
 Each experience, project and post page has a Markdown version at its path with .md appended. The CV is JSON Resume at /cv.json.
 
-I'm a product engineer in London. I like owning a product feature from the first question to the last measurement: what should we build, did it work, what next.
+I'm a Product Engineer in London.
 
-Right now that's at PortSwigger, making its AI agent safer to hand control to. Outside work I lift, and occasionally write code about lifting.
+I build AI agents that people can trust, with guardrails that keep actions safe, analytics that drive product decisions and evals that prove improvement.
 
 ## Links
 
@@ -56,8 +57,8 @@ Right now that's at PortSwigger, making its AI agent safer to hand control to. O
 
 ## Experience
 
-- [Product Engineer, PortSwigger](https://yaqinhasan.com/experience/portswigger.md): 2026 – now. Building AI agent features people can trust, and measuring whether each one works.
-- [Software Engineer, Cambridge Kinetics](https://yaqinhasan.com/experience/cambridge-kinetics.md): 2024 – 2026. Made customer onboarding faster, and connected the accounting tools customers already used.
+- [Product Engineer, PortSwigger](https://yaqinhasan.com/experience/portswigger.md): Burp AT & Burp Suite, Jun 2026 – now. Building safe agentic AI for pentesting and AppSec that people can trust.
+- [Software Engineer, Cambridge Kinetics](https://yaqinhasan.com/experience/cambridge-kinetics.md): Kinabase, May 2024 – Jan 2026. Streamline repeated tasks and onboarding, unify fragmented data with custom integrations.
 - [BSc Computer Science (Honours), University of Southampton](https://yaqinhasan.com/experience/university-of-southampton.md): 2020 – 2023
 
 ## Projects
@@ -74,7 +75,7 @@ Right now that's at PortSwigger, making its AI agent safer to hand control to. O
 - [TetrECS](https://yaqinhasan.com/projects/TetrECS.md): JavaFX Tetris clone with networked highscores (https://github.com/yaq1n0/TetrECS)
 - [EloSimulator](https://yaqinhasan.com/projects/EloSimulator.md): Elo (and similar) implementation and simulator (https://github.com/yaq1n0/EloSimulator)
 
-## Writing
+## Blog
 
 - [Hello World!: The first blog post](https://yaqinhasan.com/blog/hello-world.md): The first post on my blog, detailing how it's built. (2026-03-30)
 "

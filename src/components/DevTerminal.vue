@@ -69,7 +69,6 @@ import { useTui } from "@/composables/terminal/useTui";
 import IconExpand from "@/components/icons/IconExpand.vue";
 import IconCollapse from "@/components/icons/IconCollapse.vue";
 import IconClose from "@/components/icons/IconClose.vue";
-import { homeModel } from "@/site/models";
 import { promptPath } from "@/site/shell";
 import type { OutputPart } from "@/data/terminal/Command";
 
@@ -149,11 +148,8 @@ function focusFromClick(e: MouseEvent) {
   focus();
 }
 
-onMounted(() => {
-  addOutput("dim", `${new URL(homeModel().url).host} terminal. Type help for commands.`);
-  run("whoami");
-  focus();
-});
+// Opens on an empty prompt: type anything, and an unknown command points to help.
+onMounted(focus);
 
 defineExpose({ focus, run });
 </script>

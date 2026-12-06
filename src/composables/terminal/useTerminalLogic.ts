@@ -1,8 +1,7 @@
 import type { Ref } from "vue";
-import type { Command, AddOutputFn } from "@/data/terminal/Command";
+import { findCommand, type Command, type AddOutputFn } from "@/data/terminal/Command";
 
-/** Finds a command by name or alias */
-export const findCommand = (commands: Command[], name: string): Command | undefined => commands.find((cmd) => cmd.name === name || cmd.aliases?.includes(name));
+export { findCommand };
 
 export function useTerminalLogic(commands: Ref<Command[]>, addOutput: AddOutputFn) {
   function executeCommand(input: string): void {

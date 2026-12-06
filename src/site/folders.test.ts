@@ -6,7 +6,7 @@ import { describe, it, expect } from "vitest";
 import { siteFiles, siteFolders, siteTree } from "./tree";
 import { experienceModel, folderDescription, homeModel, type FolderModel } from "./models";
 import { dirPage, isRoute, longListing, nodeName } from "./shell";
-import { dirRoute, dirs, routes, sectionForRoute, sections } from "./paths";
+import { dirRoute, dirs, routes, sections } from "./paths";
 import { routes as routerRoutes } from "../router";
 
 const hrefs = (model: FolderModel): string[] => model.items.map((i) => i.href ?? "");
@@ -16,7 +16,7 @@ describe("folder nodes", () => {
     expect(siteFolders().map((d) => [d.path, d.route, d.title])).toEqual([
       ["/experience/", "/experience", "Experience"],
       ["/projects/", "/projects", "Projects"],
-      ["/blog/", "/blog", "Writing"]
+      ["/blog/", "/blog", "Blog"]
     ]);
     for (const s of sections) if ("dir" in s) expect(siteFolders().find((d) => d.path === s.dir)?.title).toBe(s.label);
   });
@@ -80,13 +80,8 @@ describe("folder routes", () => {
     expect(routerRoutes.some((r) => "redirect" in r && r.redirect)).toBe(false);
   });
 
-  it("treats folder routes as in-app pages, under their home section", () => {
-    for (const dir of siteFolders()) {
-      expect(isRoute(dir.route)).toBe(true);
-      const section = sectionForRoute(dir.route);
-      expect(section && "dir" in section && section.dir).toBe(dir.path);
-    }
-    expect(sectionForRoute(routes.cv)).toBeUndefined();
+  it("treats folder routes as in-app pages", () => {
+    for (const dir of siteFolders()) expect(isRoute(dir.route)).toBe(true);
   });
 });
 
@@ -102,7 +97,7 @@ describe("folder meta descriptions", () => {
     const text = folderDescription(dirs.projects, names);
     expect(text.length).toBeLessThanOrEqual(160);
     expect(text).toMatch(/^Projects: name0, name1, .*name\d+, …$/);
-    expect(folderDescription(dirs.blog, ["One post"])).toBe("Writing: One post");
+    expect(folderDescription(dirs.blog, ["One post"])).toBe("Blog: One post");
   });
 });
 

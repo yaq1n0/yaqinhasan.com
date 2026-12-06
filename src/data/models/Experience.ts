@@ -19,6 +19,8 @@ export type BaseExperience = {
   id: string;
   company: string;
   title: string;
+  /** The product worked on, shown beside the role ("Burp AT & Burp Suite") */
+  product?: string;
   techStack: string[];
   startDate: string;
   endDate: string;
@@ -38,6 +40,7 @@ export type FullExperience = {
   id: string;
   company: string;
   title: string;
+  product?: string;
   techStack: string[];
   startDate: string;
   endDate: string;

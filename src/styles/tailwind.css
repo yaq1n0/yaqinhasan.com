@@ -51,11 +51,11 @@
     overflow-x: clip;
   }
 
-  /* Links: ink with a hairline underline that darkens on hover (the design's quiet links) */
+  /* Links: ink with a hairline accent underline that firms up on hover. The accent carries the structure; text stays ink and mute. */
   a {
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: var(--rule);
+    text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent);
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
     transition:
@@ -63,7 +63,7 @@
       color 0.2s;
   }
   a:hover {
-    text-decoration-color: var(--ink);
+    text-decoration-color: var(--accent);
   }
   a:focus-visible,
   button:focus-visible {
@@ -258,10 +258,10 @@
 
 /* ═══════════════════════════════════════════
    MAIN COLUMN: the type every page shares (from .plan/design.html, option 5)
-   Inter at one size, ink and grey only, hairline rules.
+   Inter at one size, ink and grey, the accent on paths, links and markers; hairline rules.
    ═══════════════════════════════════════════ */
 @layer components {
-  /* Section and page headings: small and grey; a folder's heading shows its path */
+  /* Section and page headings: small and grey (the label ink); a folder's heading shows its path */
   .page-h2 {
     display: flex;
     flex-wrap: wrap;
@@ -272,16 +272,14 @@
     color: var(--mute);
     margin-bottom: 20px;
   }
+  .page-h2 > span {
+    color: var(--ink);
+  }
+  /* A folder's path, in the accent; it links to the folder's page */
   .page-path {
     font-family: var(--font-mono);
     font-size: 12px;
-  }
-  /* The path links to the folder's page */
-  a.page-path {
-    color: var(--mute);
-  }
-  a.page-path:hover {
-    color: var(--ink);
+    color: var(--accent);
   }
   .page-h1,
   .page-h3 {
@@ -297,6 +295,7 @@
     align-items: baseline;
   }
   .page-when {
+    flex: none;
     color: var(--mute);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -331,16 +330,36 @@
     overflow-wrap: anywhere;
   }
   .page-crumbs a {
-    color: var(--mute);
+    color: var(--accent);
   }
-  .page-crumbs a:hover {
-    color: var(--ink);
+
+  /* An experience heading: Company | Role | Product (ExperienceMeta.vue), the role and the product each on one line.
+     The gap after each bar is a real space at zero width: where the heading wraps, and a word break for screen readers. */
+  .exp-gap {
+    font-size: 0;
+  }
+  .exp-sep {
+    color: var(--accent);
+    padding: 0 6px;
+    font-weight: 400;
+  }
+  .exp-sub {
+    color: var(--mute);
+    font-weight: 400;
+    white-space: nowrap;
   }
 
   @media (max-width: 480px) {
     .page-row {
       flex-direction: column;
       gap: 0;
+    }
+    /* Phones: the company on its line, role | product under it */
+    .exp-meta {
+      display: block;
+    }
+    .exp-seg:first-child .exp-sep {
+      display: none;
     }
   }
 }

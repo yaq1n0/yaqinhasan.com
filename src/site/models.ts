@@ -1,13 +1,14 @@
 /**
  * View models: plain data, already in display shape, built from src/data. The Vue components
  * (human view) and the Markdown/JSON renderers (agent view, build outputs) both read these, so
- * every fact has one source. Pure and byte-stable: no Vite-only APIs, no clocks.
+ * every fact has one source. No Vite-only APIs, and one clock: a current role's "now" (buildTime, nowOr).
  * Use relative imports so tsx scripts can load this module outside Vite.
  */
 import { cvData } from "../data/cvData";
 import { profile } from "../data/profile";
 import { looking } from "../data/featureFlags";
 import { fullExperiences, cvExperiencesById } from "../data/experience/experienceHelpers";
+import { currentRoleEnds } from "../data/experience/experiences";
 import { fullProjects, CVProjects } from "../data/projects/projectHelpers";
 import { curated } from "../data/projects/curated";
 import { blogPosts, blogPostsBySlug } from "../data/blog/blogPosts";
@@ -33,6 +34,30 @@ const yearOf = (date: string): string => date.match(/\d{4}/)?.[0] ?? date;
 
 /** Years only: "2024 – 2026", "2026 – now" */
 export const yearPeriod = (start: string, end: string): string => `${yearOf(start)} – ${end === PRESENT ? "now" : yearOf(end)}`;
+
+/** A CV date with its month cut to three letters: "June 2026" → "Jun 2026", "2020" → "2020" */
+const shortDate = (date: string): string => date.replace(/^([A-Z][a-z]{2})[a-z]*\.? (\d{4})$/, "$1 $2");
+
+/** Months and years: "Jun 2026 – now", "May 2024 – Jan 2026" */
+export const monthPeriod = (start: string, end: string): string => `${shortDate(start)} – ${end === PRESENT ? "now" : shortDate(end)}`;
+
+/**
+ * A period that ends in "now", once the current role has ended: from the January after `ends` (UTC),
+ * "now" reads as that month ("Jun 2026 – now" → "Jun 2026 – Dec 2026"). Pure: the caller passes the clock.
+ */
+export const nowOr = (period: string, now: number, ends: string | null = currentRoleEnds ?? null): string => {
+  const year = Number(ends?.match(/\d{4}/)?.[0]);
+  return ends && year && now >= Date.UTC(year + 1, 0, 1) ? period.replace(/now$/, ends) : period;
+};
+
+declare const __BUILD_TIME__: number | undefined;
+
+/**
+ * When the site was built (ms). Vite defines __BUILD_TIME__ (vite.config.mjs), so the browser builds the same
+ * models the prerendered HTML came from and hydration matches; where Vite didn't compile this module (the tsx
+ * scripts that write llms.txt and the .md files right after the build, and the tests) it is the current time.
+ */
+const buildTime = (): number => (typeof __BUILD_TIME__ === "number" ? __BUILD_TIME__ : Date.now());
 
 /** Dates as written in the data: "June 2026 – now", "May 2024 – January 2026" */
 const fullPeriod = (start: string, end: string): string => `${start} – ${end === PRESENT ? "now" : end}`;
@@ -76,6 +101,9 @@ const currentExperience = (): FullExperience => {
 export type HomeExperienceItem = {
   company: string;
   role: string;
+  /** The product worked on ("Burp AT & Burp Suite"); none for education */
+  product?: string;
+  /** Roles: "Jun 2026 – now"; education: "2020 – 2023" */
   period: string;
   summary?: string;
   href: string;
@@ -101,7 +129,7 @@ export type HomeLink = { label: string; href: string };
 
 export type HomeModel = {
   name: string;
-  /** "Product Engineer at PortSwigger" */
+  /** The current job title, "Product Engineer" (the sidebar adds the city) */
   role: string;
   /** For JSON-LD: the current job title and employer */
   title: string;
@@ -113,7 +141,10 @@ export type HomeModel = {
   address: { city: string; countryCode: string };
   profiles: ProfileLink[];
   blurb: string;
+  tagline: string;
   about: string[];
+  /** Under About: what I do, in one sentence */
+  lede: string;
   /** The looking line while the `looking` flag is on, else null */
   looking: string | null;
   experience: HomeExperienceItem[];
@@ -146,7 +177,8 @@ const curatedProjects = (ids: readonly string[]): FullProject[] =>
 const experienceItem = (e: FullExperience): HomeExperienceItem => ({
   company: e.company,
   role: roleTitle(e.title),
-  period: yearPeriod(e.startDate, e.endDate),
+  product: e.product,
+  period: nowOr(monthPeriod(e.startDate, e.endDate), buildTime()),
   summary: e.summary,
   href: routes.experience(e.id)
 });
@@ -170,7 +202,7 @@ export const homeModel = (): HomeModel => {
 
   return {
     name: profile.name,
-    role: `${title} at ${current.company}`,
+    role: title,
     title,
     company: current.company,
     url: profile.url,
@@ -178,7 +210,9 @@ export const homeModel = (): HomeModel => {
     address: { city, countryCode },
     profiles: profile.profiles,
     blurb: profile.blurb,
-    about: profile.about({ title, company: current.company, city }),
+    tagline: profile.tagline,
+    about: profile.about({ title, city }),
+    lede: profile.lede,
     looking: looking ? profile.lookingLine : null,
     experience: [...fullExperiences.map(experienceItem), ...education().map(educationItem)],
     projects: {
@@ -199,8 +233,8 @@ export const homeModel = (): HomeModel => {
   };
 };
 
-/** The site's meta description: who, what and where, then the blurb. Derived, so it can't drift from the data. */
-export const siteDescription = (home: HomeModel): string => `${home.name}, ${home.role}, ${home.location}. ${home.blurb}`;
+/** The site's meta description: who, what and where, then the blurb and tagline. Derived, so it can't drift from the data. */
+export const siteDescription = (home: HomeModel): string => `${home.name}, ${home.role}, ${home.location}. ${home.blurb} ${home.tagline}`;
 
 /** ISO 3166-1 alpha-2 for a country code as written in the data: the CV says "UK", ISO says "GB". */
 const isoCountry = (code: string): string => ({ UK: "GB" })[code] ?? code;
@@ -223,7 +257,9 @@ export type RoleModel = {
   kind: "role";
   company: string;
   role: string;
-  /** "2026 – now" */
+  /** "Burp AT & Burp Suite" */
+  product?: string;
+  /** "Jun 2026 – now" */
   period: string;
   /** "June 2026 – now" */
   dates: string;
@@ -253,8 +289,9 @@ export const experienceModel = (id: string): ExperienceModel | undefined => {
       kind: "role",
       company: role.company,
       role: roleTitle(role.title),
-      period: yearPeriod(role.startDate, role.endDate),
-      dates: fullPeriod(role.startDate, role.endDate),
+      product: role.product,
+      period: nowOr(monthPeriod(role.startDate, role.endDate), buildTime()),
+      dates: nowOr(fullPeriod(role.startDate, role.endDate), buildTime()),
       summary: role.summary,
       bullets: roleBullets(role)
     };

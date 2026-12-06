@@ -5,10 +5,9 @@
     <template v-if="model.kind === 'role'">
       <header>
         <div class="page-row">
-          <h1 class="page-h1">{{ model.company }}</h1>
-          <span class="page-when">{{ model.dates }}</span>
+          <h1 class="page-h1">{{ model.company }}<experience-meta :role="model.role" :product="model.product" /></h1>
+          <span class="page-when">{{ nowOr(model.dates) }}</span>
         </div>
-        <p class="page-mute">{{ model.role }}</p>
         <p v-if="model.summary" class="page-desc">{{ model.summary }}</p>
       </header>
       <ul class="page-bullets body">
@@ -19,10 +18,9 @@
     <template v-else>
       <header>
         <div class="page-row">
-          <h1 class="page-h1">{{ model.institution }}</h1>
+          <h1 class="page-h1">{{ model.institution }}<experience-meta :role="model.degree" /></h1>
           <span class="page-when">{{ model.period }}</span>
         </div>
-        <p class="page-mute">{{ model.degree }}</p>
       </header>
       <section v-if="model.courses.length" class="body">
         <h2 class="page-h2">Courses</h2>
@@ -38,6 +36,8 @@
 import { computed } from "vue";
 import { useHead } from "@unhead/vue";
 import FileBreadcrumb from "@/components/FileBreadcrumb.vue";
+import ExperienceMeta from "@/components/lists/ExperienceMeta.vue";
+import { useNowOr } from "@/composables/useNowOr";
 import type { ExperienceModel } from "@/site/models";
 
 /** A role or education entry; the router passes its model and its file's path (siteTree) */
@@ -45,6 +45,8 @@ const props = defineProps<{ model: ExperienceModel; file: string }>();
 
 // A computed head: the router reuses this component between experience pages, so the props change in place.
 useHead(computed(() => ({ title: props.model.kind === "role" ? props.model.company : props.model.institution })));
+
+const nowOr = useNowOr();
 </script>
 
 <style scoped>

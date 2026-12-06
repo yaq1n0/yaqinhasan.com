@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterAll, beforeAll, describe, it, expect, vi } from "vitest";
 import { experienceMd, llmsTxt, postMd, projectMd } from "./markdown";
 import { experienceIds, experienceModel, homeModel, postModel, postSlugs, projectIds, projectModel, publicCv, type HomeModel } from "./models";
 import { highlight } from "./highlight";
@@ -9,6 +9,9 @@ const role = experienceIds().find((id) => experienceModel(id)?.kind === "role")!
 const education = experienceIds().find((id) => experienceModel(id)?.kind === "education")!;
 
 describe("Markdown snapshots", () => {
+  // Before the current role's end, so its "now" stays (nowOr) and the snapshots don't change with the calendar
+  beforeAll(() => vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 11, 1) }));
+  afterAll(() => vi.useRealTimers());
   it("experienceMd (role)", () => expect(experienceMd(experienceModel(role)!)).toMatchSnapshot());
   it("experienceMd (education)", () => expect(experienceMd(experienceModel(education)!)).toMatchSnapshot());
   it("projectMd", () => expect(projectMd(projectModel(projectIds()[0])!)).toMatchSnapshot());

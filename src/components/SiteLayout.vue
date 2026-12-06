@@ -23,7 +23,6 @@
       <agent-view v-if="agentShown && agentNode" :node="agentNode" />
       <div v-show="!agentShown">
         <slot />
-        <footer class="foot">{{ footer }}</footer>
       </div>
     </main>
   </div>
@@ -45,7 +44,6 @@ import { homeModel } from "@/site/models";
 import { routes } from "@/site/paths";
 
 const home = homeModel();
-const footer = `${home.name} · ${home.location}`;
 
 // Human or agent view. The stored choice is applied after mount, so hydration matches the prerendered
 // (human) HTML. A folder page shows its listing; pages without a file or folder (404) stay human.
@@ -118,7 +116,7 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
 
 <style scoped>
 /* Option 5 from .plan/design.html: a pinned 220px sidebar beside a 620px reading column;
-   below 900px the sidebar becomes the header (home: in full, its index a sticky top row; other pages: compact). */
+   below 900px the sidebar becomes the header (home: in full; other pages: compact), its nav a sticky top row. */
 .site {
   max-width: 1080px;
   margin: 0 auto;
@@ -145,21 +143,17 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
   margin-bottom: 48px;
 }
 
-.foot {
-  margin-top: 64px;
-  border-top: 1px solid var(--rule);
-  padding-top: 16px;
-  color: var(--mute);
-  font-size: 12.5px;
-}
-
+/* One column: the header and the page share one centred column, as wide as the page's text */
 @media (max-width: 900px) {
   .site {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+    max-width: calc(620px + 2 * max(5vw, 24px));
   }
   .main {
     padding-top: 40px;
+    /* After the sidebar's nav, which takes order 1 to sit below its icons (SiteSidebar.vue) */
+    order: 1;
   }
 }
 /* Below the compact header (SiteSidebar.vue): the page starts near the top. Screen only: print has no header. */
@@ -272,7 +266,7 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
       width: 16px;
       height: 14px;
     }
-    /* Room below the footer, so the button never covers the page's end */
+    /* Room below the page, so the button never covers its end */
     .tui-split .main {
       padding-bottom: 160px;
     }
@@ -296,8 +290,7 @@ const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : nul
   .tpane,
   .divider,
   .back,
-  .joke,
-  .foot {
+  .joke {
     display: none !important;
   }
 }

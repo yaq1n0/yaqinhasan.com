@@ -30,3 +30,7 @@ export type Command = {
 
 /** Prints a line (`row`: a two-column row, see OutputLine). Output is text, never HTML. */
 export type AddOutputFn = (type: Exclude<OutputLine["type"], "command">, content: string | OutputPart[], row?: boolean) => void;
+
+/** Finds a command by name or alias */
+export const findCommand = (commands: readonly Command[], name: string): Command | undefined =>
+  commands.find((cmd) => cmd.name === name || cmd.aliases?.includes(name));

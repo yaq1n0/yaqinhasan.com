@@ -43,7 +43,7 @@ export type SiteDir = {
   kind: "dir";
   /** e.g. "/experience/"; the root is "/" */
   path: string;
-  /** The folder's title, its home section's label ("Writing" for /blog/); the root has none */
+  /** The folder's title, its home section's label ("Blog" for /blog/); the root has none */
   title?: string;
   /** The folder's page ("/experience"); the root has none (its page is llms.txt's, home) */
   route?: string;
@@ -76,7 +76,7 @@ const experienceFile = (id: string): SiteFile => {
     kind: "file",
     path: files.experience(id),
     title: m.kind === "role" ? `${m.role}, ${m.company}` : `${m.degree}, ${m.institution}`,
-    description: m.kind === "role" && m.summary ? `${m.period}. ${m.summary}` : m.period,
+    description: m.kind === "role" ? [[m.product, m.period].filter(Boolean).join(", "), m.summary].filter(Boolean).join(". ") : m.period,
     route: routes.experience(id),
     model,
     content: () => experienceMd(model())

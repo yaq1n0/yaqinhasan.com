@@ -1,15 +1,22 @@
 import type { BaseExperience } from "@/data/models/Experience";
 
+/**
+ * The month the current role ends ("Dec 2026"), while it still reads "now": from the January after it,
+ * the site shows this month in place of "now" (nowOr() in src/site/models.ts). Undefined: "now" stays.
+ */
+export const currentRoleEnds: string | undefined = "Dec 2026";
+
 /** Source-of-truth experience data. Highlights carry tags (ordered by TAG_ORDER in experienceHelpers). */
 export const experiences: BaseExperience[] = [
   {
     id: "portswigger",
     company: "PortSwigger",
     title: "Product Engineer | Burp AT",
+    product: "Burp AT & Burp Suite",
     techStack: ["Java (Quarkus)", "Python (Strands)", "AWS", "Kubernetes", "PostgreSQL", "LLM Agents"],
     startDate: "June 2026",
     endDate: "Present",
-    summary: "Building AI agent features people can trust, and measuring whether each one works.",
+    summary: "Building safe agentic AI for pentesting and AppSec that people can trust.",
     highlights: [
       {
         text: "Reduced user approval friction without compromising safety by driving evals-led, end-to-end delivery of an LLM action classifier that auto-approves safe agent actions.",
@@ -33,10 +40,11 @@ export const experiences: BaseExperience[] = [
     id: "cambridge-kinetics",
     company: "Cambridge Kinetics",
     title: "Software Engineer (Full Stack)",
+    product: "Kinabase",
     techStack: ["C# .NET", "TypeScript", "Azure", "MongoDB", "Vue", "GraphQL"],
     startDate: "May 2024",
     endDate: "January 2026",
-    summary: "Made customer onboarding faster, and connected the accounting tools customers already used.",
+    summary: "Streamline repeated tasks and onboarding, unify fragmented data with custom integrations.",
     highlights: [
       {
         text: "Reduced customer onboarding configuration from hours to seconds by leading end-to-end delivery of LLM-powered workflow automation, owning requirements scoping, system architecture and team coordination.",

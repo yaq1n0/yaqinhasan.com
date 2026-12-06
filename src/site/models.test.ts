@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { cvJson, homeModel, isUsableDescription, publicCv, roleTitle, routes, yearPeriod } from "./models";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { cvJson, experienceModel, homeModel, isUsableDescription, monthPeriod, nowOr, publicCv, roleTitle, routes, yearPeriod } from "./models";
 import { fullExperiences } from "@/data/experience/experienceHelpers";
 import { curated } from "@/data/projects/curated";
 import { projectOverrides } from "@/data/projects/projectOverrides";
@@ -15,7 +15,7 @@ describe("role derivation", () => {
   });
 
   it("derives the home role from the current experience", () => {
-    expect(homeModel().role).toBe("Product Engineer at PortSwigger");
+    expect(homeModel().role).toBe("Product Engineer");
     expect(homeModel().title).toBe("Product Engineer");
     expect(homeModel().company).toBe("PortSwigger");
   });
@@ -24,6 +24,44 @@ describe("role derivation", () => {
     expect(yearPeriod("June 2026", "Present")).toBe("2026 – now");
     expect(yearPeriod("May 2024", "January 2026")).toBe("2024 – 2026");
     expect(yearPeriod("2020", "2023")).toBe("2020 – 2023");
+  });
+
+  it("formats role periods as short months", () => {
+    expect(monthPeriod("June 2026", "Present")).toBe("Jun 2026 – now");
+    expect(monthPeriod("May 2024", "January 2026")).toBe("May 2024 – Jan 2026");
+    expect(monthPeriod("September 2019", "2020")).toBe("Sep 2019 – 2020");
+  });
+
+  it("reads 'now' as the role's last month from the January after it", () => {
+    const end = "Dec 2026";
+    expect(nowOr("Jun 2026 – now", Date.UTC(2026, 11, 31, 23, 59), end)).toBe("Jun 2026 – now");
+    expect(nowOr("Jun 2026 – now", Date.UTC(2027, 0, 1), end)).toBe("Jun 2026 – Dec 2026");
+    expect(nowOr("June 2026 – now", Date.UTC(2030, 5, 1), end)).toBe("June 2026 – Dec 2026");
+    expect(nowOr("2020 – 2023", Date.UTC(2030, 5, 1), end)).toBe("2020 – 2023");
+    expect(nowOr("Jun 2026 – now", Date.UTC(2030, 5, 1), null)).toBe("Jun 2026 – now");
+  });
+
+  describe("the models' 'now', read off the clock they're built at", () => {
+    afterEach(() => vi.useRealTimers());
+    const shown = () => {
+      const role = experienceModel("portswigger");
+      return [homeModel().experience.find((e) => e.href.endsWith("/portswigger"))?.period, role?.kind === "role" ? [role.period, role.dates] : []];
+    };
+
+    it("keeps 'now' up to the end of the role's year", () => {
+      vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 11, 31, 23, 59) });
+      expect(shown()).toEqual(["Jun 2026 – now", ["Jun 2026 – now", "June 2026 – now"]]);
+    });
+
+    it("shows the role's last month from the January after", () => {
+      vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2027, 0, 1) });
+      expect(shown()).toEqual(["Jun 2026 – Dec 2026", ["Jun 2026 – Dec 2026", "June 2026 – Dec 2026"]]);
+    });
+  });
+
+  it("gives each role its product", () => {
+    const roles = homeModel().experience.filter((e) => e.href.includes("portswigger") || e.href.includes("cambridge-kinetics"));
+    expect(roles.map((r) => r.product)).toEqual(["Burp AT & Burp Suite", "Kinabase"]);
   });
 });
 
@@ -77,6 +115,8 @@ describe("publicCv", () => {
     const json = JSON.stringify(cvJson());
     expect(json).not.toContain(profile.lookingLine);
     expect(json).not.toContain(profile.blurb);
+    expect(json).not.toContain(profile.tagline);
+    expect(json).not.toContain(profile.lede);
     for (const p of homeModel().about) expect(json).not.toContain(p);
   });
 });
@@ -100,25 +140,26 @@ describe("home model copy", () => {
     expect(isUsableDescription(summary)).toBe(true);
   });
 
-  it("has a blurb and About text", () => {
+  it("has a blurb, tagline, About text and a lede", () => {
     expect(home.blurb.trim()).not.toBe("");
+    expect(home.tagline.trim()).not.toBe("");
+    expect(home.lede.trim()).not.toBe("");
     expect(home.about.length).toBeGreaterThan(0);
     for (const p of home.about) expect(p.trim()).not.toBe("");
   });
 
   it("About takes its facts from the data, not retyped", () => {
     const about = home.about.join("\n");
-    expect(about).toContain(home.company);
     expect(about).toContain(profile.location.city);
-    expect(about).toContain(home.title.toLowerCase());
+    expect(about).toContain(home.title);
     expect(about).not.toMatch(/\$\{|undefined/);
   });
 
-  it("About writes job titles as prose, keeping acronyms and the right article", () => {
-    const about = (title: string) => profile.about({ title, company: "Acme", city: "Leeds" })[0];
-    expect(about("Product Engineer")).toContain("I'm a product engineer in Leeds.");
-    expect(about("AI Engineer")).toContain("I'm an AI engineer in Leeds.");
-    expect(about("Engineer")).toContain("I'm an engineer in Leeds.");
+  it("About writes the job title as titled, with the right article", () => {
+    const about = (title: string) => profile.about({ title, city: "Leeds" })[0];
+    expect(about("Product Engineer")).toContain("I'm a Product Engineer in Leeds.");
+    expect(about("AI Engineer")).toContain("I'm an AI Engineer in Leeds.");
+    expect(about("Engineer")).toContain("I'm an Engineer in Leeds.");
   });
 
   it("exposes display fields only", () => {

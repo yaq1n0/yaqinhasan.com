@@ -46,19 +46,16 @@ export const routes = {
   post: (slug: string) => `${dirs.blog}${slug}`
 } as const;
 
-/** The home page's sections, in order: the sidebar index and the home page read this; a folder's title is its section's label. */
+/** The home page's sections, in order (HomePage.vue); a folder's title, and its nav link, are its section's label. */
 export const sections = [
   { id: "about", label: "About" },
   { id: "experience", label: "Experience", dir: dirs.experience },
   { id: "projects", label: "Projects", dir: dirs.projects },
-  { id: "writing", label: "Writing", dir: dirs.blog }
+  { id: "writing", label: "Blog", dir: dirs.blog }
 ] as const;
 
 export type Section = (typeof sections)[number];
 export type SectionId = Section["id"];
-
-/** A home section's URL, e.g. "/#projects" */
-export const sectionRoute = (id: SectionId): string => `${routes.home}#${id}`;
 
 /** A folder as shown to people: "/experience/" → "~/experience/" */
 export const displayPath = (path: string): string => `~${path}`;
@@ -66,9 +63,18 @@ export const displayPath = (path: string): string => `~${path}`;
 /** A folder's page ("/projects/" → "/projects"); the root's page is home */
 export const dirRoute = (dir: string): string => (dir === dirs.root ? routes.home : dir.replace(/\/$/, ""));
 
-/** The section that holds a page's folder ("/projects/opl-py" → projects, and the folder's own page "/projects"), if any */
-export const sectionForRoute = (route: string): Section | undefined =>
-  sections.find((s) => "dir" in s && (route.startsWith(s.dir) || route === dirRoute(s.dir)));
-
-/** A folder's title, its home section's label ("/blog/" → "Writing"), if it has one */
+/** A folder's title, its home section's label ("/blog/" → "Blog"), if it has one */
 export const dirTitle = (dir: string): string | undefined => sections.find((s) => "dir" in s && s.dir === dir)?.label;
+
+/** The sidebar's nav: pages, not sections of home (the CV link gets its download icon beside it) */
+export const nav = [
+  { label: "Home", href: routes.home },
+  ...sections.flatMap((s) => ("dir" in s ? [{ label: s.label, href: dirRoute(s.dir) }] : [])),
+  { label: "CV", href: routes.cv }
+];
+
+/** Whether a nav link is the current page's: home only on "/", a folder on itself and its files */
+export const navOn = (href: string, path: string): boolean => {
+  const p = (path.length > 1 ? path.replace(/\/+$/, "") : path).toLowerCase();
+  return href === routes.home ? p === routes.home : p === href || p.startsWith(`${href}/`);
+};
