@@ -39,3 +39,10 @@ jobs:
 
       - name: Check Formatting
         run: npm run prettier
+
+      - name: Build
+        run: npm run build
+
+      # The build regenerates committed files (prebuild: gen:blog); they must match what's committed.
+      - name: Check generated files are committed
+        run: git diff --exit-code
