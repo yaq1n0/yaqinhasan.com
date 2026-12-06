@@ -6,7 +6,7 @@ import type { BaseExperience } from "@/data/types/Experience";
  */
 export const currentRoleEnds: string | undefined = "Dec 2026";
 
-/** Source-of-truth experience data. Highlights carry tags (ordered by TAG_ORDER in resolve.ts). */
+/** Source-of-truth experience data. Highlights carry tags, kept as data: the site doesn't show them. */
 export const experiences: BaseExperience[] = [
   {
     id: "portswigger",

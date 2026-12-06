@@ -20,7 +20,7 @@ export type CVProject = NonNullable<CV["projects"]>[number];
 export type FullProjectCategory = "Desktop" | "Web" | "Package" | "Academic" | "Other" | "Joke";
 export type FullProjectStatus = "Complete" | "In Progress" | "Archived";
 
-/** Resolved project for the Projects page (after merging githubProjects.ts and siteOverrides.ts) */
+/** Resolved project for the site (after merging githubProjects.ts and siteOverrides.ts) */
 export type FullProject = {
   id: string;
   name: string; // displayName from override, or repo name

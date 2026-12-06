@@ -17,7 +17,7 @@ const normalizeEmptyArray = <T>(arr?: T[]): T[] | undefined => (arr && arr.lengt
 const virtualProjectIds = new Set(["opensona", "ClassiForge", "voidapply.com", "DownloadBetterGPU"]);
 const isVirtualProject = (id: string) => virtualProjectIds.has(id);
 
-/** Resolve a project for the Projects page */
+/** Resolve a project for the site */
 const resolveFullProject = (id: string): FullProject | undefined => {
   const gh = findMatchedRepo(id);
   if (!gh && !isVirtualProject(id)) {
