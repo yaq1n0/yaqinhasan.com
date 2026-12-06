@@ -13,14 +13,17 @@
 
 ---
 
-## CV JSON Generation Scripts
+## Build and Data Scripts
 
-| File Name                 | `npm run` command   | Function                                                                                                                                                                                                                                                                                            |
-| ------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sync-github-projects.ts` | `sync:github`       | Pulls GitHub projects into `src/data/projects/githubProjects.ts`                                                                                                                                                                                                                                    |
-| `postbuild.ts`            | `postbuild`         | After `vite-ssg build`, writes `404.html` (the home page minus its Markdown link and JSON-LD) and every file of `siteTree()` into `dist/` at its path (`llms.txt`, `cv.json`, experience/projects/blog `.md`) and removes `dist/.vite/`. Fails if a file without a generator (`cv.pdf`) is missing. |
-| `render-cv.ts`            | `render:cv`         | Navigates to `.../cv` and renders the **public, scrubbed** `public/cv.pdf` using Playwright                                                                                                                                                                                                         |
-| `render-cv.ts`            | `render:cv:contact` | Same, but renders a **private** `cv-private.pdf` (gitignored) **with contact info** from `.env.local`                                                                                                                                                                                               |
+| File Name                 | `npm run` command   | Function                                                                                                                                                                                                                                                                                                                             |
+| ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `build-blog.ts`           | `gen:blog`          | Validates each `content/blog/*.md` post's frontmatter (`BlogFrontmatterSchema`), renders it with shiki highlighting and writes `src/data/blog/blogPosts.ts` (generated; drafts are skipped unless `--include-drafts`). Runs automatically via `prebuild`                                                                             |
+| `watch-blog.ts`           | `gen:blog:watch`    | Re-runs `gen:blog` whenever a file in `content/blog/` changes                                                                                                                                                                                                                                                                        |
+| `sync-github-projects.ts` | `sync:github`       | Pulls GitHub projects into `src/data/projects/githubProjects.ts` (generated)                                                                                                                                                                                                                                                         |
+| `postbuild.ts`            | `postbuild`         | After `vite-ssg build`, writes `404.html` (the home page minus its Markdown link and JSON-LD) and every file of `siteTree()` into `dist/` at its path (`llms.txt`, `cv.json`, experience/projects/blog `.md`) and removes `dist/.vite/`. Fails if a file without a generator (`cv.pdf`) is missing. Runs automatically after `build` |
+| `render-cv.ts`            | `render:cv`         | Navigates to `.../cv` and renders the **public, scrubbed** `public/cv.pdf` using Playwright                                                                                                                                                                                                                                          |
+| `render-cv.ts`            | `render:cv:contact` | Same, but renders a **private** `cv-private.pdf` (gitignored) **with contact info** from `.env.local`                                                                                                                                                                                                                                |
+| -                         | `setup:playwright`  | Installs the Chromium that `render:cv` drives                                                                                                                                                                                                                                                                                        |
 
 ### Contact info gating (email and phone)
 
@@ -38,7 +41,9 @@ consumer omits them (web `/cv`, `cv.json`, `cv.pdf`). Nothing else shows them: t
 which has no contact details.
 
 The CV (web `/cv` and both PDFs) also shows email, phone and location only while the
-`looking` flag in `src/data/featureFlags.ts` is on.
+`looking` flag in `src/data/featureFlags.ts` is on. Both gates apply in one place,
+`cvPageModel()` in `src/site/models/cv.ts`: it puts contact details in the page's `details`
+and passes the page `publicCv(cvData)`, so `CvDocument.vue` never reads `cvData` or the flag.
 
 Set the real values in a **gitignored `.env.local`** (see `.env.example`):
 
@@ -51,7 +56,7 @@ VITE_CV_PHONE=00000 000000
 | ---------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------- |
 | `npm run render:cv:contact` → `cv-private.pdf` | ✅ yes              | reads `.env.local`; output is gitignored — this is the copy you send to recruiters            |
 | `npm run render:cv` → `public/cv.pdf`          | ❌ no               | forces an empty `envDir`, so `.env.local` is ignored and the committed PDF is always scrubbed |
-| Agent files (`postbuild`) and the agent view   | ❌ no               | `cvJson()` takes `publicCv(...)`; the files are written by tsx, where env is unset            |
+| Agent files (`postbuild`) and the agent view   | ❌ no               | `cvJson()` is `publicCv(cvData)`; the files are written by tsx, where env is unset            |
 | Deployed site (Workers Builds `npm run build`) | ❌ no               | the Cloudflare build has no `.env.local` / env vars                                           |
 | Deployed site **opted in**                     | ✅ yes              | only if `VITE_CV_EMAIL` / `VITE_CV_PHONE` are explicitly added as Workers Builds build vars   |
 
@@ -60,7 +65,7 @@ VITE_CV_PHONE=00000 000000
 > `wrangler deploy` (or publish a locally built `dist/`) from a local checkout — a local build
 > reads `.env.local` and bakes contact info into the prerendered `/cv` HTML.
 
-### CV JSON Pipeline
+### CV and agent files pipeline
 
 ```mermaid
 flowchart TD
@@ -72,22 +77,28 @@ flowchart TD
     profile["src/data/profile.ts\n(name, url, location, profiles)"]
     cvData["src/data/cvData.ts\n(manually maintained)"]
     resolveProjects["src/data/projects/resolve.ts"]
-    models["src/site/models.ts\ncvJson() = publicCv(cvData + CVProjects)"]
-    pages["src/pages/HomePage.vue, ProjectPage.vue\n(via homeModel, projectModel)"]
-    genJson["npm run gen:cv-json\nscripts/generate-cv-json.ts\n(also runs automatically via prebuild)"]
-    cvJson[("public/cv.json\n(auto-generated, scrubbed)")]
+    experience["src/data/experience/resolve.ts\n(experiences + siteOverrides + cvOverrides)"]
+    models["src/site/models/\ncvJson() = publicCv(cvData)"]
+    tree["src/site/tree.ts\nsiteTree(): /cv.json, /llms.txt, .md files"]
+    pages["src/router.ts → src/pages/*.vue\n(each file's model as props.model)"]
+    postbuild["npm run build → postbuild\nscripts/postbuild.ts"]
+    distFiles[("dist/cv.json, dist/llms.txt, dist/**/*.md\n(scrubbed)")]
+    dev["npm run dev\nvite.config.mjs middleware"]
 
     GH --> sync --> ghProjects
     ghProjects --> resolveProjects
     projOverrides --> resolveProjects
-    models --> pages
-
     cvOverrides --> resolveProjects
     profile --> cvData
+    resolveProjects --> cvData
     resolveProjects --> models
+    experience --> cvData
+    experience --> models
     cvData --> models
-    models --> genJson
-    genJson --> cvJson
+    models --> tree
+    tree --> pages
+    tree --> postbuild --> distFiles
+    tree --> dev
 ```
 
 ## CV Schema Generation Scripts

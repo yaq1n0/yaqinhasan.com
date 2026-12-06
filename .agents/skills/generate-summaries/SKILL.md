@@ -10,7 +10,7 @@ in review. It never overwrites a value that is already there, even a weak one.
 
 ## 1. Find what is missing
 
-The rule for "usable" lives in one place, `isUsableDescription` in `src/site/models.ts`
+The rule for "usable" lives in one place, `isUsableDescription` in `src/site/models/format.ts`
 (non-empty, trimmed, at most 120 characters, not all caps). Don't re-implement it; run this from the
 repo root:
 

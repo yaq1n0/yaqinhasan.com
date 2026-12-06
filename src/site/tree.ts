@@ -137,7 +137,7 @@ export const siteFolders = (): (SiteDir & { route: string })[] => walkTree().fil
 /**
  * The file the tree generates at a URL path ("/projects/opl-py.md"), as served: its media type and
  * contents. Undefined for anything else, cv.pdf included (a static file in public/). The build writes
- * these files (scripts/generate-agent-files.ts); the dev server serves them from here (vite.config.mjs).
+ * these files (scripts/postbuild.ts); the dev server serves them from here (vite.config.mjs).
  */
 export const generatedFile = (path: string): { type: string; body: string } | undefined => {
   const file = siteFiles().find((f) => f.path === path);

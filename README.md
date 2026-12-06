@@ -15,8 +15,9 @@ npm ci
 ### Package.json scripts
 
 ```bash
-# Build
+# Build (prebuild: gen:blog; postbuild: 404.html and the agent files)
 npm run build
+npm run preview
 
 # Run dev server
 npm run dev
@@ -27,13 +28,67 @@ npm run test:watch
 npm run test:coverage
 
 # Code quality
+npm run type-check
 npm run lint
 npm run lint:fix
+npm run validate:contrast
 
 # Formatting
 npm run prettier
 npm run prettier:fix
 
+# Content and data (see scripts/SCRIPTS.md)
+npm run gen:blog
+npm run gen:blog:watch
+npm run sync:github
+npm run gen:cv-schema
+npm run audit:projects
+npm run setup:playwright
+npm run render:cv
+npm run render:cv:contact
+```
+
+## Architecture
+
+Data flows one way: **data → view models → site tree → pages, agent files and terminal**.
+
+- **Data** (`src/data`, `content/blog`): CV, experience, projects, profile and all copy. Two files are generated and
+  never hand-edited: `blog/blogPosts.ts` (`gen:blog`, from `content/blog/*.md`) and `projects/githubProjects.ts`
+  (`sync:github`). Types live in `src/data/types`.
+- **View models** (`src/site/models/`): pure functions that turn the data into display-ready shapes (`homeModel()`,
+  `experienceModel()`, `cvPageModel()`, `cvJson()` …). The CV's contact gate lives here and only here.
+- **Site tree** (`src/site/tree.ts`, paths in `src/site/paths.ts`): every file and folder the site serves, each with
+  its model and, for agent files, its content (`src/site/markdown.ts`). The router (`src/router.ts`), the prerendered
+  routes, the agent view, the terminal's file system and the build's outputs all walk this one tree.
+- **Pages and components** (`src/pages`, `src/components`): Vue SFCs that render the model the router hands them as
+  `props.model`. `SiteLayout.vue` is the shell (sidebar, page, terminal pane); no copy lives in templates.
+- **Theme** (`src/theme`): palettes, token derivation (`deriveBold()`), colour and contrast maths, and the visitor's
+  choice (`state.ts`); `useTheme()` applies it, `ThemeWheel.vue` and the `theme` command change it.
+- **Terminal** (`src/terminal`): TUI mode (`tui.ts`, `useTui.ts`), the shell (`useTerminal.ts`), Tab completion and
+  the commands (`commands/`); file commands go through `src/site/shell.ts` over the site tree.
+- **Agent files**: `/llms.txt`, `/cv.json` and the `.md` files come from the same models, rendered by
+  `src/site/markdown.ts`; the agent view shows them in the page, the dev server serves them, and `postbuild` writes
+  them into `dist/`.
+- **Build**: `prebuild` regenerates the blog data, `vite-ssg build` prerenders every route in the tree, and
+  `postbuild` (`scripts/postbuild.ts`) writes `404.html` and the agent files.
+
+## Project structure
+
+```text
+content/blog/          Blog posts (Markdown + frontmatter) and their images
+public/                Static files copied as is (cv.pdf, icons)
+scripts/               Build and maintenance scripts (see scripts/SCRIPTS.md); lib/ holds shared helpers
+src/
+  main.ts, App.vue     vite-ssg entry and root component (head tags, view)
+  router.ts            Routes generated from the site tree
+  components/          Layout, sidebar, terminal pane, theme wheel, agent view; lists/ and icons/
+  composables/         Shared client state: useView (human/agent), useDevMode, useNowOr
+  data/                Content: cvData, profile, experience/, projects/, blog/, copy/, types/
+  pages/               One component per page kind (home, CV, experience, project, post, folder, 404)
+  site/                models/, tree, paths, markdown (agent files), shell (terminal file system), highlight
+  styles/              Tailwind entry and the neutral theme's tokens
+  terminal/            TUI mode, the terminal composable, completion, argument parsing, commands/
+  theme/               Palettes, token derivation, colour and contrast maths, wheel geometry, useTheme
 ```
 
 ## Feature breakdown
@@ -50,7 +105,7 @@ npm run prettier:fix
   `/experience`, `/projects` and `/blog` list every file in the folder, expanded (`FolderPage.vue`); home's section
   paths (`~/projects/`) and file pages' breadcrumbs link to them. The router and the prerendered routes are generated
   from that tree.
-- Every visible string comes from `src/data` or `content/blog` through `src/site/models.ts`; a test fails if a
+- Every visible string comes from `src/data` or `content/blog` through `src/site/models/`; a test fails if a
   `.vue` template holds copy (`src/no-copy-in-templates.test.ts`).
 - `/cv` shows the CV in the site's type on screen; print CSS turns it into the classic PDF layout that `render:cv` prints.
 
@@ -69,7 +124,7 @@ npm run prettier:fix
 
 ### JSON -> Web CV
 
-- Displays cv.json dynamically using Vue.
+- `/cv` renders the CV data (`src/data/cvData.ts`) through `cvPageModel()` with `CvDocument.vue`.
 - Allows generation of cv.pdf using `render-cv.ts` (requires playwright setup with `npm run setup:playwright`):
   - `npm run render:cv` → **public, scrubbed** `public/cv.pdf` (no contact info) — this is the one that's committed and served on the site.
   - `npm run render:cv:contact` → **private** `cv-private.pdf` (gitignored) **with** contact info, for sending to recruiters / job sites.
@@ -122,10 +177,12 @@ for the full gating table and caveats.
 
 There is a barebones CI pipeline in `.github/workflows/ci.yml` which does
 
+- Type checking
 - Unit testing
 - WCAG contrast validation of every theme, in light and dark mode
 - Linting
 - Formatting
+- A build, then `git diff --exit-code`: generated files (`blogPosts.ts`) must match what's committed
 
 The build process generates a `dist/` folder with:
 

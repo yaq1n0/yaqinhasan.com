@@ -1,7 +1,7 @@
 /**
  * The agent view's renderers: pure functions from the view models to the files agents read
  * (llms.txt, experience/projects/blog .md files; cv.json is models/cv.ts's). The build writes their output
- * to dist/ (scripts/generate-agent-files.ts, via siteTree()) and the sidebar's agent toggle shows
+ * to dist/ (scripts/postbuild.ts, via siteTree()) and the sidebar's agent toggle shows
  * the same output, so what an agent fetches is exactly what the toggle shows.
  *
  * Byte-stable: no clocks, no environment. Contact details can't appear: the CV arrives through

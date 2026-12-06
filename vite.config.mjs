@@ -49,7 +49,7 @@ function agentFilesInDev() {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  // The build's date, for a current role's "now" (buildTime() in src/site/models.ts). Not under Vitest: the tests set the clock.
+  // The build's date, for a current role's "now" (buildTime() in src/site/models/format.ts). Not under Vitest: the tests set the clock.
   define: process.env.VITEST ? {} : { __BUILD_TIME__: JSON.stringify(Date.now()) },
   plugins: [
     tailwindcss(),
