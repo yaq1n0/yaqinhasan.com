@@ -18,7 +18,8 @@ import {
   projectIds,
   projectModel,
   projectsFolderModel,
-  type FolderModel
+  type FolderModel,
+  type PageModel
 } from "./models";
 import { experienceMd, llmsTxt, postMd, projectMd } from "./markdown";
 import { dirRoute, dirs, dirTitle, fileLabels, files, mediaType, routes } from "./paths";
@@ -33,8 +34,8 @@ export type SiteFile = {
   description?: string;
   /** The human page showing this file, if any */
   route?: string;
-  /** The view model behind the file and its page */
-  model?: () => unknown;
+  /** The model behind the file's page (the router's props for `route`) */
+  model?: () => PageModel;
   /** The file's contents (Markdown, JSON, text). Every file has one except cv.pdf, a binary rendered by `render:cv`. */
   content?: () => string;
 };
