@@ -39,7 +39,7 @@ const resolveFullProject = (id: string): FullProject | undefined => {
   };
 };
 
-/** All projects with category attached, in definition order (src/site/models.ts picks the curated ones for the site) */
+/** All projects with category attached, in definition order (src/site/models picks the curated ones for the site) */
 const getFullProjects = (): FullProject[] =>
   Object.keys(projectOverrides)
     .map(resolveFullProject)

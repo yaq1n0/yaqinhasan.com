@@ -1,5 +1,6 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { cvJson, experienceModel, homeModel, isUsableDescription, monthPeriod, nowOr, publicCv, roleTitle, routes, yearPeriod } from "./models";
+import { cvJson, experienceModel, homeModel, isUsableDescription, monthPeriod, nowOr, publicCv, roleTitle, yearPeriod } from "./models";
+import { routes } from "./paths";
 import { fullExperiences } from "@/data/experience/resolve";
 import { curated } from "@/data/projects/curated";
 import { projectOverrides } from "@/data/projects/siteOverrides";
