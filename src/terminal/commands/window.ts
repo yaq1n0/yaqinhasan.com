@@ -1,7 +1,7 @@
 import type { Command, AddOutputFn } from "./command";
 
-/** What the terminal's own window commands drive; the composable maps these onto TUI mode (src/terminal/tui.ts). */
-export type TuiControls = {
+/** What the terminal's own window commands drive; useTerminal maps them onto TUI mode (tui.ts). */
+export type WindowControls = {
   /** Closes the terminal (TUI mode off); focus returns to the sidebar's terminal icon */
   exit: () => void;
   /** Toggles split ↔ full screen; false if nothing changed (narrow screens are always full screen) */
@@ -9,15 +9,15 @@ export type TuiControls = {
 };
 
 /** `fullscreen` and `exit`. Esc steps out one level instead: full screen → split → closed (on small screens it closes). */
-export function createTuiCommands(addOutput: AddOutputFn, tui: TuiControls): Command[] {
+export function createWindowCommands(addOutput: AddOutputFn, controls: WindowControls): Command[] {
   return [
     {
       name: "fullscreen",
       description: "Toggle full screen (Esc steps back)",
       execute: () => {
-        if (!tui.fullscreen()) addOutput("dim", "fullscreen: small screens are always full screen");
+        if (!controls.fullscreen()) addOutput("dim", "fullscreen: small screens are always full screen");
       }
     },
-    { name: "exit", description: "Close the terminal", execute: tui.exit }
+    { name: "exit", description: "Close the terminal", execute: controls.exit }
   ];
 }

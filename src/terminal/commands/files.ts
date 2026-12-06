@@ -1,11 +1,11 @@
 import type { Ref } from "vue";
-import type { Command, AddOutputFn } from "./command";
+import { nameList, type Command, type AddOutputFn } from "./command";
 import type { SiteNode } from "@/site/tree";
 import { dirPage, listNode, longListing, lookup, nodeName, promptPath, treeLines } from "@/site/shell";
 import { completePath } from "@/terminal/complete";
 import { parseArgs } from "@/terminal/args";
 
-/** How the terminal moves the page; the composable implements these. */
+/** How the terminal moves the page; useTerminal implements these. */
 export type Navigator = {
   /** A page in the app (`open`, `cd`: shown beside the terminal, or instead of it on small screens) */
   route: (route: string) => void;
@@ -55,11 +55,7 @@ export function createFileCommands(addOutput: AddOutputFn, cwd: Readonly<Ref<str
           for (const line of longListing(node.kind === "dir" ? node.children : [node])) addOutput("output", line);
           return;
         }
-        // Entries never break inside a name; the line wraps between them.
-        addOutput(
-          "output",
-          listNode(node).flatMap((name, i) => [...(i ? ["  "] : []), { text: name, nowrap: true }])
-        );
+        addOutput("output", nameList(listNode(node)));
       }
     },
     {

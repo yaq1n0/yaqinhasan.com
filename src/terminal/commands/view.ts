@@ -1,5 +1,5 @@
 import type { Ref } from "vue";
-import { completeWord } from "@/terminal/complete";
+import { completeFirstArg } from "@/terminal/complete";
 import type { Command, AddOutputFn } from "./command";
 import type { View } from "@/composables/useView";
 
@@ -12,7 +12,7 @@ export function createViewCommands(addOutput: AddOutputFn, view: Ref<View>): Com
     {
       name: "view",
       description: "Switch view (view agent | view human)",
-      complete: (args) => (args.length === 1 ? completeWord(args[0], VIEWS) : { word: args.at(-1) ?? "", matches: [] }),
+      complete: (args) => completeFirstArg(args, VIEWS),
       execute: (args) => {
         const arg = args[0]?.toLowerCase();
         if (!arg) {
