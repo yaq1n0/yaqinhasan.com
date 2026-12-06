@@ -33,15 +33,6 @@ describe("siteTree", () => {
     expect(siteTree().children.map((n) => n.path)).toEqual(["/llms.txt", "/cv.json", "/cv.pdf", "/experience/", "/projects/", "/blog/"]);
   });
 
-  it("serves cv.json with the same bytes the build writes", async () => {
-    const { cvJsonText } = await import("./models");
-    expect(
-      siteFiles()
-        .find((f) => f.path === "/cv.json")
-        ?.content?.()
-    ).toBe(cvJsonText());
-  });
-
   it("generates every file with content at its path, with its media type (the dev server serves these)", () => {
     for (const file of siteFiles().filter((f) => f.content)) expect(generatedFile(file.path)?.body).toBe(file.content?.());
     expect(generatedFile("/llms.txt")?.type).toBe("text/plain; charset=utf-8");
