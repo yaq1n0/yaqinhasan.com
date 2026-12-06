@@ -1,9 +1,11 @@
 import { readFileSync, readdirSync, writeFileSync } from "fs";
 import { resolve, basename } from "path";
 import matter from "gray-matter";
+import { z } from "zod";
 import { Marked } from "marked";
 import { createHighlighter } from "shiki";
 import { format, resolveConfig } from "prettier";
+import { BlogFrontmatterSchema, type BlogPost } from "../src/data/types/BlogPost";
 import { escapeTemplateLiteral } from "./lib/codegen";
 import { ROOT } from "./lib/paths";
 
@@ -46,43 +48,22 @@ async function main() {
     console.warn("No blog posts found in content/blog/");
   }
 
-  const posts: Array<{
-    slug: string;
-    title: string;
-    date: string;
-    description: string;
-    tags: string[];
-    coverImage?: string;
-    draft: boolean;
-    content: string;
-    htmlContent: string;
-    readingTime: number;
-  }> = [];
+  const posts: BlogPost[] = [];
 
   for (const file of files) {
     const filePath = resolve(BLOG_DIR, file);
     const raw = readFileSync(filePath, "utf-8");
     const { data: frontmatter, content } = matter(raw);
 
-    // Validate frontmatter
-    const { title, date, description, tags, coverImage, draft } = frontmatter as {
-      title: string;
-      date: string;
-      description: string;
-      tags: string[];
-      coverImage?: string;
-      draft?: boolean;
-    };
-
-    if (!title || !date || !description || !tags) {
-      console.error(`Invalid frontmatter in ${file}: missing required fields (title, date, description, tags)`);
+    const parsed = BlogFrontmatterSchema.safeParse(frontmatter);
+    if (!parsed.success) {
+      console.error(`Invalid frontmatter in ${file}:\n${z.prettifyError(parsed.error)}`);
       process.exit(1);
     }
-
-    const isDraft = draft ?? false;
+    const { title, date, description, tags, coverImage, draft } = parsed.data;
 
     // Skip drafts unless flag is set
-    if (isDraft && !includeDrafts) {
+    if (draft && !includeDrafts) {
       console.log(`Skipping draft: ${file}`);
       continue;
     }
@@ -102,7 +83,7 @@ async function main() {
       description,
       tags,
       coverImage,
-      draft: isDraft,
+      draft,
       content,
       htmlContent,
       readingTime
