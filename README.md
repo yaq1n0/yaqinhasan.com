@@ -105,8 +105,10 @@ src/
   `/experience`, `/projects` and `/blog` list every file in the folder, expanded (`FolderPage.vue`); home's section
   paths (`~/projects/`) and file pages' breadcrumbs link to them. The router and the prerendered routes are generated
   from that tree.
-- Every visible string comes from `src/data` or `content/blog` through `src/site/models/`; a test fails if a
-  `.vue` template holds copy (`src/no-copy-in-templates.test.ts`).
+- Every visible string comes from `src/data` or `content/blog`. Page content reaches the pages through
+  `src/site/models/`; UI copy (the work cycle, the theme wheel, the 404 page, the terminal) is imported from
+  `src/data/copy/` directly, and dev mode's joke from `src/data/jokes.ts`. A test fails if a `.vue` template holds
+  copy (`src/no-copy-in-templates.test.ts`).
 - `/cv` shows the CV in the site's type on screen; print CSS turns it into the classic PDF layout that `render:cv` prints.
 
 ### Agent view and files for agents
@@ -183,7 +185,7 @@ There is a barebones CI pipeline in `.github/workflows/ci.yml` which does
 - WCAG contrast validation of every theme, in light and dark mode
 - Linting
 - Formatting
-- A build, then `git diff --exit-code`: generated files (`blogPosts.ts`) must match what's committed
+- A build, then `git diff --exit-code` and `git status --porcelain`: generated files (`blogPosts.ts`) must match what's committed, and the build must leave no untracked files
 
 The build process generates a `dist/` folder with:
 
