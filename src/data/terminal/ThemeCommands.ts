@@ -1,5 +1,6 @@
 import type { useTheme } from "@/theme/useTheme";
 import { THEME_CONFIG } from "@/theme/ThemeConfig";
+import { NEUTRAL_WHEEL } from "@/theme/wheel";
 import { completeWord } from "../../site/shell";
 import type { Command, AddOutputFn } from "./Command";
 
@@ -11,9 +12,9 @@ const USAGE = "usage: theme list | <name> | neutral | [mode] light|dark|auto";
 const isMode = (word: string): boolean => (THEME_CONFIG.modes as readonly string[]).includes(word);
 
 /** The neutral theme, then every palette from palettes.ts */
-const themeNames = (theme: ThemeComposable) => [{ slug: THEME_CONFIG.neutral, name: "Neutral" }, ...theme.palettes];
+const themeNames = (theme: ThemeComposable) => [{ slug: THEME_CONFIG.neutral, name: NEUTRAL_WHEEL.name }, ...theme.palettes];
 
-/** The theme engine (src/theme): visitors switch palettes and modes only here, and the choice persists. */
+/** The theme engine (src/theme): the `theme` command switches palettes and modes, as the sidebar's theme wheel does (ThemeWheel.vue); the choice persists. */
 export function createThemeCommands(addOutput: AddOutputFn, theme: ThemeComposable): Command[] {
   const status = () => {
     addOutput("output", `theme ${theme.palette.value}, mode ${theme.mode.value}`);
