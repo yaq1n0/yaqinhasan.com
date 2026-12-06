@@ -43,7 +43,7 @@
       </nav>
 
       <!-- Agent view: the site's files in tree order, in the nav's place (laid out by .toc, below) -->
-      <sidebar-file-tree v-else />
+      <sidebar-file-tree v-else v-model:toggled="toggled" />
 
       <!-- Last, as wide screens show it (so the tab order matches); phones show it above the nav (order, below), on home only -->
       <div class="icons">
@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, type Component } from "vue";
+import { computed, ref, watch, type Component } from "vue";
 import { useRoute } from "vue-router";
 import IconTerminal from "@/components/icons/IconTerminal.vue";
 import IconDownload from "@/components/icons/IconDownload.vue";
@@ -83,7 +83,12 @@ const icons = Object.entries(iconFor).flatMap(([network, component]) => {
   return profile ? [{ network, url: profile.url, component }] : [];
 });
 
-const { view } = useView();
+const { view, agentNode } = useView();
+
+/** The agent view's folders opened or closed by hand (SidebarFileTree.vue). Held here, so switching to the human
+    view and back keeps them; a new page starts afresh. */
+const toggled = ref(new Set<string>());
+watch(agentNode, () => (toggled.value = new Set()));
 
 // The layout returns focus here when the terminal closes.
 const terminalIcon = ref<HTMLButtonElement>();

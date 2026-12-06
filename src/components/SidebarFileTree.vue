@@ -27,22 +27,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
 import { useView } from "@/composables/useView";
 import { nodeName } from "@/site/shell";
 import { siteTree, type SiteFile, type SiteNode } from "@/site/tree";
 
+/** Folders opened (or closed) by hand; the shown file's folder (or the shown folder) starts open. SiteSidebar.vue holds
+    them, so they outlive a switch to the human view and back. */
+const toggled = defineModel<Set<string>>("toggled", { required: true });
+
 const { agentNode } = useView();
 const tree = siteTree();
 
-/** Folders opened (or closed) by hand; the shown file's folder (or the shown folder) starts open */
-const toggled = ref(new Set<string>());
 const toggleDir = (path: string) => {
   const next = new Set(toggled.value);
   if (!next.delete(path)) next.add(path);
   toggled.value = next;
 };
-watch(agentNode, () => (toggled.value = new Set()));
 
 type FileEntry =
   | { kind: "dir"; path: string; name: string; depth: number; open: boolean; on: boolean }
@@ -146,6 +147,10 @@ const fileEntries = computed<FileEntry[]>(() => {
   }
   .files .sub {
     padding-left: 0;
+  }
+  /* SiteSidebar.vue's sticky .toc row hides its scrollbar; restated here so it does not hang on stylesheet order */
+  .toc.files {
+    scrollbar-width: none;
   }
 }
 </style>
