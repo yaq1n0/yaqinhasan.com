@@ -21,12 +21,7 @@
           <router-link :to="routes.home" class="home">{{ home.name }}</router-link>
         </component>
         <p class="role">{{ home.role }} · {{ home.address.city }}</p>
-        <!-- Who is reading: the agent view shows the files agents receive (AgentView.vue). Kept in localStorage. -->
-        <div class="view" role="group" aria-label="Who is reading">
-          <button type="button" :aria-pressed="view === 'human'" @click="view = 'human'">human</button>
-          <span aria-hidden="true">/</span>
-          <button type="button" :aria-pressed="view === 'agent'" @click="view = 'agent'">agent</button>
-        </div>
+        <view-toggle />
       </div>
 
       <p class="blurb">{{ home.blurb }}</p>
@@ -47,30 +42,8 @@
         </template>
       </nav>
 
-      <!-- Agent view: the site's files in tree order, folders collapsed except the shown file's (or the shown folder) -->
-      <nav v-else class="toc files" aria-label="Files">
-        <template v-for="entry in fileEntries" :key="entry.path">
-          <button
-            v-if="entry.kind === 'dir'"
-            type="button"
-            class="dir"
-            :class="{ on: entry.on, sub: entry.depth }"
-            :aria-expanded="entry.open"
-            :aria-current="entry.on ? 'page' : undefined"
-            @click="toggleDir(entry.path)"
-          >
-            {{ entry.name }}
-          </button>
-          <router-link
-            v-else-if="entry.file.route"
-            :to="entry.file.route"
-            :class="{ on: entry.on, sub: entry.depth }"
-            :aria-current="entry.on ? 'page' : undefined"
-            >{{ entry.name }}</router-link
-          >
-          <a v-else :href="entry.file.path" :class="{ sub: entry.depth }">{{ entry.name }}</a>
-        </template>
-      </nav>
+      <!-- Agent view: the site's files in tree order, in the nav's place (laid out by .toc, below) -->
+      <sidebar-file-tree v-else />
 
       <!-- Last, as wide screens show it (so the tab order matches); phones show it above the nav (order, below), on home only -->
       <div class="icons">
@@ -83,16 +56,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, type Component } from "vue";
+import { computed, ref, type Component } from "vue";
 import { useRoute } from "vue-router";
 import IconTerminal from "@/components/icons/IconTerminal.vue";
 import IconDownload from "@/components/icons/IconDownload.vue";
 import IconGitHub from "@/components/icons/IconGitHub.vue";
 import IconLinkedIn from "@/components/icons/IconLinkedIn.vue";
+import SidebarFileTree from "./SidebarFileTree.vue";
 import ThemeWheel from "./ThemeWheel.vue";
+import ViewToggle from "./ViewToggle.vue";
 import { useView } from "@/composables/useView";
-import { nodeName } from "@/site/shell";
-import { siteTree, type SiteFile, type SiteNode } from "@/site/tree";
 import { homeModel } from "@/site/models";
 import { files, nav, navOn, routes } from "@/site/paths";
 
@@ -110,39 +83,7 @@ const icons = Object.entries(iconFor).flatMap(([network, component]) => {
   return profile ? [{ network, url: profile.url, component }] : [];
 });
 
-const { view, agentNode } = useView();
-
-// --- Agent view: the file tree --------------------------------------------------------------
-
-const tree = siteTree();
-/** Folders opened (or closed) by hand; the shown file's folder (or the shown folder) starts open */
-const toggled = ref(new Set<string>());
-const toggleDir = (path: string) => {
-  const next = new Set(toggled.value);
-  if (!next.delete(path)) next.add(path);
-  toggled.value = next;
-};
-watch(agentNode, () => (toggled.value = new Set()));
-
-type FileEntry =
-  | { kind: "dir"; path: string; name: string; depth: number; open: boolean; on: boolean }
-  | { kind: "file"; path: string; name: string; depth: number; on: boolean; file: SiteFile };
-
-/** Whether a node is, or holds, the shown file or folder */
-const holds = (node: SiteNode, path: string | undefined): boolean =>
-  !!path && (node.path === path || (node.kind === "dir" && node.children.some((c) => holds(c, path))));
-
-/** The tree as a flat list in its own order; only the shown file's folder (and any opened by hand) is expanded */
-const fileEntries = computed<FileEntry[]>(() => {
-  const shown = agentNode.value?.path;
-  const entries = (nodes: SiteNode[], depth: number): FileEntry[] =>
-    nodes.flatMap((node): FileEntry[] => {
-      if (node.kind === "file") return [{ kind: "file", path: node.path, name: nodeName(node), depth, on: node.path === shown, file: node }];
-      const open = holds(node, shown) !== toggled.value.has(node.path);
-      return [{ kind: "dir", path: node.path, name: nodeName(node), depth, open, on: node.path === shown }, ...(open ? entries(node.children, depth + 1) : [])];
-    });
-  return entries(tree.children, 0);
-});
+const { view } = useView();
 
 // The layout returns focus here when the terminal closes.
 const terminalIcon = ref<HTMLButtonElement>();
@@ -192,37 +133,6 @@ defineExpose({ focusTerminalIcon: () => terminalIcon.value?.focus() });
   margin-top: 8px;
 }
 
-/* Who is reading: a quiet label under the role, the first thing a reader (or an agent) meets */
-.view {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--mute);
-  font: 12px/1.5 var(--font-mono);
-}
-.view button {
-  all: unset;
-  cursor: pointer;
-  padding: 2px 0;
-  color: var(--mute);
-  transition: color 0.2s;
-}
-.view button:hover {
-  color: var(--ink);
-}
-.view button[aria-pressed="true"] {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--accent);
-}
-.view button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 3px;
-}
-
 /* Terminal icon with a blinking cursor */
 .ticon {
   display: inline-flex;
@@ -263,7 +173,7 @@ defineExpose({ focusTerminalIcon: () => terminalIcon.value?.focus() });
   }
 }
 
-/* The nav */
+/* The nav, either view's (SidebarFileTree.vue's root is a .toc too) */
 .toc {
   margin-top: 32px;
   display: flex;
@@ -315,62 +225,6 @@ defineExpose({ focusTerminalIcon: () => terminalIcon.value?.focus() });
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 3px;
-}
-
-/* The agent view's file tree. Rows are tighter than the nav so the largest open folder
-   (projects/) fits a 900px-high window; on shorter windows the tree scrolls on its own. */
-.toc.files {
-  margin-top: 24px;
-}
-.files {
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.files a,
-.files .dir {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 17px;
-  padding: 0;
-}
-.files .dir {
-  all: unset;
-  cursor: pointer;
-  line-height: 17px;
-  color: var(--mute);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  width: max-content;
-  display: flex;
-  align-items: center;
-}
-/* The shown folder (a folder page in the agent view) is marked like the shown file */
-.files .dir::before {
-  content: "";
-  width: 0;
-  height: 1px;
-  background: currentColor;
-}
-.files .dir.on {
-  color: var(--ink);
-}
-.files .dir.on::before {
-  width: 14px;
-  margin-right: 10px;
-}
-.files .dir:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 3px;
-}
-@media (hover: hover) {
-  .files .dir:hover {
-    color: var(--ink);
-  }
-}
-.files .sub {
-  padding-left: 2ch;
 }
 
 /* Profile icons (and the theme wheel's trigger) */
@@ -470,11 +324,6 @@ defineExpose({ focusTerminalIcon: () => terminalIcon.value?.focus() });
   .toc a {
     flex: none;
   }
-  .files .dir,
-  .files .sub {
-    flex: none;
-    padding-left: 0;
-  }
   .icons {
     margin-top: 16px;
   }
@@ -497,6 +346,7 @@ defineExpose({ focusTerminalIcon: () => terminalIcon.value?.focus() });
   .inner .icons {
     display: none;
   }
+  /* ViewToggle.vue's root */
   .inner .view {
     margin-top: 0;
   }
