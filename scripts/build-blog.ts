@@ -1,21 +1,16 @@
 import { readFileSync, readdirSync, writeFileSync } from "fs";
-import { resolve, dirname, basename } from "path";
-import { fileURLToPath } from "url";
+import { resolve, basename } from "path";
 import matter from "gray-matter";
 import { Marked } from "marked";
 import { createHighlighter } from "shiki";
 import { format, resolveConfig } from "prettier";
+import { escapeTemplateLiteral } from "./lib/codegen";
+import { ROOT } from "./lib/paths";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const BLOG_DIR = resolve(__dirname, "../content/blog");
-const OUTPUT_PATH = resolve(__dirname, "../src/data/blog/blogPosts.ts");
+const BLOG_DIR = resolve(ROOT, "content/blog");
+const OUTPUT_PATH = resolve(ROOT, "src/data/blog/blogPosts.ts");
 
 const includeDrafts = process.argv.includes("--include-drafts");
-
-/** Escape a string for use inside a JS template literal */
-const escapeTemplateLiteral = (str: string): string => {
-  return str.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
-};
 
 async function main() {
   // Set up shiki highlighter
