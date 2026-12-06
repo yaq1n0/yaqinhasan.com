@@ -1,21 +1,18 @@
 import { readFileSync, readdirSync, writeFileSync } from "fs";
-import { resolve, dirname, basename } from "path";
-import { fileURLToPath } from "url";
+import { resolve, basename } from "path";
 import matter from "gray-matter";
+import { z } from "zod";
 import { Marked } from "marked";
 import { createHighlighter } from "shiki";
 import { format, resolveConfig } from "prettier";
+import { BlogFrontmatterSchema, type BlogPost } from "../src/data/types/BlogPost";
+import { escapeTemplateLiteral } from "./lib/codegen";
+import { ROOT } from "./lib/paths";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const BLOG_DIR = resolve(__dirname, "../content/blog");
-const OUTPUT_PATH = resolve(__dirname, "../src/data/blog/blogPosts.ts");
+const BLOG_DIR = resolve(ROOT, "content/blog");
+const OUTPUT_PATH = resolve(ROOT, "src/data/blog/blogPosts.ts");
 
 const includeDrafts = process.argv.includes("--include-drafts");
-
-/** Escape a string for use inside a JS template literal */
-const escapeTemplateLiteral = (str: string): string => {
-  return str.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
-};
 
 async function main() {
   // Set up shiki highlighter
@@ -51,43 +48,22 @@ async function main() {
     console.warn("No blog posts found in content/blog/");
   }
 
-  const posts: Array<{
-    slug: string;
-    title: string;
-    date: string;
-    description: string;
-    tags: string[];
-    coverImage?: string;
-    draft: boolean;
-    content: string;
-    htmlContent: string;
-    readingTime: number;
-  }> = [];
+  const posts: BlogPost[] = [];
 
   for (const file of files) {
     const filePath = resolve(BLOG_DIR, file);
     const raw = readFileSync(filePath, "utf-8");
     const { data: frontmatter, content } = matter(raw);
 
-    // Validate frontmatter
-    const { title, date, description, tags, coverImage, draft } = frontmatter as {
-      title: string;
-      date: string;
-      description: string;
-      tags: string[];
-      coverImage?: string;
-      draft?: boolean;
-    };
-
-    if (!title || !date || !description || !tags) {
-      console.error(`Invalid frontmatter in ${file}: missing required fields (title, date, description, tags)`);
+    const parsed = BlogFrontmatterSchema.safeParse(frontmatter);
+    if (!parsed.success) {
+      console.error(`Invalid frontmatter in ${file}:\n${z.prettifyError(parsed.error)}`);
       process.exit(1);
     }
-
-    const isDraft = draft ?? false;
+    const { title, date, description, tags, coverImage, draft } = parsed.data;
 
     // Skip drafts unless flag is set
-    if (isDraft && !includeDrafts) {
+    if (draft && !includeDrafts) {
       console.log(`Skipping draft: ${file}`);
       continue;
     }
@@ -95,7 +71,7 @@ async function main() {
     const slug = basename(file, ".md");
     const htmlContent = await marked.parse(content);
     const wordCount = content
-      .replace(/[#*`\->\[\]()]/g, "")
+      .replace(/[#*`\->[\]()]/g, "")
       .split(/\s+/)
       .filter(Boolean).length;
     const readingTime = Math.max(1, Math.ceil(wordCount / 200));
@@ -107,7 +83,7 @@ async function main() {
       description,
       tags,
       coverImage,
-      draft: isDraft,
+      draft,
       content,
       htmlContent,
       readingTime

@@ -15,13 +15,12 @@
 
 ## CV JSON Generation Scripts
 
-| File Name                 | `npm run` command   | Function                                                                                                                                                                                                                         |
-| ------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sync-github-projects.ts` | `sync:github`       | Pulls GitHub projects into `src/data/projects/githubProjects.ts`                                                                                                                                                                 |
-| `generate-cv-json.ts`     | `gen:cv-json`       | Writes `public/cv.json` from `cvJson()` in `src/site/models.ts` (`cvData.ts` plus `CVProjects`, contact details stripped). Also runs automatically via `prebuild`.                                                               |
-| `generate-agent-files.ts` | `postbuild`         | After `vite-ssg build`, writes every file of `siteTree()` into `dist/` at its path (`llms.txt`, `cv.json`, experience/projects/blog `.md`) and removes `dist/.vite/`. Fails if a file without a generator (`cv.pdf`) is missing. |
-| `render-cv.ts`            | `render:cv`         | Navigates to `.../cv` and renders the **public, scrubbed** `public/cv.pdf` using Playwright                                                                                                                                      |
-| `render-cv.ts`            | `render:cv:contact` | Same, but renders a **private** `cv-private.pdf` (gitignored) **with contact info** from `.env.local`                                                                                                                            |
+| File Name                 | `npm run` command   | Function                                                                                                                                                                                                                                                                                            |
+| ------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sync-github-projects.ts` | `sync:github`       | Pulls GitHub projects into `src/data/projects/githubProjects.ts`                                                                                                                                                                                                                                    |
+| `postbuild.ts`            | `postbuild`         | After `vite-ssg build`, writes `404.html` (the home page minus its Markdown link and JSON-LD) and every file of `siteTree()` into `dist/` at its path (`llms.txt`, `cv.json`, experience/projects/blog `.md`) and removes `dist/.vite/`. Fails if a file without a generator (`cv.pdf`) is missing. |
+| `render-cv.ts`            | `render:cv`         | Navigates to `.../cv` and renders the **public, scrubbed** `public/cv.pdf` using Playwright                                                                                                                                                                                                         |
+| `render-cv.ts`            | `render:cv:contact` | Same, but renders a **private** `cv-private.pdf` (gitignored) **with contact info** from `.env.local`                                                                                                                                                                                               |
 
 ### Contact info gating (email and phone)
 
@@ -52,7 +51,6 @@ VITE_CV_PHONE=00000 000000
 | ---------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------- |
 | `npm run render:cv:contact` → `cv-private.pdf` | ✅ yes              | reads `.env.local`; output is gitignored — this is the copy you send to recruiters            |
 | `npm run render:cv` → `public/cv.pdf`          | ❌ no               | forces an empty `envDir`, so `.env.local` is ignored and the committed PDF is always scrubbed |
-| `gen:cv-json` → `public/cv.json`               | ❌ no               | `cvJson()` goes through `publicCv()`, which strips email and phone whatever the environment   |
 | Agent files (`postbuild`) and the agent view   | ❌ no               | `cvJson()` takes `publicCv(...)`; the files are written by tsx, where env is unset            |
 | Deployed site (Workers Builds `npm run build`) | ❌ no               | the Cloudflare build has no `.env.local` / env vars                                           |
 | Deployed site **opted in**                     | ✅ yes              | only if `VITE_CV_EMAIL` / `VITE_CV_PHONE` are explicitly added as Workers Builds build vars   |

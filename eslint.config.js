@@ -63,8 +63,8 @@ export default [
     }
   },
 
-  // Ignore build output and scripts
+  // Ignore build output
   {
-    ignores: ["dist/**", "node_modules/**", "scripts/**", "*.d.ts"]
+    ignores: ["dist/**", "node_modules/**", "*.d.ts"]
   }
 ];

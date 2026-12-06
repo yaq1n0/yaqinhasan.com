@@ -1,10 +1,9 @@
 import { watch } from "fs";
-import { resolve, dirname } from "path";
-import { fileURLToPath } from "url";
+import { resolve } from "path";
 import { spawn } from "child_process";
+import { ROOT } from "./lib/paths";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const BLOG_DIR = resolve(__dirname, "../content/blog");
+const BLOG_DIR = resolve(ROOT, "content/blog");
 
 let running = false;
 let queued = false;
@@ -21,7 +20,7 @@ function runBuild() {
   const proc = spawn("npm", ["run", "gen:blog"], {
     stdio: "inherit",
     shell: true,
-    cwd: resolve(__dirname, "..")
+    cwd: ROOT
   });
 
   proc.on("close", (code) => {

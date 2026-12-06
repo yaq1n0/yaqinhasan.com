@@ -58,7 +58,7 @@ npm run prettier:fix
 
 - Every file in the tree is served at its path: `/llms.txt` ([llmstxt.org](https://llmstxt.org), home's file),
   `/cv.json` (`/cv`'s file), `/cv.pdf`, `/experience/<id>.md`, `/projects/<id>.md`, `/blog/<slug>.md`. The Markdown comes from pure
-  functions in `src/site/markdown.ts`; `postbuild` (`scripts/generate-agent-files.ts`) writes them into `dist/`.
+  functions in `src/site/markdown.ts`; `postbuild` (`scripts/postbuild.ts`) writes them into `dist/`.
 - The sidebar's **human / agent** switch (or `view agent|human` in the terminal) swaps the page for exactly the file an
   agent receives, rendered by the same functions, with a Copy button; the sidebar's nav becomes the file tree. A
   folder page shows the folder's `ls -l` listing (generated, not served). The choice persists in `localStorage`.

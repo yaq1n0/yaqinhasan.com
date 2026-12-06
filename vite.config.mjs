@@ -16,7 +16,7 @@ function hasBlogImages() {
 /**
  * Dev server only: serves the files siteTree() generates (/llms.txt, /cv.json, every .md) at their paths
  * with their media types, from the same generators the build's postbuild uses
- * (scripts/generate-agent-files.ts), so `npm run dev` answers the agent path like the built site.
+ * (scripts/postbuild.ts), so `npm run dev` answers the agent path like the built site.
  * Loaded through Vite, so edits to the data show on the next request. The build is untouched.
  */
 function agentFilesInDev() {
@@ -70,35 +70,18 @@ export default defineConfig({
     // walking siteTree(), so this list is the tree; only the catch-all 404 route is dropped.
     includedRoutes(paths) {
       return paths.filter((p) => !p.includes(":"));
-    },
-    onFinished() {
-      // Copy pre-rendered index.html as 404.html. Cloudflare serves it for unknown paths with a
-      // real 404 status (wrangler.jsonc: assets.not_found_handling "404-page").
-      // Vue Router's catch-all then renders NotFoundPage on the client.
-      const distDir = path.resolve(process.cwd(), "dist");
-      // The copy drops the home page's own head tags (its Markdown alternate link and Person JSON-LD):
-      // a 404 has no Markdown twin and isn't the home page.
-      const html = fs
-        .readFileSync(path.join(distDir, "index.html"), "utf-8")
-        .replace(/<link rel="alternate" type="text\/markdown"[^>]*>/g, "")
-        .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
-      fs.writeFileSync(path.join(distDir, "404.html"), html);
     }
   },
-  base: "/",
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-      "~@": fileURLToPath(new URL("./src", import.meta.url))
+      "@": fileURLToPath(new URL("./src", import.meta.url))
     }
   },
   server: {
     port: 3000
   },
-  publicDir: "public",
   build: {
-    assetsInlineLimit: 0,
-    outDir: "dist"
+    assetsInlineLimit: 0
   },
   test: {
     globals: true,

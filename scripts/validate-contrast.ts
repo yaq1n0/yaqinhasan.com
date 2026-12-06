@@ -9,16 +9,15 @@
  */
 
 import { readFileSync } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
+import { join } from "path";
 import { THEME_CONFIG, type ColorMode, type TokenSet } from "../src/theme/ThemeConfig";
 import { PALETTES, type Palette } from "../src/theme/palettes";
 import { BOLD, INK_MIN_CONTRAST, paletteVars } from "../src/theme/tokens";
 import { parseNeutralTokens } from "../src/theme/neutral";
 import { checkContrast } from "../src/theme/contrast";
 import { contrast } from "../src/theme/color";
+import { ROOT } from "./lib/paths";
 
-const PROJECT_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MODES: readonly ColorMode[] = ["light", "dark"];
 
 /** The shipped values: each `light-dark(<light>, <dark>)` from paletteVars(), split by mode. */
@@ -46,7 +45,7 @@ function boldFloors(tokens: TokenSet): Floor[] {
 }
 
 function main() {
-  const neutral = parseNeutralTokens(readFileSync(join(PROJECT_ROOT, "src/styles/tailwind.css"), "utf-8"));
+  const neutral = parseNeutralTokens(readFileSync(join(ROOT, "src/styles/tailwind.css"), "utf-8"));
   const themes: { name: string; tokens: Record<ColorMode, TokenSet>; floors: (t: TokenSet) => Floor[] }[] = [
     { name: THEME_CONFIG.neutral, tokens: neutral, floors: () => [] },
     ...PALETTES.map((palette) => ({ name: palette.slug, tokens: shipped(palette), floors: boldFloors }))
