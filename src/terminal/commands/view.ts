@@ -1,7 +1,7 @@
 import type { Ref } from "vue";
-import { completeWord } from "../../site/shell";
-import type { Command, AddOutputFn } from "./Command";
-import type { View } from "../../composables/useView";
+import { completeWord } from "@/terminal/complete";
+import type { Command, AddOutputFn } from "./command";
+import type { View } from "@/composables/useView";
 
 const VIEWS: View[] = ["human", "agent"];
 const USAGE = "usage: view agent | human";

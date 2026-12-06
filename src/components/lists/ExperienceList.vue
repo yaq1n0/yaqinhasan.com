@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import ExperienceMeta from "@/components/lists/ExperienceMeta.vue";
+import ExperienceMeta from "./ExperienceMeta.vue";
 import { useNowOr } from "@/composables/useNowOr";
 import type { HomeExperienceItem } from "@/site/models";
 

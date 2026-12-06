@@ -12,7 +12,7 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useHead } from "@unhead/vue";
-import { notFoundCopy } from "@/data/notFoundCopy";
+import { notFoundCopy } from "@/data/copy/notFound";
 import { displayPath, routes } from "@/site/paths";
 
 const route = useRoute();

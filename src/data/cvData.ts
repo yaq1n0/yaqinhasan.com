@@ -1,6 +1,6 @@
-import type { CV } from "@/data/models/CV";
-import { CVProjects } from "./projects/projectHelpers";
-import { cvExperiences } from "./experience/experienceHelpers";
+import type { CV } from "@/data/types/CV";
+import { CVProjects } from "@/data/projects/resolve";
+import { cvExperiences } from "@/data/experience/resolve";
 import { profile } from "./profile";
 
 // Contact details are injected from the environment so they never live in the

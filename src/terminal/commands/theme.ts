@@ -1,8 +1,8 @@
 import type { useTheme } from "@/theme/useTheme";
 import { THEME_CONFIG } from "@/theme/ThemeConfig";
 import { NEUTRAL_WHEEL } from "@/theme/wheel";
-import { completeWord } from "../../site/shell";
-import type { Command, AddOutputFn } from "./Command";
+import { completeWord } from "@/terminal/complete";
+import type { Command, AddOutputFn } from "./command";
 
 type ThemeComposable = ReturnType<typeof useTheme>;
 

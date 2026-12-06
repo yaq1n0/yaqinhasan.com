@@ -60,6 +60,9 @@ export type SectionId = Section["id"];
 /** A folder as shown to people: "/experience/" → "~/experience/" */
 export const displayPath = (path: string): string => `~${path}`;
 
+/** A URL as shown to people, without its scheme: "https://github.com/x" → "github.com/x" */
+export const displayUrl = (url: string): string => url.replace(/^https?:\/\//, "");
+
 /** A folder's page ("/projects/" → "/projects"); the root's page is home */
 export const dirRoute = (dir: string): string => (dir === dirs.root ? routes.home : dir.replace(/\/$/, ""));
 

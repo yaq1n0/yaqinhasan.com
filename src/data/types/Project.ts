@@ -1,4 +1,4 @@
-import { CV } from "@/data/models/CV";
+import { CV } from "./CV";
 
 /** GitHubProject in githubProjects.ts file that sync-github-projects.ts generates */
 export type GitHubProject = {
@@ -20,7 +20,7 @@ export type CVProject = NonNullable<CV["projects"]>[number];
 export type FullProjectCategory = "Desktop" | "Web" | "Package" | "Academic" | "Other" | "Joke";
 export type FullProjectStatus = "Complete" | "In Progress" | "Archived";
 
-/** Resolved project for the Projects page (after merging githubProjects.ts and projectOverrides.ts) */
+/** Resolved project for the Projects page (after merging githubProjects.ts and siteOverrides.ts) */
 export type FullProject = {
   id: string;
   name: string; // displayName from override, or repo name

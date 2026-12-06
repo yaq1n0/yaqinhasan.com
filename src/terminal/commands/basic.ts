@@ -1,18 +1,8 @@
 import type { Ref } from "vue";
-import { findCommand, type Command, type AddOutputFn } from "./Command";
-import { homeModel } from "../../site/models";
-import { isRoute } from "../../site/shell";
-
-/** help's text: a line on the site, the commands in groups (any not listed are left out), then the keys */
-export const helpCopy = {
-  intro: "This site is a file system: folders are pages, files are what agents read.",
-  groups: [
-    ["Files", ["ls", "cd", "pwd", "tree", "cat", "open"]],
-    ["This site", ["theme", "view", "fullscreen", "exit"]],
-    ["Other", ["whoami", "echo", "date", "clear", "help", "dev"]]
-  ] as const,
-  hints: ["↑/↓ for history, Tab to complete commands, paths and themes", "Esc steps back: full screen → split → closed (small screens: closes)"]
-};
+import { findCommand, type Command, type AddOutputFn } from "./command";
+import { homeModel } from "@/site/models";
+import { isRoute } from "@/site/shell";
+import { helpCopy } from "@/data/copy/terminal";
 
 export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Command[]>, clear: () => void): Command[] {
   return [

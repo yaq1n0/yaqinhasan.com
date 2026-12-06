@@ -18,7 +18,7 @@ export const THEME_CONFIG = {
 
   /**
    * localStorage keys: the chosen `{ palette, mode }`, the cached CSS variables for a palette, and
-   * the terminal pane's width in TUI mode (`src/composables/terminal/useTui.ts`), kept here so the
+   * the terminal pane's width in TUI mode (`src/terminal/useTui.ts`), kept here so the
    * site's display preferences are listed in one place.
    */
   storageKeys: {

@@ -1,4 +1,4 @@
-import type { CVExperience } from "@/data/models/Experience";
+import type { CVExperience } from "@/data/types/Experience";
 
 /**
  * CV-specific overrides per experience ID.

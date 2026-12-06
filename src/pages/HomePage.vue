@@ -56,13 +56,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useHead } from "@unhead/vue";
-import { useDevMode } from "@/composables/UseDevMode";
+import { useDevMode } from "@/composables/useDevMode";
 import { personJsonLd, type HomeModel } from "@/site/models";
 import { dirRoute, displayPath, sections, type SectionId } from "@/site/paths";
 import ExperienceList from "@/components/lists/ExperienceList.vue";
 import ProjectList from "@/components/lists/ProjectList.vue";
 import PostList from "@/components/lists/PostList.vue";
-import { homeCopy } from "@/data/homeCopy";
+import { homeCopy } from "@/data/copy/home";
 
 /** The router passes the home model (siteTree: /llms.txt) and its file's path */
 const props = defineProps<{ model: HomeModel; file: string }>();

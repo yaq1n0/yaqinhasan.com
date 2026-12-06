@@ -2,21 +2,20 @@
  * View models: plain data, already in display shape, built from src/data. The Vue components
  * (human view) and the Markdown/JSON renderers (agent view, build outputs) both read these, so
  * every fact has one source. No Vite-only APIs, and one clock: a current role's "now" (buildTime, nowOr).
- * Use relative imports so tsx scripts can load this module outside Vite.
  */
-import { cvData } from "../data/cvData";
-import { profile } from "../data/profile";
-import { looking } from "../data/featureFlags";
-import { fullExperiences, cvExperiencesById } from "../data/experience/experienceHelpers";
-import { currentRoleEnds } from "../data/experience/experiences";
-import { fullProjects, CVProjects } from "../data/projects/projectHelpers";
-import { curated } from "../data/projects/curated";
-import { blogPosts, blogPostsBySlug } from "../data/blog/blogPosts";
+import { cvData } from "@/data/cvData";
+import { profile } from "@/data/profile";
+import { looking } from "@/data/featureFlags";
+import { fullExperiences, cvExperiencesById } from "@/data/experience/resolve";
+import { currentRoleEnds } from "@/data/experience/experiences";
+import { fullProjects, CVProjects } from "@/data/projects/resolve";
+import { curated } from "@/data/projects/curated";
+import { blogPosts, blogPostsBySlug } from "@/data/blog/blogPosts";
 import { dirs, dirTitle, fileLabels, files, routes } from "./paths";
-import type { CV } from "../data/models/CV";
-import type { FullExperience } from "../data/models/Experience";
-import type { FullProject } from "../data/models/Project";
-import type { ProfileLink } from "../data/profile";
+import type { CV } from "@/data/types/CV";
+import type { FullExperience } from "@/data/types/Experience";
+import type { FullProject } from "@/data/types/Project";
+import type { ProfileLink } from "@/data/profile";
 
 // --- Display rules -------------------------------------------------------------------------
 

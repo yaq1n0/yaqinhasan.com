@@ -1,6 +1,6 @@
 import type { Ref } from "vue";
-import { completeWord } from "../../site/shell";
-import type { Command, AddOutputFn } from "./Command";
+import { completeWord } from "@/terminal/complete";
+import type { Command, AddOutputFn } from "./command";
 
 const USAGE = "usage: dev --enable | --disable | --status";
 

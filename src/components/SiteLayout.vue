@@ -1,12 +1,12 @@
 <template>
-  <!-- TUI mode (composables/terminal/tui.ts): off is the site as is; split puts the terminal in the sidebar's
+  <!-- TUI mode (terminal/tui.ts): off is the site as is; split puts the terminal in the sidebar's
        place, with a divider, beside the page; full gives the terminal the viewport. The router alone decides
        the page. The terminal is mounted on first open (client only), then kept, so its output and history
        survive mode changes and navigation (its cwd follows the page); with TUI mode off the prerendered HTML is all there is. -->
   <div class="site" v-bind="tuiAttrs">
     <template v-if="terminalMounted">
       <section id="terminal" class="tpane" aria-label="Terminal">
-        <dev-terminal ref="terminal" />
+        <terminal-pane ref="terminal" />
         <pane-divider class="divider" />
       </section>
       <!-- Small screens: a page opened from the terminal replaces it; this brings the terminal back -->
@@ -31,15 +31,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import AgentView from "@/components/AgentView.vue";
-import DevTerminal from "@/components/DevTerminal.vue";
-import PaneDivider from "@/components/PaneDivider.vue";
-import SiteSidebar from "@/components/SiteSidebar.vue";
+import AgentView from "./AgentView.vue";
+import TerminalPane from "./TerminalPane.vue";
+import PaneDivider from "./PaneDivider.vue";
+import SiteSidebar from "./SiteSidebar.vue";
 import IconTerminal from "@/components/icons/IconTerminal.vue";
-import { useTui } from "@/composables/terminal/useTui";
-import { useDevMode } from "@/composables/UseDevMode";
+import { useTui } from "@/terminal/useTui";
+import { useDevMode } from "@/composables/useDevMode";
 import { hasAgentView, useView } from "@/composables/useView";
-import { UseJokes } from "@/composables/UseJokes";
+import { randomJoke } from "@/data/jokes";
 import { homeModel } from "@/site/models";
 import { routes } from "@/site/paths";
 
@@ -57,7 +57,7 @@ const isHome = computed(() => route.path === routes.home);
 
 const { mode, send, paneWidth, narrow } = useTui();
 const terminalMounted = ref(false);
-const terminal = ref<InstanceType<typeof DevTerminal>>();
+const terminal = ref<InstanceType<typeof TerminalPane>>();
 const sidebar = ref<InstanceType<typeof SiteSidebar>>();
 const main = ref<HTMLElement>();
 
@@ -108,10 +108,10 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 // Dev mode lives in sessionStorage, so it's known only on the client: show its joke after mount,
 // so the hydrated page matches the prerendered HTML.
 const { isDevMode } = useDevMode();
-const { randomJoke } = UseJokes();
 const mounted = ref(false);
 onMounted(() => (mounted.value = true));
-const joke = computed(() => (mounted.value && isDevMode.value ? randomJoke : null));
+const picked = randomJoke();
+const joke = computed(() => (mounted.value && isDevMode.value ? picked : null));
 </script>
 
 <style scoped>

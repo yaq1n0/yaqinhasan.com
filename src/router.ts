@@ -36,7 +36,7 @@ const fileRoutes = (): RouteRecordRaw[] =>
 const folderRoutes = (): RouteRecordRaw[] =>
   siteFolders().map((dir) => ({ path: dir.route, component: FolderPage, props: () => ({ model: dir.model?.(), dir: dir.path, title: dir.title }) }));
 
-export const routes: RouteRecordRaw[] = [
+export const routeRecords: RouteRecordRaw[] = [
   ...fileRoutes(),
   ...folderRoutes(),
   {

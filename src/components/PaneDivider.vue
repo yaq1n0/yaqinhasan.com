@@ -24,8 +24,8 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { useTui } from "@/composables/terminal/useTui";
-import { PANE, keyWidth } from "@/composables/terminal/tui";
+import { useTui } from "@/terminal/useTui";
+import { PANE, keyWidth } from "@/terminal/tui";
 
 const { paneWidth, maxPaneWidth, setWidth } = useTui();
 

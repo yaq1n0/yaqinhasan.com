@@ -5,12 +5,12 @@
  * the same output, so what an agent fetches is exactly what the toggle shows.
  *
  * Byte-stable: no clocks, no environment. Contact details can't appear: the CV arrives through
- * publicCv(). Use relative imports so tsx scripts can load this module outside Vite.
+ * publicCv().
  */
 import { siteDescription, type ExperienceModel, type HomeModel, type PostModel, type ProjectModel } from "./models";
 import { files } from "./paths";
 import type { SiteDir, SiteFile } from "./tree";
-import { llmsNote } from "../data/agentCopy";
+import { llmsNote } from "@/data/copy/agent";
 
 // --- Helpers -------------------------------------------------------------------------------
 

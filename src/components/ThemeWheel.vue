@@ -91,7 +91,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, useId } from "vue";
 import { useTheme } from "@/theme/useTheme";
 import { DIAL, WEDGES, WHEEL, WHEEL_CONIC, placePopover, wheelIndex } from "@/theme/wheel";
-import { themeWheelCopy as LABELS } from "@/data/themeWheelCopy";
+import { themeWheelCopy as LABELS } from "@/data/copy/themeWheel";
 
 /** How long the popover takes to fade out, and when the wedges' staggered entry is over (ms). */
 const CLOSE_MS = 200;

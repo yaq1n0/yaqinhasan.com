@@ -1,4 +1,4 @@
-import type { ExperienceOverride } from "@/data/models/Experience";
+import type { ExperienceOverride } from "@/data/types/Experience";
 
 /**
  * Website-specific overrides per experience ID.

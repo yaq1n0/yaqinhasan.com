@@ -89,7 +89,7 @@ import IconTerminal from "@/components/icons/IconTerminal.vue";
 import IconDownload from "@/components/icons/IconDownload.vue";
 import IconGitHub from "@/components/icons/IconGitHub.vue";
 import IconLinkedIn from "@/components/icons/IconLinkedIn.vue";
-import ThemeWheel from "@/components/ThemeWheel.vue";
+import ThemeWheel from "./ThemeWheel.vue";
 import { useView } from "@/composables/useView";
 import { nodeName } from "@/site/shell";
 import { siteTree, type SiteFile, type SiteNode } from "@/site/tree";

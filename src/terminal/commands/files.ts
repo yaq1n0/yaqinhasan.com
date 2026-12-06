@@ -1,7 +1,9 @@
 import type { Ref } from "vue";
-import type { Command, AddOutputFn } from "./Command";
-import type { SiteNode } from "../../site/tree";
-import { completePath, dirPage, listNode, longListing, lookup, nodeName, parseArgs, promptPath, treeLines } from "../../site/shell";
+import type { Command, AddOutputFn } from "./command";
+import type { SiteNode } from "@/site/tree";
+import { dirPage, listNode, longListing, lookup, nodeName, promptPath, treeLines } from "@/site/shell";
+import { completePath } from "@/terminal/complete";
+import { parseArgs } from "@/terminal/args";
 
 /** How the terminal moves the page; the composable implements these. */
 export type Navigator = {

@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import type { CV } from "@/data/models/CV";
+import type { CV } from "@/data/types/CV";
 import { computed } from "vue";
 import { looking } from "@/data/featureFlags";
 

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
 import { ref } from "vue";
-import { createFileCommands, openTarget, type Navigator } from "./FileCommands";
-import type { AddOutputFn } from "./Command";
-import { findNode } from "../../site/shell";
-import { projectIds } from "../../site/models";
+import { createFileCommands, openTarget, type Navigator } from "./files";
+import type { AddOutputFn } from "./command";
+import { findNode } from "@/site/shell";
+import { projectIds } from "@/site/models";
 
 const setup = (start = "/") => {
   const out: [string, unknown][] = [];

@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { ref } from "vue";
-import { createSimpleCommands, helpCopy } from "./SimpleCommands";
-import type { Command, OutputPart } from "./Command";
+import { createSimpleCommands } from "./basic";
+import { helpCopy } from "@/data/copy/terminal";
+import type { Command, OutputPart } from "./command";
 
 const setup = () => {
   const lines: { type: string; parts: OutputPart[]; row?: boolean }[] = [];

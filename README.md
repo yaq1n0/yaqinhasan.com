@@ -92,7 +92,7 @@ for the full gating table and caveats.
   header's button gives it the whole window, and `open` or a link in its output shows the page again. `Esc` steps
   back (full screen → split → closed); `exit` or the close button closes it. On small screens the terminal is full
   screen, and a page opened from it has a "Back to terminal" button. The router alone decides the page, so the URL,
-  Back and Forward work as usual (`src/composables/terminal/tui.ts`, `SiteLayout.vue`)
+  Back and Forward work as usual (`src/terminal/tui.ts`, `SiteLayout.vue`)
 - The site is a file system (`src/site/tree.ts`): `ls` (`-l` adds each entry's title; `-a` is accepted), `cd`, `pwd`, `tree`,
   `cat` (prints the file as served) and `open` (its page, or its agent view if it has none) walk it; `view agent|human`
   switches the view. Tab completes commands, paths (relative to the current folder, nested too) and theme names. The

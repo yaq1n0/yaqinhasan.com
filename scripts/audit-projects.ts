@@ -6,7 +6,7 @@
  */
 
 import { githubProjects } from "../src/data/projects/githubProjects";
-import { projectOverrides } from "../src/data/projects/projectOverrides";
+import { projectOverrides } from "../src/data/projects/siteOverrides";
 import { curated } from "../src/data/projects/curated";
 import { cvOverrides } from "../src/data/projects/cvOverrides";
 

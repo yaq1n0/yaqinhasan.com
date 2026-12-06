@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { completePath, completeWord, cwdForRoute, findNode, listNode, lookup, nodeName, parseArgs, promptPath, resolvePath, treeLines } from "./shell";
+import { cwdForRoute, findNode, listNode, lookup, nodeName, promptPath, resolvePath, treeLines } from "./shell";
 import { siteFiles, siteFolders, siteTree, walkTree } from "./tree";
 import { experienceIds, postSlugs, projectIds } from "./models";
 
@@ -65,29 +65,6 @@ describe("cwd from the route", () => {
   });
 });
 
-describe("flags", () => {
-  it("splits combined and separate flags from operands, in any order", () => {
-    for (const args of [
-      ["-la", "projects"],
-      ["-al", "projects"],
-      ["projects", "-l", "-a"],
-      ["-l", "-a", "projects"]
-    ]) {
-      const parsed = parseArgs(args, "al");
-      expect([...parsed.flags].sort()).toEqual(["a", "l"]);
-      expect(parsed.operands).toEqual(["projects"]);
-      expect(parsed.invalid).toBeUndefined();
-    }
-  });
-
-  it("names the first unknown flag; a lone - is an operand and -- ends the flags", () => {
-    expect(parseArgs(["-lx"], "al").invalid).toBe("x");
-    expect(parseArgs(["--long"], "al").invalid).toBe("--long");
-    expect(parseArgs(["-"], "al")).toEqual({ flags: new Set(), operands: ["-"], invalid: undefined });
-    expect(parseArgs(["--", "-l"], "al").operands).toEqual(["-l"]);
-  });
-});
-
 describe("ls and tree", () => {
   it("lists the root from the tree", () => {
     expect(listNode(siteTree())).toEqual(siteTree().children.map(nodeName));
@@ -99,47 +76,5 @@ describe("ls and tree", () => {
     expect(lines[0]).toBe("~");
     expect(lines).toHaveLength(walkTree().length);
     expect(lines.at(-1)).toMatch(/^ {4}└── /);
-  });
-});
-
-describe("completion", () => {
-  it("completes a unique word with a space, several to their common prefix", () => {
-    expect(completeWord("th", ["theme", "tree"])).toEqual({ word: "theme ", matches: [] });
-    expect(completeWord("t", ["theme", "tree"])).toEqual({ word: "t", matches: ["theme", "tree"] });
-    expect(completeWord("cv.", ["cv.json", "cv.pdf"]).word).toBe("cv.");
-    expect(completeWord("x", ["theme"])).toEqual({ word: "x", matches: [] });
-  });
-
-  it("falls back to ignoring case when nothing matches with it", () => {
-    expect(completeWord("cr", ["CryptIt.md", "cv.json"])).toEqual({ word: "CryptIt.md ", matches: [] });
-    expect(completeWord("C", ["cv.json", "Cv.md"]).word).toBe("Cv.md ");
-    // Several case-insensitive matches take the candidates' case, but never shorten what was typed
-    expect(completeWord("x", ["Xa", "XB"])).toEqual({ word: "X", matches: ["Xa", "XB"] });
-    expect(completeWord("xb", ["Xbc", "XBd"])).toEqual({ word: "xb", matches: ["Xbc", "XBd"] });
-  });
-
-  it("completes nested paths from anywhere", () => {
-    const crypt = projectIds().find((id) => id.startsWith("Cr"));
-    if (crypt) {
-      expect(completePath("/", "projects/Cr").word).toBe(`projects/${crypt}.md `);
-      expect(completePath("/blog/", "../projects/Cr").word).toBe(`../projects/${crypt}.md `);
-    }
-    const exp = experienceIds()[0];
-    expect(completePath("/", `experience/${exp.slice(0, 2)}`).word.startsWith("experience/")).toBe(true);
-    expect(completePath("/", "~/experience/").matches.length).toBe(experienceIds().length);
-    // cd offers folders only, so a file under a folder doesn't complete
-    expect(completePath("/", `projects/${projectIds()[0].slice(0, 2)}`, "dir").word).toBe(`projects/${projectIds()[0].slice(0, 2)}`);
-  });
-
-  it("completes paths relative to the cwd; folders keep their slash", () => {
-    expect(completePath("/", "proj").word).toBe("projects/");
-    expect(completePath("/", "~/proj").word).toBe("~/projects/");
-    expect(completePath("/projects/", "../bl").word).toBe("../blog/");
-    expect(completePath("/projects/", project).word).toBe(`${project}.md `);
-    expect(completePath("/", `projects/${project}`).word).toBe(`projects/${project}.md `);
-  });
-
-  it("offers only folders to cd", () => {
-    expect(completePath("/", "", "dir").matches).toEqual(["experience/", "projects/", "blog/"]);
   });
 });

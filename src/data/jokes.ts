@@ -1,4 +1,4 @@
-/** One-liners for dev mode's joke banner (see UseJokes). */
+/** One-liners for dev mode's joke banner (SiteLayout.vue shows one, picked once per page load). */
 export const jokes: string[] = [
   `"All programming languages are just elaborate coping mechanisms for not writing assembly."`,
 
@@ -54,3 +54,6 @@ export const jokes: string[] = [
 
   `"In theory, there's no difference between theory and practice. In practice, there's Kubernetes."`
 ];
+
+/** A joke at random */
+export const randomJoke = (): string => jokes[Math.floor(Math.random() * jokes.length)];

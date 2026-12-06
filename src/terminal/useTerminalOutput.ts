@@ -1,5 +1,5 @@
 import { ref, nextTick, type Ref } from "vue";
-import type { AddOutputFn, OutputLine } from "@/data/terminal/Command";
+import type { AddOutputFn, OutputLine } from "@/terminal/commands/command";
 
 export function useTerminalOutput(terminalBody: Ref<HTMLElement | null>) {
   const outputLines = ref<OutputLine[]>([]);

@@ -1,7 +1,7 @@
 import { githubProjects } from "./githubProjects";
-import { projectOverrides } from "./projectOverrides";
+import { projectOverrides } from "./siteOverrides";
 import { cvOverrides } from "./cvOverrides";
-import type { FullProject, CVProject } from "@/data/models/Project";
+import type { FullProject, CVProject } from "@/data/types/Project";
 
 // create a map once, so that all subsequent findMatchedRepo by id calls are O(1) instead of O(n)
 const githubProjectsById = new Map(githubProjects.map((p) => [p.id, p]));

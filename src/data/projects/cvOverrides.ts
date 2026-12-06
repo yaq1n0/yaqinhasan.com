@@ -1,4 +1,4 @@
-import { CVProject } from "../models/Project";
+import { CVProject } from "@/data/types/Project";
 
 // Array order = CV display order. Each entry's key is the GitHub repo name.
 // Only repos listed here appear in the CV.

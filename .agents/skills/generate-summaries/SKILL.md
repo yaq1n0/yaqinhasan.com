@@ -17,7 +17,7 @@ repo root:
 ```sh
 npx tsx -e '
 import { homeModel, isUsableDescription } from "./src/site/models";
-import { fullExperiences } from "./src/data/experience/experienceHelpers";
+import { fullExperiences } from "./src/data/experience/resolve";
 const h = homeModel();
 for (const e of fullExperiences)
   if (!isUsableDescription(e.summary)) console.log(`role\t${e.id}\t${JSON.stringify(e.summary ?? "")}`);
@@ -31,8 +31,8 @@ No output means there is nothing to do: stop. Education entries show no summary,
 
 ## 2. Read the source
 
-- **Role:** its `highlights` in `src/data/experience/experiences.ts` (and any `experienceOverrides.ts`
-  entry), plus the CV bullets in `experienceCvOverrides.ts`. Summarise only what those say.
+- **Role:** its `highlights` in `src/data/experience/experiences.ts` (and any `siteOverrides.ts`
+  entry), plus the CV bullets in `cvOverrides.ts` beside it. Summarise only what those say.
 - **Project:** the README. Read-only, either
   - `gh api repos/<owner>/<repo>/readme -H "Accept: application/vnd.github.raw"` (owner and repo come
     from the project's `url`), or

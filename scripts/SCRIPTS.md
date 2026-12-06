@@ -69,11 +69,11 @@ flowchart TD
     GH[("GitHub API")]
     sync["npm run sync:github\nscripts/sync-github-projects.ts"]
     ghProjects["src/data/projects/githubProjects.ts\n(auto-generated)"]
-    projOverrides["src/data/projects/projectOverrides.ts\n(manually maintained)"]
+    projOverrides["src/data/projects/siteOverrides.ts\n(manually maintained)"]
     cvOverrides["src/data/projects/cvOverrides.ts\n(manually maintained)"]
     profile["src/data/profile.ts\n(name, url, location, profiles)"]
     cvData["src/data/cvData.ts\n(manually maintained)"]
-    resolveProjects["src/data/projects/projectHelpers.ts"]
+    resolveProjects["src/data/projects/resolve.ts"]
     models["src/site/models.ts\ncvJson() = publicCv(cvData + CVProjects)"]
     pages["src/pages/HomePage.vue, ProjectPage.vue\n(via homeModel, projectModel)"]
     genJson["npm run gen:cv-json\nscripts/generate-cv-json.ts\n(also runs automatically via prebuild)"]
@@ -94,9 +94,9 @@ flowchart TD
 
 ## CV Schema Generation Scripts
 
-| File Name               | `npm run` command | Function                                                                                                                           |
-| ----------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `generate-cv-schema.ts` | `gen:cv-schema`   | Pulls the `jsonresume.org` JSON Schema and generates `src/data/models/CV.ts` TypeScript CV type definition using `jsonSchemaToZod` |
+| File Name               | `npm run` command | Function                                                                                                                          |
+| ----------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `generate-cv-schema.ts` | `gen:cv-schema`   | Pulls the `jsonresume.org` JSON Schema and generates `src/data/types/CV.ts` TypeScript CV type definition using `jsonSchemaToZod` |
 
 ## Project Audit Script
 

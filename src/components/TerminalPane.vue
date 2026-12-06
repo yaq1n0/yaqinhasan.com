@@ -60,17 +60,17 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
-import { useTerminalOutput } from "@/composables/terminal/useTerminalOutput";
-import { useTerminalCommands } from "@/composables/terminal/useTerminalCommands";
-import { useTerminalLogic } from "@/composables/terminal/useTerminalLogic";
-import { useTerminalHistory } from "@/composables/terminal/useTerminalHistory";
-import { completeLine } from "@/composables/terminal/complete";
-import { useTui } from "@/composables/terminal/useTui";
+import { useTerminalOutput } from "@/terminal/useTerminalOutput";
+import { useTerminalCommands } from "@/terminal/useTerminalCommands";
+import { useTerminalLogic } from "@/terminal/useTerminalLogic";
+import { useTerminalHistory } from "@/terminal/useTerminalHistory";
+import { completeLine } from "@/terminal/complete";
+import { useTui } from "@/terminal/useTui";
 import IconExpand from "@/components/icons/IconExpand.vue";
 import IconCollapse from "@/components/icons/IconCollapse.vue";
 import IconClose from "@/components/icons/IconClose.vue";
 import { promptPath } from "@/site/shell";
-import type { OutputPart } from "@/data/terminal/Command";
+import type { OutputPart } from "@/terminal/commands/command";
 
 const { mode, send } = useTui();
 const isFull = computed(() => mode.value === "full");

@@ -1,4 +1,4 @@
-import type { Completion } from "../../site/shell";
+import type { Completion } from "@/terminal/complete";
 
 /**
  * A piece of an output line: plain text, or a span that is a link (`route`: an in-app page, which

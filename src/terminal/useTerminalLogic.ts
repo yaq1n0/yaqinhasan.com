@@ -1,7 +1,5 @@
 import type { Ref } from "vue";
-import { findCommand, type Command, type AddOutputFn } from "@/data/terminal/Command";
-
-export { findCommand };
+import { findCommand, type Command, type AddOutputFn } from "@/terminal/commands/command";
 
 export function useTerminalLogic(commands: Ref<Command[]>, addOutput: AddOutputFn) {
   function executeCommand(input: string): void {

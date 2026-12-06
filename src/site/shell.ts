@@ -1,7 +1,8 @@
 /**
- * The terminal's view of the site's file system: path resolution, listings, `tree` and Tab
- * completion over siteTree(). Pure (no Vue, no DOM), so tests drive it directly; the terminal
- * commands in src/data/terminal/FileCommands.ts call these and do the navigation.
+ * The terminal's view of the site's file system: path resolution, listings and `tree` over
+ * siteTree(). Pure (no Vue, no DOM), so tests drive it directly; the terminal commands in
+ * src/terminal/commands/files.ts call these and do the navigation (Tab completion is in
+ * src/terminal/complete.ts).
  *
  * Paths: the tree's root `/` is the visitor's home, so `~` and `/` name the same folder. A cwd is
  * always a folder path from the tree ("/" or "/projects/"), and it is never stored: cwdForRoute()
@@ -98,81 +99,3 @@ export const treeLines = (dir: SiteDir): string[] => {
 
 /** Whether an href is one of the site's pages (the tree's file and folder routes): in-app links navigate with the router. */
 export const isRoute = (href: string): boolean => href === routes.home || [...siteFiles(), ...siteFolders()].some((n) => n.route === href);
-
-/** The longest prefix the strings share */
-export const commonPrefix = (words: string[]): string =>
-  words.reduce((prefix, w) => {
-    let i = 0;
-    while (i < prefix.length && i < w.length && prefix[i] === w[i]) i++;
-    return prefix.slice(0, i);
-  }, words[0] ?? "");
-
-export type Completion = {
-  /** The completed word, or the word extended to the matches' common prefix */
-  word: string;
-  /** Every match, when there is more than one */
-  matches: string[];
-};
-
-/**
- * Completes a word from candidates: one match completes fully (with `suffix` unless the match ends
- * in "/"), several extend to their common prefix and are listed, none leaves the word as it is.
- * Case matters, unless nothing matches with it: then `cr` finds `CryptIt.md`.
- */
-export const completeWord = (word: string, candidates: readonly string[], suffix = " "): Completion => {
-  const exact = candidates.filter((c) => c.startsWith(word));
-  const matches = exact.length ? exact : candidates.filter((c) => c.toLowerCase().startsWith(word.toLowerCase()));
-  if (matches.length === 1) return { word: matches[0].endsWith("/") ? matches[0] : matches[0] + suffix, matches: [] };
-  if (matches.length > 1) {
-    // Matched ignoring case, the common prefix may be shorter than what was typed: keep the typed word then.
-    const prefix = commonPrefix(matches);
-    return { word: prefix.length >= word.length ? prefix : word, matches };
-  }
-  return { word, matches: [] };
-};
-
-/**
- * Completes a path relative to `cwd`: the part up to the last "/" picks the folder, the rest is
- * matched against its entries. `only: "dir"` offers folders alone (for `cd`).
- */
-export const completePath = (cwd: string, word: string, only?: "dir", root: SiteDir = siteTree()): Completion => {
-  const cut = word.lastIndexOf("/") + 1;
-  const base = word.slice(0, cut);
-  const stem = word.slice(cut);
-  const dir = base ? lookup(cwd, base, root) : lookup(cwd, ".", root);
-  if (dir?.kind !== "dir") return { word, matches: [] };
-  const names = dir.children.filter((c) => !only || c.kind === only).map(nodeName);
-  const done = completeWord(stem, names);
-  return { word: base + done.word, matches: done.matches };
-};
-
-/** A command's arguments split into its single-letter flags and its operands */
-export type ParsedArgs = {
-  /** Every flag letter given (`-la` gives l and a) */
-  flags: Set<string>;
-  operands: string[];
-  /** The first flag the command doesn't know, as the shell names it: "x" for `-x`, "--long" for `--long` */
-  invalid?: string;
-};
-
-/**
- * Splits `args` into flags and operands, like a shell utility: `-la`, `-al` and `-l -a` are the same
- * flags, a lone `-` is an operand, `--` ends the flags. Flags outside `known` are reported in `invalid`.
- */
-export const parseArgs = (args: readonly string[], known: string): ParsedArgs => {
-  const flags = new Set<string>();
-  const operands: string[] = [];
-  let invalid: string | undefined;
-  let ended = false;
-  for (const arg of args) {
-    if (ended || arg === "-" || !arg.startsWith("-")) operands.push(arg);
-    else if (arg === "--") ended = true;
-    else if (arg.startsWith("--")) invalid ??= arg;
-    else
-      for (const letter of arg.slice(1)) {
-        if (known.includes(letter)) flags.add(letter);
-        else invalid ??= letter;
-      }
-  }
-  return { flags, operands, invalid };
-};

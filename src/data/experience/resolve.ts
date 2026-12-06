@@ -1,7 +1,7 @@
 import { experiences } from "./experiences";
-import { experienceOverrides } from "./experienceOverrides";
-import { experienceCvOverrides } from "./experienceCvOverrides";
-import type { FullExperience, CVExperience, HighlightTag, TaggedHighlight } from "@/data/models/Experience";
+import { experienceOverrides } from "./siteOverrides";
+import { experienceCvOverrides } from "./cvOverrides";
+import type { FullExperience, CVExperience, HighlightTag, TaggedHighlight } from "@/data/types/Experience";
 
 /** Canonical order for highlight tags */
 const TAG_ORDER: HighlightTag[] = ["Featured", "AI", "Backend", "Integrations", "Infra", "DevOps", "Mentoring"];
@@ -10,7 +10,7 @@ const TAG_ORDER: HighlightTag[] = ["Featured", "AI", "Backend", "Integrations", 
 const resolveFullExperience = (id: string): FullExperience | undefined => {
   const base = experiences.find((e) => e.id === id);
   if (!base) {
-    console.warn(`[experienceHelpers] Override references unknown experience: "${id}"`);
+    console.warn(`[experience/resolve] Override references unknown experience: "${id}"`);
     return undefined;
   }
 
@@ -44,7 +44,7 @@ const resolveFullExperience = (id: string): FullExperience | undefined => {
 const resolveCVExperience = (id: string): CVExperience | undefined => {
   const base = experiences.find((e) => e.id === id);
   if (!base) {
-    console.warn(`[experienceHelpers] CV override references unknown experience: "${id}"`);
+    console.warn(`[experience/resolve] CV override references unknown experience: "${id}"`);
     return undefined;
   }
 

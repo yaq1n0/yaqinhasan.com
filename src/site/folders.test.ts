@@ -7,7 +7,7 @@ import { siteFiles, siteFolders, siteTree } from "./tree";
 import { experienceModel, folderDescription, homeModel, type FolderModel } from "./models";
 import { dirPage, isRoute, longListing, nodeName } from "./shell";
 import { dirRoute, dirs, routes, sections } from "./paths";
-import { routes as routerRoutes } from "../router";
+import { routeRecords } from "@/router";
 
 const hrefs = (model: FolderModel): string[] => model.items.map((i) => i.href ?? "");
 
@@ -69,7 +69,7 @@ describe("folder models", () => {
 
 describe("folder routes", () => {
   it.each(siteFolders())("routes $route to the folder page with its model, path and title", (dir) => {
-    const record = routerRoutes.find((r) => r.path === dir.route);
+    const record = routeRecords.find((r) => r.path === dir.route);
     expect(record).toBeDefined();
     expect((record!.component as { __name?: string }).__name).toBe("FolderPage");
     const props = (record!.props as () => Record<string, unknown>)();
@@ -77,7 +77,7 @@ describe("folder routes", () => {
   });
 
   it("has no redirects left", () => {
-    expect(routerRoutes.some((r) => "redirect" in r && r.redirect)).toBe(false);
+    expect(routeRecords.some((r) => "redirect" in r && r.redirect)).toBe(false);
   });
 
   it("treats folder routes as in-app pages", () => {

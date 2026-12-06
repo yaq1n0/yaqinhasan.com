@@ -1,4 +1,4 @@
-import type { BaseExperience } from "@/data/models/Experience";
+import type { BaseExperience } from "@/data/types/Experience";
 
 /**
  * The month the current role ends ("Dec 2026"), while it still reads "now": from the January after it,
@@ -6,7 +6,7 @@ import type { BaseExperience } from "@/data/models/Experience";
  */
 export const currentRoleEnds: string | undefined = "Dec 2026";
 
-/** Source-of-truth experience data. Highlights carry tags (ordered by TAG_ORDER in experienceHelpers). */
+/** Source-of-truth experience data. Highlights carry tags (ordered by TAG_ORDER in resolve.ts). */
 export const experiences: BaseExperience[] = [
   {
     id: "portswigger",
