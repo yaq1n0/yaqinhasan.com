@@ -1,18 +1,26 @@
 /**
  * The CV: the public cv.json document, and the /cv page (printed to cv.pdf by `render:cv`).
- * Contact details (email, phone) only ever reach the page's `details`, and only while `looking`.
+ * Of these models, only the page's `details` carries contact details (email, phone), and only while `looking`.
+ * They come from build-time env (see cvData): a build that sets them inlines them into the site's JS bundle,
+ * which every page loads, so setting them makes them public whatever this model shows.
  */
 import { cvData } from "@/data/cvData";
 import { looking } from "@/data/featureFlags";
 import type { CV } from "@/data/types/CV";
 import { displayUrl } from "@/site/paths";
 
-/** The CV without contact details (email, phone), whatever the environment. Every agent-facing output goes through this. */
+type Basics = NonNullable<CV["basics"]>;
+
+/** The `basics` fields that are public. Anything else (email, phone, or a field added later) is dropped. */
+const publicBasicsFields = new Set<string>(["name", "url", "location", "profiles"] satisfies (keyof Basics)[]);
+
+/**
+ * The CV without contact details (email, phone), whatever the environment: `basics` keeps only the
+ * allowlisted fields, in the source's key order. Every agent-facing output goes through this.
+ */
 export const publicCv = (cv: CV): CV => {
   if (!cv.basics) return { ...cv };
-  const basics = { ...cv.basics };
-  delete basics.email;
-  delete basics.phone;
+  const basics: Basics = Object.fromEntries(Object.entries(cv.basics).filter(([key]) => publicBasicsFields.has(key)));
   return { ...cv, basics };
 };
 

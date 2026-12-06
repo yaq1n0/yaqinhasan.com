@@ -24,6 +24,13 @@ describe("publicCv", () => {
     expect(withContact.basics?.email).toBe(EMAIL);
   });
 
+  it("keeps only the allowlisted basics fields, so a field added later is dropped", () => {
+    const basics = { ...withContact.basics, secret: "someone-else@example.invalid" } as NonNullable<CV["basics"]>;
+    const cv = publicCv({ ...withContact, basics });
+    expect(cv.basics).not.toHaveProperty("secret");
+    expect(Object.keys(cv.basics ?? {})).toEqual(["name", "url", "location", "profiles"]);
+  });
+
   it("cv.json carries no contact details and none of the profile's prose", () => {
     const basics = cvJson().basics ?? {};
     expect(Object.keys(basics)).toEqual(["name", "url", "location", "profiles"]);
