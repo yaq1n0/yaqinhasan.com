@@ -26,7 +26,7 @@ export type TuiMode = "off" | "split" | "full";
 export type TuiEvent = "toggle" | "escape" | "close" | "fullscreen" | "navigate" | "back";
 
 /** Widths up to this (px) are narrow: no split, the terminal is full screen when shown. Matches the layout's 900px breakpoint. */
-export const NARROW_MAX = 900;
+const NARROW_MAX = 900;
 
 export const isNarrow = (viewportWidth: number): boolean => viewportWidth <= NARROW_MAX;
 

@@ -1,5 +1,6 @@
 import { findCommand, type Command, type AddOutputFn } from "./command";
 import { homeModel } from "@/site/models";
+import { displayUrl } from "@/site/paths";
 import { isRoute } from "@/site/shell";
 import { helpCopy } from "@/data/copy/terminal";
 
@@ -53,10 +54,7 @@ export function createBasicCommands(addOutput: AddOutputFn, { commands, clear }:
         addOutput("output", home.name);
         addOutput("dim", `${home.role}, ${home.location}`);
         for (const link of home.links)
-          addOutput("output", [
-            `  ${`${link.label} `.padEnd(12)}`,
-            { text: link.href.replace(/^https?:\/\//, ""), href: link.href, route: isRoute(link.href) }
-          ]);
+          addOutput("output", [`  ${`${link.label} `.padEnd(12)}`, { text: displayUrl(link.href), href: link.href, route: isRoute(link.href) }]);
       }
     },
     {
