@@ -40,10 +40,12 @@ npm run prettier:fix
 
 ### One page, one tree
 
-- A pinned sidebar (name, role, blurb, CV links, section index, profile icons) beside one quiet reading
-  column; below 900px the sidebar becomes the header and the index a sticky row on home, and other pages get a
-  compact header (name, terminal icon, human/agent toggle) (`SiteLayout.vue`, `SiteSidebar.vue`).
-- The site is a file tree (`src/site/tree.ts`): `/` previews each folder (Experience, Projects, Writing), and every
+- A pinned sidebar beside one quiet reading column: the name with the terminal icon, role and city, the human/agent
+  toggle, blurb and tagline, the nav (Home, Experience, Projects, Blog, CV with its PDF download), then the profile
+  icons and the theme wheel. Below 900px the sidebar becomes the header and the nav a sticky row across the top: in
+  full on home (icons above the nav); other pages get one row (name and terminal icon, the human/agent toggle) over
+  the nav (`SiteLayout.vue`, `SiteSidebar.vue`).
+- The site is a file tree (`src/site/tree.ts`): `/` previews each folder (Experience, Projects, Blog), and every
   file has its own page (`/experience/<id>`, `/projects/<id>`, `/blog/<slug>`, `/cv`). Folders are pages too:
   `/experience`, `/projects` and `/blog` list every file in the folder, expanded (`FolderPage.vue`); home's section
   paths (`~/projects/`) and file pages' breadcrumbs link to them. The router and the prerendered routes are generated
@@ -58,7 +60,7 @@ npm run prettier:fix
   `/cv.json` (`/cv`'s file), `/cv.pdf`, `/experience/<id>.md`, `/projects/<id>.md`, `/blog/<slug>.md`. The Markdown comes from pure
   functions in `src/site/markdown.ts`; `postbuild` (`scripts/generate-agent-files.ts`) writes them into `dist/`.
 - The sidebar's **human / agent** switch (or `view agent|human` in the terminal) swaps the page for exactly the file an
-  agent receives, rendered by the same functions, with a Copy button; the sidebar index becomes the file tree. A
+  agent receives, rendered by the same functions, with a Copy button; the sidebar's nav becomes the file tree. A
   folder page shows the folder's `ls -l` listing (generated, not served). The choice persists in `localStorage`.
 - Each page links its file with `<link rel="alternate">` (Markdown, or `llms.txt` on `/` and `cv.json` on `/cv`); `/` carries JSON-LD `Person`.
   There is no `Accept: text/markdown` negotiation. `npm run dev` serves the same files from the same generators
@@ -103,11 +105,18 @@ for the full gating table and caveats.
 ### Theme System
 
 - The default theme is neutral (greys); its values live in `src/styles/tailwind.css` (`:root`)
-- 20 palette themes are data in `src/theme/palettes.ts`; `deriveTokens()` in `src/theme/tokens.ts` turns each into the
-  same six tokens (`--bg`, `--surface`, `--ink`, `--mute`, `--rule`, `--accent`) for light and dark mode
-- Visitors switch in the terminal: `theme list`, `theme <name>`, `theme light|dark|auto` (or `theme mode …`)
+- 20 palette themes are data in `src/theme/palettes.ts`; `deriveBold()` in `src/theme/tokens.ts` turns each into the
+  same six tokens (`--bg`, `--surface`, `--ink`, `--mute`, `--rule`, `--accent`) for light and dark mode: a ground
+  that keeps the palette's colour, with surface, mute and rules leaning toward the accent. Where a palette's ground is
+  too strong for the contrast floors it steps back toward plain, and falls back to `deriveTokens()` (the plainer
+  derivation) if none passes
+- Visitors switch with the theme wheel (`ThemeWheel.vue`, the last icon in the sidebar): every theme is a wedge;
+  hover or arrow keys preview it on the whole page, click or Enter keeps it, and the hub cycles auto, light and dark.
+  Or in the terminal: `theme list`, `theme <name>`, `theme light|dark|auto` (or `theme mode …`)
 - The choice (`{ palette, mode }`) is stored in localStorage; mode `auto` follows the system light/dark setting
-- An inline script in `index.html` applies the stored theme before first paint, so there is no flash
+- An inline script in `index.html` applies the stored theme before first paint from the token values `useTheme()`
+  caches, so there is no flash. A cache from an older format (`THEME_CONFIG.varsVersion`; v1 predates Bold) is
+  ignored: that visitor's first paint is neutral once, then their palette, and the cache is rewritten
 
 ## CI/CD
 

@@ -106,6 +106,6 @@ flowchart TD
 
 ## Theme Validation Scripts
 
-| File Name              | `npm run` command   | Function                                                                                                             |
-| ---------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `validate-contrast.ts` | `validate:contrast` | Checks the neutral theme and every palette theme, in light and dark mode, against the WCAG AA pairs in `ThemeConfig` |
+| File Name              | `npm run` command   | Function                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validate-contrast.ts` | `validate:contrast` | Checks the neutral theme and every palette theme (as `deriveBold()` ships it), in light and dark mode, against the WCAG AA pairs in `ThemeConfig` (ink and mute on bg and surface, accent on bg, all ≥ 4.5:1); palette themes must also meet Bold's floors: ink ≥ 12:1 on bg (`INK_MIN_CONTRAST`) and rules ≥ 1.5:1 on bg (`BOLD.rule`). Exits non-zero on any failure |
