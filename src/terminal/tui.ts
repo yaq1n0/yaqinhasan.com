@@ -61,6 +61,9 @@ export const PANE = {
   bigStep: 80
 } as const;
 
+/** The localStorage key for the width the visitor chose: a whole number of px, as a string */
+export const PANE_STORAGE_KEY = "terminal-width";
+
 /** The widest the pane may be in a viewport (never below the minimum) */
 export const maxWidth = (viewportWidth: number): number => Math.max(PANE.min, Math.floor(viewportWidth * PANE.maxShare));
 

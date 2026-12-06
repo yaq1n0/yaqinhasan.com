@@ -1,19 +1,16 @@
 import { computed, ref } from "vue";
-import { THEME_CONFIG } from "@/theme/ThemeConfig";
-import { PANE, clampWidth, isNarrow, maxWidth, nextMode, parseWidth, type TuiEvent, type TuiMode } from "./tui";
+import { PANE, PANE_STORAGE_KEY, clampWidth, isNarrow, maxWidth, nextMode, parseWidth, type TuiEvent, type TuiMode } from "./tui";
 
 /**
  * TUI mode state: the terminal's mode and its pane width. Module state, so the layout, the terminal
  * and the divider share one copy. The mode always starts `off` (also in the prerender) and is not
  * stored, so hydration matches the prerendered HTML; the width is stored under
- * THEME_CONFIG.storageKeys.paneWidth. Which page is shown is the router's business, never this one's.
+ * PANE_STORAGE_KEY. Which page is shown is the router's business, never this one's.
  */
 const mode = ref<TuiMode>("off");
 /** The width the visitor chose; what's shown is clamped to the viewport */
 const width = ref<number>(PANE.default);
 const viewport = ref<number>(1280);
-
-const KEY = THEME_CONFIG.storageKeys.paneWidth;
 
 let started = false;
 
@@ -22,7 +19,7 @@ const start = () => {
   if (started || typeof window === "undefined") return;
   started = true;
   try {
-    width.value = parseWidth(localStorage.getItem(KEY));
+    width.value = parseWidth(localStorage.getItem(PANE_STORAGE_KEY));
   } catch {
     // No storage: the default width.
   }
@@ -32,7 +29,7 @@ const start = () => {
 
 const store = (value: number) => {
   try {
-    localStorage.setItem(KEY, String(value));
+    localStorage.setItem(PANE_STORAGE_KEY, String(value));
   } catch {
     // Storage can be full or blocked; the width then lasts for the visit.
   }
