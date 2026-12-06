@@ -22,7 +22,7 @@
     <div ref="terminalBody" class="body">
       <!-- A link followed from the output shows its page: full screen drops to split -->
       <div class="out" role="log" aria-live="polite" @click="followed">
-        <div v-for="(line, index) in outputLines" :key="index" :class="[line.type, { row: line.row }]">
+        <div v-for="(line, index) in lines" :key="index" :class="[line.type, { row: line.row }]">
           <span v-if="line.prompt" class="ps">{{ `${line.prompt} ` }}</span>
           <!-- A two-column row (help): the term, then its description in a column of its own -->
           <template v-if="line.row">
@@ -48,10 +48,10 @@
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
-          @keydown.enter.prevent="handleExecuteCommand"
-          @keydown.up.prevent="navigateHistory('up')"
-          @keydown.down.prevent="navigateHistory('down')"
-          @keydown.tab.prevent="handleTab"
+          @keydown.enter.prevent="enter"
+          @keydown.up.prevent="currentInput = browse('up')"
+          @keydown.down.prevent="currentInput = browse('down')"
+          @keydown.tab.prevent="currentInput = complete(currentInput)"
         />
       </div>
     </div>
@@ -60,17 +60,12 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
-import { useTerminalOutput } from "@/terminal/useTerminalOutput";
-import { useTerminalCommands } from "@/terminal/useTerminalCommands";
-import { useTerminalLogic } from "@/terminal/useTerminalLogic";
-import { useTerminalHistory } from "@/terminal/useTerminalHistory";
-import { completeLine } from "@/terminal/complete";
+import { useTerminal } from "@/terminal/useTerminal";
 import { useTui } from "@/terminal/useTui";
+import type { OutputPart } from "@/terminal/commands/command";
 import IconExpand from "@/components/icons/IconExpand.vue";
 import IconCollapse from "@/components/icons/IconCollapse.vue";
 import IconClose from "@/components/icons/IconClose.vue";
-import { promptPath } from "@/site/shell";
-import type { OutputPart } from "@/terminal/commands/command";
 
 const { mode, send } = useTui();
 const isFull = computed(() => mode.value === "full");
@@ -79,54 +74,17 @@ const terminalBody = ref<HTMLElement | null>(null);
 const terminalInput = ref<HTMLInputElement | null>(null);
 const currentInput = ref("");
 
-const { outputLines, addOutput, addCommand, clear } = useTerminalOutput(terminalBody);
-const { commands, cwd, isDevMode } = useTerminalCommands(addOutput, clear);
-const { executeCommand } = useTerminalLogic(commands, addOutput);
-const { addToHistory, navigateHistory: navigateHistoryFn } = useTerminalHistory();
-
-// guest@yaqin:~/projects$ ; dev mode swaps the user for `dev` (dev@yaqin:~/projects$), since the path is now the cwd.
-// The header strip shows the same identity, without the `$`.
-const identity = computed(() => `${isDevMode.value ? "dev" : "guest"}@yaqin:${promptPath(cwd.value)}`);
-const prompt = computed(() => `${identity.value}$`);
+const { lines, identity, prompt, run, complete, browse } = useTerminal(terminalBody);
 
 /** The text of some output parts, links and all */
 const partText = (parts: OutputPart[]) => parts.map((p) => (typeof p === "string" ? p : p.text)).join("");
 
-function run(input: string) {
-  addCommand(prompt.value, input);
-  if (!input.trim()) return;
-  addToHistory(input.trim());
-  executeCommand(input);
-}
-
 // Enter's default is prevented: `exit` moves focus to the terminal icon mid-keystroke, and the
 // keypress would otherwise click it and reopen the terminal.
-function handleExecuteCommand() {
+function enter() {
   const input = currentInput.value;
   currentInput.value = "";
   run(input);
-}
-
-function navigateHistory(direction: "up" | "down") {
-  currentInput.value = navigateHistoryFn(direction);
-}
-
-/**
- * Tab completes the last word. Several candidates are listed as a shell does: the line as typed,
- * echoed under its prompt, then the candidates as one block; the input keeps the common prefix.
- */
-function handleTab() {
-  const input = currentInput.value;
-  const done = completeLine(commands.value, input);
-  if (!done) return;
-  if (done.matches.length) {
-    addCommand(prompt.value, input);
-    addOutput(
-      "output",
-      done.matches.flatMap((name, i) => [...(i ? ["  "] : []), { text: name, nowrap: true }])
-    );
-  }
-  currentInput.value = done.line;
 }
 
 function focus() {
@@ -151,7 +109,7 @@ function focusFromClick(e: MouseEvent) {
 // Opens on an empty prompt: type anything, and an unknown command points to help.
 onMounted(focus);
 
-defineExpose({ focus, run });
+defineExpose({ focus });
 </script>
 
 <style scoped>

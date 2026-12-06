@@ -31,6 +31,9 @@ export type Command = {
 /** Prints a line (`row`: a two-column row, see OutputLine). Output is text, never HTML. */
 export type AddOutputFn = (type: Exclude<OutputLine["type"], "command">, content: string | OutputPart[], row?: boolean) => void;
 
+/** Names on one line, two spaces apart, each kept whole: the line wraps between them, never inside one */
+export const nameList = (names: readonly string[]): OutputPart[] => names.flatMap((name, i) => [...(i ? ["  "] : []), { text: name, nowrap: true }]);
+
 /** Finds a command by name or alias */
 export const findCommand = (commands: readonly Command[], name: string): Command | undefined =>
   commands.find((cmd) => cmd.name === name || cmd.aliases?.includes(name));

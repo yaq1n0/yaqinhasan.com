@@ -1,21 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { ref } from "vue";
-import { createSimpleCommands } from "./basic";
+import { createBasicCommands } from "./basic";
 import { helpCopy } from "@/data/copy/terminal";
 import type { Command, OutputPart } from "./command";
 
 const setup = () => {
   const lines: { type: string; parts: OutputPart[]; row?: boolean }[] = [];
-  const all = ref<Command[]>([]);
-  all.value = [
-    ...createSimpleCommands(
-      (type, content, row) => lines.push({ type, parts: typeof content === "string" ? [content] : content, row }),
-      all,
-      () => {}
-    ),
+  const all: Command[] = [
+    ...createBasicCommands((type, content, row) => lines.push({ type, parts: typeof content === "string" ? [content] : content, row }), {
+      commands: () => all,
+      clear: () => {}
+    }),
     { name: "ls", description: "List a folder", execute: () => {} }
   ];
-  const help = all.value.find((c) => c.name === "help")!;
+  const help = all.find((c) => c.name === "help")!;
   return { lines, help };
 };
 

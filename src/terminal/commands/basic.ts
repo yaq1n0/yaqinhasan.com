@@ -1,10 +1,18 @@
-import type { Ref } from "vue";
 import { findCommand, type Command, type AddOutputFn } from "./command";
 import { homeModel } from "@/site/models";
 import { isRoute } from "@/site/shell";
 import { helpCopy } from "@/data/copy/terminal";
 
-export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Command[]>, clear: () => void): Command[] {
+/** What `help` and `clear` act on: every command the terminal has, and its output */
+export type BasicControls = {
+  /** All the terminal's commands, these included (`help` lists them) */
+  commands: () => readonly Command[];
+  /** Empties the output */
+  clear: () => void;
+};
+
+/** help, clear, whoami, echo, date */
+export function createBasicCommands(addOutput: AddOutputFn, { commands, clear }: BasicControls): Command[] {
   return [
     {
       name: "help",
@@ -14,7 +22,7 @@ export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Co
         const row = (cmd: Command, indent = "") =>
           addOutput("output", [`${indent}${cmd.aliases ? `${cmd.name} (${cmd.aliases.join(", ")})` : cmd.name}`, cmd.description], true);
         if (args[0]) {
-          const cmd = findCommand(allCommands.value, args[0].toLowerCase());
+          const cmd = findCommand(commands(), args[0].toLowerCase());
           return cmd ? row(cmd) : addOutput("error", `help: no help for ${args[0]}`);
         }
         addOutput("dim", helpCopy.intro);
@@ -23,7 +31,7 @@ export function createSimpleCommands(addOutput: AddOutputFn, allCommands: Ref<Co
           addOutput("dim", "");
           addOutput("dim", title);
           for (const name of names) {
-            const cmd = findCommand(allCommands.value, name);
+            const cmd = findCommand(commands(), name);
             if (cmd) row(cmd, "  ");
           }
         }
