@@ -173,12 +173,16 @@ onBeforeUnmount(spy.stop);
   display: flex;
   flex-direction: column;
 }
-/* Pinned 48px from the top, in the aside's column (left: auto keeps the aside's own position) */
+/* Pinned 48px from the top, in the aside's column (left: auto keeps the aside's own position).
+   overflow-y: auto clips the x axis too, so a 12px gutter each side (margin pulls it back into the column)
+   keeps what hangs past the column's edge visible: the terminal icon's hover square, focus rings. */
 @media (min-width: 901px) {
   .pin {
     position: fixed;
     top: 48px;
-    width: 220px;
+    width: calc(220px + 24px);
+    margin-left: -12px;
+    padding-inline: 12px;
     height: calc(100vh - 48px);
     /* Short windows (or zoom): the sidebar scrolls on its own, so nothing below the fold is lost */
     overflow-y: auto;
