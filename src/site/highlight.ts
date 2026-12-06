@@ -1,5 +1,5 @@
 /**
- * The agent view's quiet highlighting (.plan/design.html `hl`): headings bold, quotes and URLs
+ * The agent view's quiet highlighting: headings bold, quotes and URLs
  * muted, JSON keys muted. Returns HTML whose text is exactly the input: only spans are added and
  * every character is escaped, so the <pre>'s textContent equals the served file.
  */

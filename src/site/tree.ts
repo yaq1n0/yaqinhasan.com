@@ -6,8 +6,8 @@
  * writes nothing for them.
  */
 import {
-  cvJson,
   cvJsonText,
+  cvPageModel,
   experienceFolderModel,
   experienceIds,
   experienceModel,
@@ -18,7 +18,8 @@ import {
   projectIds,
   projectModel,
   projectsFolderModel,
-  type FolderModel
+  type FolderModel,
+  type PageModel
 } from "./models";
 import { experienceMd, llmsTxt, postMd, projectMd } from "./markdown";
 import { dirRoute, dirs, dirTitle, fileLabels, files, mediaType, routes } from "./paths";
@@ -33,8 +34,8 @@ export type SiteFile = {
   description?: string;
   /** The human page showing this file, if any */
   route?: string;
-  /** The view model behind the file and its page */
-  model?: () => unknown;
+  /** The model behind the file's page (the router's props for `route`) */
+  model?: () => PageModel;
   /** The file's contents (Markdown, JSON, text). Every file has one except cv.pdf, a binary rendered by `render:cv`. */
   content?: () => string;
 };
@@ -115,7 +116,7 @@ export const siteTree = (): SiteDir =>
   dir(dirs.root, [
     // Home's file is llms.txt, and /cv's is cv.json: one machine-readable file per page, no Markdown twins.
     { kind: "file", path: files.llms, title: fileLabels.llms, route: routes.home, model: homeModel, content: () => llmsTxt(siteTree(), homeModel()) },
-    { kind: "file", path: files.cvJson, title: fileLabels.cvJson, route: routes.cv, model: cvJson, content: cvJsonText },
+    { kind: "file", path: files.cvJson, title: fileLabels.cvJson, route: routes.cv, model: cvPageModel, content: cvJsonText },
     // Rendered from /cv by `render:cv` and committed under public/.
     { kind: "file", path: files.cvPdf, title: fileLabels.cvPdf },
     folder(dirs.experience, experienceIds().map(experienceFile), experienceFolderModel),

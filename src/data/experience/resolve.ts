@@ -1,10 +1,7 @@
 import { experiences } from "./experiences";
 import { experienceOverrides } from "./siteOverrides";
 import { experienceCvOverrides } from "./cvOverrides";
-import type { FullExperience, CVExperience, HighlightTag, TaggedHighlight } from "@/data/types/Experience";
-
-/** Canonical order for highlight tags */
-const TAG_ORDER: HighlightTag[] = ["Featured", "AI", "Backend", "Integrations", "Infra", "DevOps", "Mentoring"];
+import type { FullExperience, CVExperience, TaggedHighlight } from "@/data/types/Experience";
 
 /** Resolve a base experience + website overrides → FullExperience */
 const resolveFullExperience = (id: string): FullExperience | undefined => {
@@ -22,10 +19,6 @@ const resolveFullExperience = (id: string): FullExperience | undefined => {
     return ho ? { ...h, ...ho } : h;
   });
 
-  // Derive unique tags in canonical order
-  const tagSet = new Set(highlights.flatMap((h) => h.tags));
-  const tags = TAG_ORDER.filter((t) => tagSet.has(t));
-
   return {
     id,
     company: override.company ?? base.company,
@@ -35,8 +28,7 @@ const resolveFullExperience = (id: string): FullExperience | undefined => {
     startDate: override.startDate ?? base.startDate,
     endDate: override.endDate ?? base.endDate,
     summary: override.summary ?? base.summary,
-    highlights,
-    tags
+    highlights
   };
 };
 
@@ -60,7 +52,7 @@ const resolveCVExperience = (id: string): CVExperience | undefined => {
   };
 };
 
-/** For ExperiencePage.vue — all experiences with rich tag metadata */
+/** Every role on the site (the keys of siteOverrides, in order), with its website overrides applied */
 export const fullExperiences: FullExperience[] = Object.keys(experienceOverrides)
   .map(resolveFullExperience)
   .filter((e): e is FullExperience => !!e);

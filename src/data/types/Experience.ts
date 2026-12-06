@@ -35,7 +35,7 @@ export type ExperienceOverride = Partial<Omit<BaseExperience, "id" | "highlights
   highlightOverrides?: Partial<Record<number, Partial<TaggedHighlight>>>;
 };
 
-/** Resolved experience for ExperiencePage.vue — rich, with tag metadata */
+/** Resolved experience for the site: the base experience with its website overrides applied */
 export type FullExperience = {
   id: string;
   company: string;
@@ -46,6 +46,4 @@ export type FullExperience = {
   endDate: string;
   summary?: string;
   highlights: TaggedHighlight[];
-  /** All unique tags across highlights, in display order */
-  tags: HighlightTag[];
 };

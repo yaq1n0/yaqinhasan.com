@@ -2,11 +2,11 @@ import type { BaseExperience } from "@/data/types/Experience";
 
 /**
  * The month the current role ends ("Dec 2026"), while it still reads "now": from the January after it,
- * the site shows this month in place of "now" (nowOr() in src/site/models.ts). Undefined: "now" stays.
+ * the site shows this month in place of "now" (nowOr() in src/site/models/format.ts). Undefined: "now" stays.
  */
 export const currentRoleEnds: string | undefined = "Dec 2026";
 
-/** Source-of-truth experience data. Highlights carry tags (ordered by TAG_ORDER in resolve.ts). */
+/** Source-of-truth experience data. Highlights carry tags, kept as data: the site doesn't show them. */
 export const experiences: BaseExperience[] = [
   {
     id: "portswigger",

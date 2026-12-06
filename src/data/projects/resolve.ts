@@ -17,7 +17,7 @@ const normalizeEmptyArray = <T>(arr?: T[]): T[] | undefined => (arr && arr.lengt
 const virtualProjectIds = new Set(["opensona", "ClassiForge", "voidapply.com", "DownloadBetterGPU"]);
 const isVirtualProject = (id: string) => virtualProjectIds.has(id);
 
-/** Resolve a project for the Projects page */
+/** Resolve a project for the site */
 const resolveFullProject = (id: string): FullProject | undefined => {
   const gh = findMatchedRepo(id);
   if (!gh && !isVirtualProject(id)) {
@@ -39,7 +39,7 @@ const resolveFullProject = (id: string): FullProject | undefined => {
   };
 };
 
-/** All projects with category attached, in definition order (src/site/models.ts picks the curated ones for the site) */
+/** All projects with category attached, in definition order (src/site/models picks the curated ones for the site) */
 const getFullProjects = (): FullProject[] =>
   Object.keys(projectOverrides)
     .map(resolveFullProject)

@@ -21,12 +21,10 @@ import { computed } from "vue";
 import { useHead } from "@unhead/vue";
 import FileBreadcrumb from "@/components/FileBreadcrumb.vue";
 import type { ProjectModel } from "@/site/models";
+import { displayUrl } from "@/site/paths";
 
 /** A curated project; the router passes its model and its file's path (siteTree) */
 const props = defineProps<{ model: ProjectModel; file: string }>();
-
-/** "https://github.com/yaq1n0/opl-py" → "github.com/yaq1n0/opl-py" */
-const displayUrl = (url: string) => url.replace(/^https?:\/\//, "");
 
 // A computed head: the router reuses this component between project pages, so the props change in place.
 useHead(computed(() => ({ title: props.model.name, meta: [{ name: "description", content: props.model.description }] })));

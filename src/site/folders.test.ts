@@ -1,13 +1,12 @@
 /**
- * Folder pages (/experience, /projects, /blog): routed from siteTree() folders, listing the folder's
- * files from the same models as home, and listed `ls -l` style in the agent view.
+ * Folder pages (/experience, /projects, /blog): siteTree() folders, listing the folder's files from
+ * the same models as home, and listed `ls -l` style in the agent view. Their routes: src/router.test.ts.
  */
 import { describe, it, expect } from "vitest";
 import { siteFiles, siteFolders, siteTree } from "./tree";
 import { experienceModel, folderDescription, homeModel, type FolderModel } from "./models";
 import { dirPage, isRoute, longListing, nodeName } from "./shell";
 import { dirRoute, dirs, routes, sections } from "./paths";
-import { routeRecords } from "@/router";
 
 const hrefs = (model: FolderModel): string[] => model.items.map((i) => i.href ?? "");
 
@@ -67,19 +66,7 @@ describe("folder models", () => {
   });
 });
 
-describe("folder routes", () => {
-  it.each(siteFolders())("routes $route to the folder page with its model, path and title", (dir) => {
-    const record = routeRecords.find((r) => r.path === dir.route);
-    expect(record).toBeDefined();
-    expect((record!.component as { __name?: string }).__name).toBe("FolderPage");
-    const props = (record!.props as () => Record<string, unknown>)();
-    expect(props).toEqual({ model: dir.model!(), dir: dir.path, title: dir.title });
-  });
-
-  it("has no redirects left", () => {
-    expect(routeRecords.some((r) => "redirect" in r && r.redirect)).toBe(false);
-  });
-
+describe("folder pages in the app", () => {
   it("treats folder routes as in-app pages", () => {
     for (const dir of siteFolders()) expect(isRoute(dir.route)).toBe(true);
   });
