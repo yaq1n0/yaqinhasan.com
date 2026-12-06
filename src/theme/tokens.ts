@@ -79,7 +79,7 @@ function groundAndInk(sorted: readonly string[], mode: ColorMode, m: number): { 
  */
 export function deriveBold(palette: Palette, mode: ColorMode): TokenSet {
   const sorted = byLuminance(palette);
-  // `m += step` (not `start + i * step`) matches the approved sketch to the last bit.
+  // `m += step` (not `start + i * step`): the float steps are part of the output tokens.test.ts pins.
   for (let m: number = mode === "light" ? BOLD.bgLight : BOLD.bgDark; m <= 1; m += BOLD.bgStep) {
     try {
       const { bg, ink } = groundAndInk(sorted, mode, m);

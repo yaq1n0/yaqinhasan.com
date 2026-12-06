@@ -112,7 +112,7 @@ const joke = computed(() => (devModeShown.value ? picked : null));
 </script>
 
 <style scoped>
-/* Option 5 from .plan/design.html: a pinned 220px sidebar beside a 620px reading column;
+/* A pinned 220px sidebar beside a 620px reading column;
    below 900px the sidebar becomes the header (home: in full; other pages: compact), its nav a sticky top row. */
 .site {
   max-width: 1080px;

@@ -108,7 +108,7 @@ describe("deriveBold (what the site ships)", () => {
     for (const mode of MODES) expect(deriveBold(reordered, mode)).toEqual(deriveBold(moon, mode));
   });
 
-  it("pins one palette's output (the approved sketch's values)", () => {
+  it("pins kyoto-dusk's tokens in both modes", () => {
     expect(deriveBold(palette("kyoto-dusk"), "light")).toEqual({
       "--bg": "#f7dfcc",
       "--surface": "#f1d3bc",
