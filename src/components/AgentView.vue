@@ -60,7 +60,7 @@ const copy = async (e: MouseEvent) => {
 </script>
 
 <style scoped>
-/* .plan/design.html agentMain(): the request line, the file in mono, then Copy */
+/* The agent view: the request line, the file in mono, then Copy */
 .agent {
   max-width: 680px;
 }

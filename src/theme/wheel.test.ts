@@ -43,7 +43,7 @@ describe("WHEEL", () => {
     expect(greys.map((t) => t.c)).toEqual(greys.map((t) => t.c).sort((a, b) => b - a));
   });
 
-  it("matches the approved sketch's order", () => {
+  it("pins the full wedge order", () => {
     expect(WHEEL.map((t) => t.slug)).toEqual([
       "neutral",
       "plum-ember",

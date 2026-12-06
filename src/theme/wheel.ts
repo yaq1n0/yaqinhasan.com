@@ -5,7 +5,7 @@
 
 import { THEME_CONFIG } from "./ThemeConfig";
 import { PALETTES } from "./palettes";
-import { luminance } from "./color";
+import { hexToRgb, luminance } from "./color";
 
 export type WheelTheme = {
   slug: string;
@@ -20,9 +20,10 @@ export const NEUTRAL_WHEEL: WheelTheme = { slug: THEME_CONFIG.neutral, name: "Ne
 /** Below this HSL chroma (0–1), a palette's most saturated stop counts as grey. */
 export const GREY_CHROMA = 0.22;
 
-/** HSL hue (degrees) and chroma (0–1) of a `#rrggbb` colour. */
+/** HSL hue (degrees) and chroma (0–1) of a hex colour. */
 export function hexHsl(hex: string): { h: number; c: number } {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const rgb = hexToRgb(hex);
+  const [r, g, b] = [rgb.r, rgb.g, rgb.b].map((v) => v / 255);
   const max = Math.max(r, g, b);
   const c = max - Math.min(r, g, b);
   const hue = c === 0 ? 0 : max === r ? ((g - b) / c + 6) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4;

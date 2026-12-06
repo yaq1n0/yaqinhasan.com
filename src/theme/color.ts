@@ -30,7 +30,7 @@ export function hexToRgb(hex: string): Rgb {
   };
 }
 
-export function rgbToHex({ r, g, b }: Rgb): string {
+function rgbToHex({ r, g, b }: Rgb): string {
   const channel = (v: number) =>
     Math.round(Math.min(255, Math.max(0, v)))
       .toString(16)
