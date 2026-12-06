@@ -3,7 +3,7 @@
  * contrast pairs that `validate:contrast` and the tests check.
  *
  * The neutral theme's values live in `src/styles/tailwind.css` (`:root`); palette themes are
- * derived from `palettes.ts` by `deriveTokens()` in `tokens.ts`.
+ * derived from `palettes.ts` by `deriveBold()` in `tokens.ts`.
  */
 
 export const THEME_CONFIG = {
@@ -26,6 +26,13 @@ export const THEME_CONFIG = {
     vars: "theme-vars",
     paneWidth: "terminal-width"
   },
+
+  /**
+   * The format of the cached `theme-vars`: `{ v, palette, vars }`. Bump it whenever the derivation
+   * changes (as it did for Bold), and in the inline script in `index.html`, so a stale cache is never
+   * painted. A visitor with a stale cache sees neutral for the first paint, then their palette.
+   */
+  varsVersion: 2,
 
   /** Colour combinations that must pass WCAG AA for normal text, in every theme and both modes. */
   contrastPairs: [

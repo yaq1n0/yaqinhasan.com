@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { THEME_CONFIG } from "./ThemeConfig";
 import { findPalette } from "./palettes";
 import { paletteVars } from "./tokens";
-import { DEFAULT_THEME, applyTheme, parseThemeState, serializeThemeState, themeVars } from "./state";
+import { DEFAULT_THEME, applyTheme, cacheVars, nextMode, parseThemeState, serializeThemeState, themeVars } from "./state";
 
 const { state: STATE_KEY, vars: VARS_KEY } = THEME_CONFIG.storageKeys;
 
@@ -46,11 +46,11 @@ describe("applyTheme", () => {
     root().removeAttribute("data-mode");
   });
 
-  it("sets a palette's variables as light-dark() and caches them", () => {
+  it("sets a palette's variables as light-dark() and caches them, tagged with the format and palette", () => {
     applyTheme({ palette: "shrine-gate", mode: "auto" }, root(), localStorage);
     const vars = paletteVars(findPalette("shrine-gate")!);
     for (const token of THEME_CONFIG.tokens) expect(root().style.getPropertyValue(token)).toBe(vars[token]);
-    expect(JSON.parse(localStorage.getItem(VARS_KEY)!)).toEqual(vars);
+    expect(JSON.parse(localStorage.getItem(VARS_KEY)!)).toEqual({ v: THEME_CONFIG.varsVersion, palette: "shrine-gate", vars });
     expect(root().getAttribute("data-mode")).toBe("auto");
     expect(root().style.getPropertyValue("color-scheme")).toBe("light dark");
   });
@@ -63,6 +63,22 @@ describe("applyTheme", () => {
     expect(root().getAttribute("data-mode")).toBe("light");
     expect(root().style.getPropertyValue("color-scheme")).toBe("light");
     expect(themeVars({ palette: "neutral", mode: "auto" })).toBeNull();
+  });
+
+  it("without storage (a preview) leaves the cache alone", () => {
+    applyTheme({ palette: "shrine-gate", mode: "auto" }, root(), localStorage);
+    const cached = localStorage.getItem(VARS_KEY);
+    applyTheme({ palette: "low-tide", mode: "auto" }, root());
+    expect(localStorage.getItem(VARS_KEY)).toBe(cached);
+    expect(root().style.getPropertyValue("--bg")).toBe(paletteVars(findPalette("low-tide")!)["--bg"]);
+  });
+});
+
+describe("nextMode", () => {
+  it("cycles auto → light → dark → auto", () => {
+    expect(nextMode("auto")).toBe("light");
+    expect(nextMode("light")).toBe("dark");
+    expect(nextMode("dark")).toBe("auto");
   });
 });
 
@@ -103,8 +119,9 @@ describe("index.html pre-paint script", () => {
       // What a previous visit left behind: the state, and the variables applyTheme() cached for it.
       localStorage.clear();
       if (raw !== null) localStorage.setItem(STATE_KEY, raw);
-      const vars = themeVars(parseThemeState(raw));
-      if (vars) localStorage.setItem(VARS_KEY, JSON.stringify(vars));
+      const state = parseThemeState(raw);
+      const vars = themeVars(state);
+      if (vars) localStorage.setItem(VARS_KEY, JSON.stringify(cacheVars(state.palette, vars)));
 
       resetRoot();
       new Function(script)();
@@ -113,6 +130,30 @@ describe("index.html pre-paint script", () => {
       resetRoot();
       applyTheme(parseThemeState(raw), document.documentElement);
       expect(fromScript).toEqual(snapshot());
+    });
+  }
+
+  it("uses the same cache format version as THEME_CONFIG", () => {
+    expect(script).toContain(`cached.v === ${THEME_CONFIG.varsVersion}`);
+  });
+
+  // A cache the current derivation did not write: paint neutral (in the stored mode) rather than stale colours.
+  const stale = {
+    "a cache from before the format was versioned (the old derivation)": JSON.stringify(paletteVars(findPalette("kyoto-dusk")!)),
+    "a cache from an older format version": JSON.stringify({ ...cacheVars("kyoto-dusk", themeVars({ palette: "kyoto-dusk", mode: "dark" })!), v: 1 }),
+    "a cache for another palette": JSON.stringify(cacheVars("low-tide", themeVars({ palette: "low-tide", mode: "dark" })!))
+  };
+  for (const [what, cached] of Object.entries(stale)) {
+    it(`ignores ${what}`, () => {
+      localStorage.clear();
+      localStorage.setItem(STATE_KEY, serializeThemeState({ palette: "kyoto-dusk", mode: "dark" }));
+      localStorage.setItem(VARS_KEY, cached);
+      resetRoot();
+      new Function(script)();
+      expect(snapshot()).toEqual({
+        mode: "dark",
+        style: Object.fromEntries([["color-scheme", "dark"], ...THEME_CONFIG.tokens.map((t) => [t, ""])])
+      });
     });
   }
 });

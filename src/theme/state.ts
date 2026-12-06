@@ -22,6 +22,12 @@ export function isThemeMode(value: unknown): value is ThemeMode {
   return typeof value === "string" && (THEME_CONFIG.modes as readonly string[]).includes(value);
 }
 
+/** The next mode in turn: auto → light → dark → auto (the theme wheel's hub). */
+export function nextMode(mode: ThemeMode): ThemeMode {
+  const { modes } = THEME_CONFIG;
+  return modes[(modes.indexOf(mode) + 1) % modes.length];
+}
+
 export function isPaletteName(value: unknown): value is string {
   return value === THEME_CONFIG.neutral || (typeof value === "string" && findPalette(value) !== undefined);
 }
@@ -57,16 +63,30 @@ export function serializeThemeState(state: ThemeState): string {
   return JSON.stringify({ palette: state.palette, mode: state.mode });
 }
 
+/** What `applyTheme()` caches under `theme-vars`: the variables, tagged with the format and the palette they belong to. */
+export type CachedVars = { v: number; palette: string; vars: Record<string, string> };
+
+export function cacheVars(palette: string, vars: Record<string, string>): CachedVars {
+  return { v: THEME_CONFIG.varsVersion, palette, vars };
+}
+
+const varsByPalette = new Map<string, Record<string, string>>();
+
 /** The CSS variables a state sets inline, or `null` for neutral (whose values live in `tailwind.css`). */
 export function themeVars(state: ThemeState): Record<string, string> | null {
   const palette = findPalette(state.palette);
-  return palette ? paletteVars(palette) : null;
+  if (!palette) return null;
+  // Derived once per palette: the theme wheel applies one on every hover.
+  let vars = varsByPalette.get(palette.slug);
+  if (!vars) varsByPalette.set(palette.slug, (vars = paletteVars(palette)));
+  return vars;
 }
 
 /**
  * Applies a state to `root`: the `data-mode` attribute, the matching `color-scheme` (which is what
- * `light-dark()` follows), and the palette's variables (cleared for neutral). Caches the variables
- * under `theme-vars` so the inline script in `index.html` can apply them before first paint.
+ * `light-dark()` follows), and the palette's variables (cleared for neutral). With `storage`, caches
+ * the variables under `theme-vars` so the inline script in `index.html` can apply them before first
+ * paint; a preview passes no storage, so it never reaches the next visit.
  */
 export function applyTheme(state: ThemeState, root: HTMLElement, storage?: Storage): void {
   const vars = themeVars(state);
@@ -77,7 +97,7 @@ export function applyTheme(state: ThemeState, root: HTMLElement, storage?: Stora
 
   if (!storage) return;
   try {
-    if (vars) storage.setItem(THEME_CONFIG.storageKeys.vars, JSON.stringify(vars));
+    if (vars) storage.setItem(THEME_CONFIG.storageKeys.vars, JSON.stringify(cacheVars(state.palette, vars)));
     else storage.removeItem(THEME_CONFIG.storageKeys.vars);
   } catch {
     // Storage can be full or blocked; the theme still applies for this page.

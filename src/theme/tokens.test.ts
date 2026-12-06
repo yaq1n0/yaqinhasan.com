@@ -3,7 +3,7 @@ import { join } from "path";
 import { describe, it, expect } from "vitest";
 import { THEME_CONFIG, type ColorMode } from "./ThemeConfig";
 import { PALETTES, findPalette, type Palette } from "./palettes";
-import { BG_MIX, DARK_GROUND, INK_MIN_CONTRAST, RULE_CONTRAST, SURFACE_MIX, deriveTokens, paletteVars } from "./tokens";
+import { BG_MIX, BOLD, DARK_GROUND, INK_MIN_CONTRAST, RULE_CONTRAST, SURFACE_MIX, deriveBold, deriveTokens, paletteVars } from "./tokens";
 import { contrast, hexToOklch, hexToRgb, isHex, luminance, mix, oklchToHex } from "./color";
 import { parseNeutralTokens } from "./neutral";
 import { checkContrast } from "./contrast";
@@ -55,7 +55,7 @@ describe("palettes", () => {
   });
 });
 
-describe("deriveTokens", () => {
+describe("deriveTokens (Bold's fallback)", () => {
   it("returns exactly the configured tokens, as hex", () => {
     const tokens = deriveTokens(palette("indigo-hour"), "light");
     expect(Object.keys(tokens).sort()).toEqual([...THEME_CONFIG.tokens].sort());
@@ -123,12 +123,76 @@ describe("deriveTokens", () => {
   }
 });
 
+describe("deriveBold (what the site ships)", () => {
+  it("returns exactly the configured tokens, as hex", () => {
+    for (const mode of MODES) {
+      const tokens = deriveBold(palette("indigo-hour"), mode);
+      expect(Object.keys(tokens).sort()).toEqual([...THEME_CONFIG.tokens].sort());
+      Object.values(tokens).forEach((v) => expect(isHex(v)).toBe(true));
+    }
+  });
+
+  it("ignores stop order", () => {
+    const moon = palette("moon-haze");
+    const reordered: Palette = { ...moon, stops: [...moon.stops].reverse() as unknown as Palette["stops"] };
+    for (const mode of MODES) expect(deriveBold(reordered, mode)).toEqual(deriveBold(moon, mode));
+  });
+
+  it("pins one palette's output (the approved sketch's values)", () => {
+    expect(deriveBold(palette("kyoto-dusk"), "light")).toEqual({
+      "--bg": "#f7dfcc",
+      "--surface": "#f1d3bc",
+      "--ink": "#0b1634",
+      "--mute": "#7e5542",
+      "--rule": "#e0b18f",
+      "--accent": "#aa4600"
+    });
+    expect(deriveBold(palette("kyoto-dusk"), "dark")).toEqual({
+      "--bg": "#0d121f",
+      "--surface": "#1e1920",
+      "--ink": "#f1c8a8",
+      "--mute": "#b17655",
+      "--rule": "#4c2c22",
+      "--accent": "#e76c28"
+    });
+  });
+
+  it("keeps more of the palette in the ground than deriveTokens, for every palette (none falls back)", () => {
+    for (const p of PALETTES) {
+      for (const mode of MODES) {
+        const bold = deriveBold(p, mode);
+        const plain = deriveTokens(p, mode);
+        expect(bold, `${p.slug} ${mode}`).not.toEqual(plain);
+        const ground = mode === "light" ? "#ffffff" : DARK_GROUND;
+        expect(contrast(bold["--bg"], ground), `${p.slug} ${mode}`).toBeGreaterThanOrEqual(contrast(plain["--bg"], ground));
+      }
+    }
+  });
+
+  for (const p of PALETTES) {
+    for (const mode of MODES) {
+      it(`${p.slug} (${mode}) meets every floor`, () => {
+        const t = deriveBold(p, mode);
+        expect(contrast(t["--ink"], t["--bg"])).toBeGreaterThanOrEqual(INK_MIN_CONTRAST);
+        expect(contrast(t["--mute"], t["--bg"])).toBeGreaterThanOrEqual(AA);
+        expect(contrast(t["--mute"], t["--surface"])).toBeGreaterThanOrEqual(AA);
+        expect(contrast(t["--accent"], t["--bg"])).toBeGreaterThanOrEqual(AA);
+        expect(contrast(t["--rule"], t["--bg"])).toBeGreaterThanOrEqual(BOLD.rule);
+        expect(t["--surface"]).toBe(mix(t["--bg"], t["--accent"], BOLD.surface));
+        if (mode === "light") expect(luminance(t["--bg"])).toBeGreaterThan(luminance(t["--ink"]));
+        else expect(luminance(t["--bg"])).toBeLessThan(luminance(t["--ink"]));
+        expect(checkContrast(t).every((c) => c.aa)).toBe(true);
+      });
+    }
+  }
+});
+
 describe("paletteVars", () => {
-  it("sets every token as light-dark(<light>, <dark>)", () => {
+  it("sets every token as light-dark(<light>, <dark>), from deriveBold", () => {
     const p = palette("low-tide");
     const vars = paletteVars(p);
-    const light = deriveTokens(p, "light");
-    const dark = deriveTokens(p, "dark");
+    const light = deriveBold(p, "light");
+    const dark = deriveBold(p, "dark");
     expect(Object.keys(vars)).toEqual([...THEME_CONFIG.tokens]);
     for (const token of THEME_CONFIG.tokens) expect(vars[token]).toBe(`light-dark(${light[token]}, ${dark[token]})`);
   });

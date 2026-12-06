@@ -31,8 +31,11 @@
           } else if (value && typeof value === "object") {
             if (value.mode === "light" || value.mode === "dark") mode = value.mode;
             if (value.palette && value.palette !== "neutral") {
-              var vars = JSON.parse(localStorage.getItem("theme-vars") || "null");
-              for (var token in vars) root.style.setProperty(token, vars[token]);
+              // Only a cache in the current format (THEME_CONFIG.varsVersion) and for this palette; else neutral until the app applies it.
+              var cached = JSON.parse(localStorage.getItem("theme-vars") || "null");
+              if (cached && cached.v === 2 && cached.palette === value.palette) {
+                for (var token in cached.vars) root.style.setProperty(token, cached.vars[token]);
+              }
             }
           }
         } catch (e) {}
