@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, it, expect, vi } from "vitest";
 import { experienceMd, llmsTxt, postMd, projectMd } from "./markdown";
-import { experienceIds, experienceModel, homeModel, postModel, postSlugs, projectIds, projectModel, publicCv, type HomeModel } from "./models";
+import { experienceIds, experienceModel, homeModel, postModel, postSlugs, projectIds, projectModel, type HomeModel } from "./models";
+import { publicCv } from "./models/cv";
 import { highlight } from "./highlight";
 import { siteFiles, siteTree } from "./tree";
 import { cvData } from "@/data/cvData";

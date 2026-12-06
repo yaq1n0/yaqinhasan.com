@@ -1,6 +1,6 @@
 import { useStorage } from "@vueuse/core";
 import { computed, effectScope, ref, watch, type Ref } from "vue";
-import { THEME_CONFIG, type ThemeMode } from "./ThemeConfig";
+import { THEME_CONFIG, type ThemeMode } from "./themeConfig";
 import { PALETTES } from "./palettes";
 import { DEFAULT_THEME, applyTheme, isPaletteName, isThemeMode, nextMode, parseThemeState, serializeThemeState, type ThemeState } from "./state";
 

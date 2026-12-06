@@ -1,6 +1,6 @@
 /**
  * Hand-curated projects for the site, in display order. Only these are listed and get a file
- * (`/projects/<id>`); everything else is reachable via GitHub. Ids are keys of projectOverrides.
+ * (`/projects/<id>`); everything else is reachable via GitHub. Ids are keys of projectSiteOverrides.
  */
 export const curated = {
   /** Shown in the Projects section. */

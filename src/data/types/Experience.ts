@@ -5,10 +5,10 @@ export type CVExperience = NonNullable<CV["work"]>[number];
 
 // --- Rich experience types for the website pipeline ---
 
-/** Tag categories for grouping highlights */
+/** Tag categories for highlights */
 export type HighlightTag = "Featured" | "AI" | "Backend" | "Integrations" | "Infra" | "DevOps" | "Mentoring";
 
-/** A single highlight with tags for filtering/grouping */
+/** A single highlight and its tags. Nothing reads the tags yet: the site and the CV show the text only. */
 export type TaggedHighlight = {
   text: string;
   tags: HighlightTag[];
@@ -31,19 +31,9 @@ export type BaseExperience = {
 
 /** Override shape for website-specific tweaks (mirrors ProjectOverride pattern) */
 export type ExperienceOverride = Partial<Omit<BaseExperience, "id" | "highlights">> & {
-  /** Override individual highlights by index, or append new ones */
+  /** Override individual highlights by index (it can't add highlights: only the base's are kept) */
   highlightOverrides?: Partial<Record<number, Partial<TaggedHighlight>>>;
 };
 
-/** Resolved experience for the site: the base experience with its website overrides applied */
-export type FullExperience = {
-  id: string;
-  company: string;
-  title: string;
-  product?: string;
-  techStack: string[];
-  startDate: string;
-  endDate: string;
-  summary?: string;
-  highlights: TaggedHighlight[];
-};
+/** Resolved experience for the site: the base experience with its website overrides applied (same shape) */
+export type FullExperience = BaseExperience;

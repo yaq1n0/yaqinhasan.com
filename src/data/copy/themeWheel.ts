@@ -1,4 +1,4 @@
-import type { ThemeMode } from "@/theme/ThemeConfig";
+import type { ThemeMode } from "@/theme/themeConfig";
 
 /**
  * The theme wheel's words (ThemeWheel.vue): what its controls are called, and the caption's hint under the shown

@@ -3,10 +3,12 @@
  * the same models as home, and listed `ls -l` style in the agent view. Their routes: src/router.test.ts.
  */
 import { describe, it, expect } from "vitest";
-import { siteFiles, siteFolders, siteTree } from "./tree";
-import { experienceModel, folderDescription, homeModel, type FolderModel } from "./models";
-import { dirPage, isRoute, longListing, nodeName } from "./shell";
-import { dirRoute, dirs, routes, sections } from "./paths";
+import { siteFiles, siteFolders, siteTree } from "@/site/tree";
+import { dirPage, isRoute, longListing, nodeName } from "@/site/shell";
+import { dirRoute, dirs, routes, sections } from "@/site/paths";
+import { folderDescription, type FolderModel } from "./folders";
+import { homeModel } from "./home";
+import { experienceModel } from "./pages";
 
 const hrefs = (model: FolderModel): string[] => model.items.map((i) => i.href ?? "");
 

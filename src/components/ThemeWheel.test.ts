@@ -3,7 +3,7 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { nextTick } from "vue";
 import ThemeWheel from "./ThemeWheel.vue";
 import { useTheme } from "@/theme/useTheme";
-import { THEME_CONFIG } from "@/theme/ThemeConfig";
+import { THEME_CONFIG } from "@/theme/themeConfig";
 import { themeVars } from "@/theme/state";
 import { WHEEL, wheelIndex } from "@/theme/wheel";
 

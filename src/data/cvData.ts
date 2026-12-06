@@ -1,5 +1,5 @@
 import type { CV } from "@/data/types/CV";
-import { CVProjects } from "@/data/projects/resolve";
+import { cvProjects } from "@/data/projects/resolve";
 import { cvExperiences } from "@/data/experience/resolve";
 import { profile } from "./profile";
 
@@ -37,7 +37,7 @@ export const cvData: CV = {
       ]
     }
   ],
-  projects: CVProjects,
+  projects: cvProjects,
   skills: [
     { name: "Languages", keywords: ["Java", "Python", "TypeScript", "C#", "Rust", "Swift", "SQL"] },
     {

@@ -6,7 +6,7 @@
  * values; `state.test.ts` runs that script against these functions to keep the two in step.
  */
 
-import { THEME_CONFIG, type ThemeMode } from "./ThemeConfig";
+import { THEME_CONFIG, type ThemeMode } from "./themeConfig";
 import { findPalette } from "./palettes";
 import { paletteVars } from "./tokens";
 

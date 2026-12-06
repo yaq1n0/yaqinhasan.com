@@ -3,7 +3,7 @@
  * where each token is written as `--token: light-dark(<light hex>, <dark hex>);`.
  */
 
-import { THEME_CONFIG, type ColorMode, type TokenSet } from "./ThemeConfig";
+import { THEME_CONFIG, type ColorMode, type TokenSet } from "./themeConfig";
 import { isHex } from "./color";
 
 export function parseNeutralTokens(css: string): Record<ColorMode, TokenSet> {

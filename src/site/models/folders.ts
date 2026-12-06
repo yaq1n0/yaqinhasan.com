@@ -15,7 +15,8 @@ import {
   type HomePostItem,
   type HomeProjectItem
 } from "./home";
-import { education, projectIds, roleBullets } from "./pages";
+import { education, roleBullets } from "./entries";
+import { projectIds } from "./pages";
 
 /** A role or education entry as the home page lists it, plus a role's full CV bullets (none for education) */
 export type ExperienceFolderItem = HomeExperienceItem & { bullets: string[] };

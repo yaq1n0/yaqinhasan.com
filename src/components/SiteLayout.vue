@@ -31,10 +31,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import AgentView from "./AgentView.vue";
-import TerminalPane from "./TerminalPane.vue";
-import PaneDivider from "./PaneDivider.vue";
-import SiteSidebar from "./SiteSidebar.vue";
+import AgentView from "@/components/AgentView.vue";
+import TerminalPane from "@/components/TerminalPane.vue";
+import PaneDivider from "@/components/PaneDivider.vue";
+import SiteSidebar from "@/components/SiteSidebar.vue";
 import IconTerminal from "@/components/icons/IconTerminal.vue";
 import { useTui } from "@/terminal/useTui";
 import { useDevMode } from "@/composables/useDevMode";

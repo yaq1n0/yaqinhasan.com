@@ -7,7 +7,8 @@ import { afterEach, describe, it, expect, vi } from "vitest";
 import { cvData } from "@/data/cvData";
 import { profile } from "@/data/profile";
 import type { CV } from "@/data/types/CV";
-import { cvJson, cvPageModel, homeModel, publicCv } from "@/site/models";
+import { cvJson, cvPageModel, publicCv } from "./cv";
+import { homeModel } from "./home";
 
 const EMAIL = "someone@example.invalid";
 const PHONE = "+44 0000 000000";
@@ -89,7 +90,7 @@ describe("the gate, wired to the environment and the looking flag", () => {
     vi.stubEnv("VITE_CV_PHONE", PHONE);
     vi.doMock("@/data/featureFlags", () => ({ looking }));
     vi.resetModules();
-    const [models, tree] = await Promise.all([import("@/site/models"), import("@/site/tree")]);
+    const [models, tree] = await Promise.all([import("./cv"), import("@/site/tree")]);
     const cvFile = tree.siteFiles().find((f) => f.path === "/cv.json")!;
     return { models, tree, cvFile };
   };

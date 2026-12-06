@@ -1,5 +1,5 @@
 import type { useTheme } from "@/theme/useTheme";
-import { THEME_CONFIG } from "@/theme/ThemeConfig";
+import { THEME_CONFIG } from "@/theme/themeConfig";
 import { NEUTRAL_WHEEL } from "@/theme/wheel";
 import { completeFirstArg, completeWord } from "@/terminal/complete";
 import type { Command, AddOutputFn } from "./command";

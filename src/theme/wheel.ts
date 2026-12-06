@@ -3,7 +3,7 @@
  * goes. `ThemeWheel.vue` renders them; `wheel.test.ts` pins them.
  */
 
-import { THEME_CONFIG } from "./ThemeConfig";
+import { THEME_CONFIG } from "./themeConfig";
 import { PALETTES } from "./palettes";
 import { hexToRgb, luminance } from "./color";
 

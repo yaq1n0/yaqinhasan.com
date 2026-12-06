@@ -1,9 +1,11 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { experienceModel, homeModel, isUsableDescription, monthPeriod, nowOr, roleTitle, yearPeriod } from "./models";
-import { routes } from "./paths";
+import { isUsableDescription, monthPeriod, nowOr, roleTitle, yearPeriod } from "./format";
+import { homeModel } from "./home";
+import { experienceModel } from "./pages";
+import { routes } from "@/site/paths";
 import { fullExperiences } from "@/data/experience/resolve";
 import { curated } from "@/data/projects/curated";
-import { projectOverrides } from "@/data/projects/siteOverrides";
+import { projectSiteOverrides } from "@/data/projects/siteOverrides";
 import { fullProjects } from "@/data/projects/resolve";
 import { profile } from "@/data/profile";
 
@@ -72,8 +74,8 @@ describe("curated projects", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it.each(ids)("%s is a projectOverrides key and resolves", (id) => {
-    expect(Object.keys(projectOverrides)).toContain(id);
+  it.each(ids)("%s is a projectSiteOverrides key and resolves", (id) => {
+    expect(Object.keys(projectSiteOverrides)).toContain(id);
     expect(fullProjects.find((p) => p.id === id)).toBeDefined();
   });
 

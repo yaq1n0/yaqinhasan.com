@@ -16,7 +16,8 @@ repo root:
 
 ```sh
 npx tsx -e '
-import { homeModel, isUsableDescription } from "./src/site/models";
+import { homeModel } from "./src/site/models";
+import { isUsableDescription } from "./src/site/models/format";
 import { fullExperiences } from "./src/data/experience/resolve";
 const h = homeModel();
 for (const e of fullExperiences)
@@ -27,7 +28,7 @@ for (const p of [...h.projects.featured, ...h.projects.more, ...h.projects.joke]
 ```
 
 No output means there is nothing to do: stop. Education entries show no summary, so skip them.
-`npm run test` fails on the same gaps (`src/site/models.test.ts`, "home model copy").
+`npm run test` fails on the same gaps (`src/site/models/models.test.ts`, "home model copy").
 
 ## 2. Read the source
 

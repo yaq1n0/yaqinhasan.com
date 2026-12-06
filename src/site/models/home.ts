@@ -13,7 +13,7 @@ import type { FullProject } from "@/data/types/Project";
 import type { ProfileLink } from "@/data/profile";
 import { fileLabels, files, routes } from "@/site/paths";
 import { buildTime, monthPeriod, nowOr, PRESENT, roleTitle, yearPeriod } from "./format";
-import { education, educationId, fullProjectsById, type Education } from "./pages";
+import { education, educationId, fullProjectsById, type Education } from "./entries";
 
 export type HomeExperienceItem = {
   company: string;
@@ -87,7 +87,7 @@ export const projectItem = (p: FullProject, withPage: boolean): HomeProjectItem 
 export const curatedProjects = (ids: readonly string[]): FullProject[] =>
   ids.map((id) => {
     const p = fullProjectsById.get(id);
-    if (!p) throw new Error(`[models] Curated project "${id}" doesn't resolve (not a projectOverrides key?)`);
+    if (!p) throw new Error(`[models] Curated project "${id}" doesn't resolve (not a projectSiteOverrides key?)`);
     return p;
   });
 

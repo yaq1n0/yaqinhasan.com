@@ -8,7 +8,7 @@
  * no Bold ground passes.
  */
 
-import { THEME_CONFIG, type ColorMode, type ThemeToken, type TokenSet } from "./ThemeConfig";
+import { THEME_CONFIG, type ColorMode, type ThemeToken, type TokenSet } from "./themeConfig";
 import type { Palette } from "./palettes";
 import { contrast, hexToOklch, luminance, mix, oklchToHex } from "./color";
 

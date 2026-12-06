@@ -1,5 +1,5 @@
 import { experiences } from "./experiences";
-import { experienceOverrides } from "./siteOverrides";
+import { experienceSiteOverrides } from "./siteOverrides";
 import { experienceCvOverrides } from "./cvOverrides";
 import type { FullExperience, CVExperience, TaggedHighlight } from "@/data/types/Experience";
 
@@ -11,7 +11,7 @@ const resolveFullExperience = (id: string): FullExperience | undefined => {
     return undefined;
   }
 
-  const override = experienceOverrides[id] ?? {};
+  const override = experienceSiteOverrides[id] ?? {};
 
   // Merge highlight-level overrides
   const highlights: TaggedHighlight[] = base.highlights.map((h, i) => {
@@ -53,7 +53,7 @@ const resolveCVExperience = (id: string): CVExperience | undefined => {
 };
 
 /** Every role on the site (the keys of siteOverrides, in order), with its website overrides applied */
-export const fullExperiences: FullExperience[] = Object.keys(experienceOverrides)
+export const fullExperiences: FullExperience[] = Object.keys(experienceSiteOverrides)
   .map(resolveFullExperience)
   .filter((e): e is FullExperience => !!e);
 

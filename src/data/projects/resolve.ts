@@ -1,6 +1,6 @@
 import { githubProjects } from "./githubProjects";
-import { projectOverrides } from "./siteOverrides";
-import { cvOverrides } from "./cvOverrides";
+import { projectSiteOverrides } from "./siteOverrides";
+import { projectCvOverrides } from "./cvOverrides";
 import type { FullProject, CVProject } from "@/data/types/Project";
 
 // create a map once, so that all subsequent findMatchedRepo by id calls are O(1) instead of O(n)
@@ -21,11 +21,11 @@ const isVirtualProject = (id: string) => virtualProjectIds.has(id);
 const resolveFullProject = (id: string): FullProject | undefined => {
   const gh = findMatchedRepo(id);
   if (!gh && !isVirtualProject(id)) {
-    console.warn(`[resolveProjects] Override references unknown repo: "${id}"`);
+    console.warn(`[projects/resolve] Override references unknown repo: "${id}"`);
     return undefined;
   }
 
-  const override = projectOverrides[id];
+  const override = projectSiteOverrides[id];
   return {
     id,
     name: override.name ?? gh?.name ?? id, // id = repo name
@@ -41,7 +41,7 @@ const resolveFullProject = (id: string): FullProject | undefined => {
 
 /** All projects with category attached, in definition order (src/site/models picks the curated ones for the site) */
 const getFullProjects = (): FullProject[] =>
-  Object.keys(projectOverrides)
+  Object.keys(projectSiteOverrides)
     .map(resolveFullProject)
     .filter((p): p is FullProject => !!p);
 
@@ -52,11 +52,11 @@ const resolveCVProject = (id: string): CVProject | undefined => {
   const gh = findMatchedRepo(id);
 
   if (!gh && !isVirtualProject(id)) {
-    console.warn(`[resolveProjects] CV override references unknown repo: "${id}"`);
+    console.warn(`[projects/resolve] CV override references unknown repo: "${id}"`);
     return undefined;
   }
 
-  const overrides = cvOverrides[id];
+  const overrides = projectCvOverrides[id];
   return {
     name: overrides?.name ?? gh?.name,
     description: overrides?.description ?? gh?.description ?? undefined,
@@ -65,10 +65,10 @@ const resolveCVProject = (id: string): CVProject | undefined => {
   };
 };
 
-/** For CV rendering and cv.json — projects listed in cvOverrides, in array order */
-const getCVProjects = (): CVProject[] =>
-  Object.keys(cvOverrides)
+/** For CV rendering and cv.json — projects listed in projectCvOverrides, in array order */
+const getCvProjects = (): CVProject[] =>
+  Object.keys(projectCvOverrides)
     .map(resolveCVProject)
     .filter((p): p is CVProject => !!p);
 
-export const CVProjects = getCVProjects();
+export const cvProjects = getCvProjects();

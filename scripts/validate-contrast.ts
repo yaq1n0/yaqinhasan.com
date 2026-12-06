@@ -10,7 +10,7 @@
 
 import { readFileSync } from "fs";
 import { join } from "path";
-import { THEME_CONFIG, type ColorMode, type TokenSet } from "../src/theme/ThemeConfig";
+import { THEME_CONFIG, type ColorMode, type TokenSet } from "../src/theme/themeConfig";
 import { PALETTES, type Palette } from "../src/theme/palettes";
 import { BOLD, INK_MIN_CONTRAST, paletteVars } from "../src/theme/tokens";
 import { parseNeutralTokens } from "../src/theme/neutral";

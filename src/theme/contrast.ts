@@ -1,4 +1,4 @@
-import { THEME_CONFIG, type TokenSet } from "./ThemeConfig";
+import { THEME_CONFIG, type TokenSet } from "./themeConfig";
 import { contrast } from "./color";
 
 export type ContrastCheck = {

@@ -5,7 +5,7 @@ import type { ExperienceOverride } from "@/data/types/Experience";
  * Only experiences listed here appear on the site (home, /experience and their own pages).
  * Key = BaseExperience.id from experiences.ts.
  */
-export const experienceOverrides: Record<string, ExperienceOverride> = {
+export const experienceSiteOverrides: Record<string, ExperienceOverride> = {
   portswigger: {},
   "cambridge-kinetics": {
     // No overrides needed yet — base data is already website-ready.

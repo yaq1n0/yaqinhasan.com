@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { describe, it, expect } from "vitest";
-import { THEME_CONFIG, type ColorMode } from "./ThemeConfig";
+import { THEME_CONFIG, type ColorMode } from "./themeConfig";
 import { PALETTES, findPalette, type Palette } from "./palettes";
 import { BG_MIX, BOLD, DARK_GROUND, INK_MIN_CONTRAST, RULE_CONTRAST, SURFACE_MIX, deriveBold, deriveTokens, paletteVars } from "./tokens";
 import { contrast, hexToOklch, isHex, luminance, mix } from "./color";

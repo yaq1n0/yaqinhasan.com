@@ -3,34 +3,11 @@
  * /blog/<slug>), and the ids that have one. The Markdown renderers turn the same models into the
  * pages' .md files.
  */
-import { cvData } from "@/data/cvData";
-import { fullExperiences, cvExperiencesById } from "@/data/experience/resolve";
-import { fullProjects } from "@/data/projects/resolve";
+import { fullExperiences } from "@/data/experience/resolve";
 import { curated } from "@/data/projects/curated";
 import { blogPosts, blogPostsBySlug } from "@/data/blog/blogPosts";
-import type { CV } from "@/data/types/CV";
-import type { FullExperience } from "@/data/types/Experience";
+import { education, educationId, fullProjectsById, roleBullets } from "./entries";
 import { buildTime, fullPeriod, monthPeriod, nowOr, roleTitle, yearPeriod } from "./format";
-
-// --- Entries shared with the home and folder models ---------------------------------------
-
-export type Education = NonNullable<CV["education"]>[number];
-
-export const education = (): Education[] => cvData.education ?? [];
-
-const slugify = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-/** Education entries have no id in the data; derive a stable one from the institution. */
-export const educationId = (edu: Education): string => slugify(edu.institution ?? "education");
-
-/** A role's full bullets: the CV's, matched by id; roles not on the CV fall back to their website highlights. */
-export const roleBullets = (role: FullExperience): string[] => cvExperiencesById[role.id]?.highlights ?? role.highlights.map((h) => h.text);
-
-export const fullProjectsById = new Map(fullProjects.map((p) => [p.id, p]));
 
 // --- Experience ----------------------------------------------------------------------------
 

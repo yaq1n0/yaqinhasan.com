@@ -7,9 +7,9 @@
 
 import { stripVTControlCharacters } from "util";
 import { githubProjects } from "../src/data/projects/githubProjects";
-import { projectOverrides } from "../src/data/projects/siteOverrides";
+import { projectSiteOverrides } from "../src/data/projects/siteOverrides";
 import { curated } from "../src/data/projects/curated";
-import { cvOverrides } from "../src/data/projects/cvOverrides";
+import { projectCvOverrides } from "../src/data/projects/cvOverrides";
 
 const RESET = "\x1b[0m";
 const BOLD = "\x1b[1m";
@@ -23,7 +23,7 @@ const check = `${GREEN}✓${RESET}`;
 const dash = `${GRAY}–${RESET}`;
 
 const listedIds = new Set<string>([...curated.featured, ...curated.more]);
-const cvIds = new Set(Object.keys(cvOverrides));
+const cvIds = new Set(Object.keys(projectCvOverrides));
 
 // Collect all unique IDs across all three sources
 const allIds = new Set([...githubProjects.map((p) => p.id), ...listedIds, ...cvIds]);
@@ -36,7 +36,7 @@ const rows = Array.from(allIds).map((id) => ({
   onGitHub: githubIds.has(id),
   onListed: listedIds.has(id),
   onCV: cvIds.has(id),
-  category: projectOverrides[id]?.category ?? null
+  category: projectSiteOverrides[id]?.category ?? null
 }));
 
 // Sort: github projects first (alphabetical), then override-only entries

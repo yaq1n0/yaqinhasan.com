@@ -1,8 +1,8 @@
 import { CVProject } from "@/data/types/Project";
 
-// Array order = CV display order. Each entry's key is the GitHub repo name.
+// Key order = CV display order. Each entry's key is the GitHub repo name.
 // Only repos listed here appear in the CV.
-export const cvOverrides: Record<string, Partial<CVProject>> = {
+export const projectCvOverrides: Record<string, Partial<CVProject>> = {
   ClassiForge: {
     name: "ClassiForge • Agentic refinement & eval tooling for classifiers",
     description:

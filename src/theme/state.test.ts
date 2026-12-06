@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { describe, it, expect, beforeEach } from "vitest";
-import { THEME_CONFIG } from "./ThemeConfig";
+import { THEME_CONFIG } from "./themeConfig";
 import { findPalette } from "./palettes";
 import { paletteVars } from "./tokens";
 import { DEFAULT_THEME, applyTheme, cacheVars, nextMode, parseThemeState, serializeThemeState, themeVars } from "./state";
