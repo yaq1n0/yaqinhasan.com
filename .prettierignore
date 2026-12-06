@@ -2,3 +2,7 @@
 /src/data/models/CV.ts
 /src/data/projects/githubProjects.ts
 /src/data/blog/blogPosts.ts
+
+# git-excluded local planning files
+/.plan/
+/PLAN.md
