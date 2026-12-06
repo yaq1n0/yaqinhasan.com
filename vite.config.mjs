@@ -72,20 +72,16 @@ export default defineConfig({
       return paths.filter((p) => !p.includes(":"));
     }
   },
-  base: "/",
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-      "~@": fileURLToPath(new URL("./src", import.meta.url))
+      "@": fileURLToPath(new URL("./src", import.meta.url))
     }
   },
   server: {
     port: 3000
   },
-  publicDir: "public",
   build: {
-    assetsInlineLimit: 0,
-    outDir: "dist"
+    assetsInlineLimit: 0
   },
   test: {
     globals: true,
