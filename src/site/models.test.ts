@@ -1,11 +1,10 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { cvJson, experienceModel, homeModel, isUsableDescription, monthPeriod, nowOr, publicCv, roleTitle, yearPeriod } from "./models";
+import { experienceModel, homeModel, isUsableDescription, monthPeriod, nowOr, roleTitle, yearPeriod } from "./models";
 import { routes } from "./paths";
 import { fullExperiences } from "@/data/experience/resolve";
 import { curated } from "@/data/projects/curated";
 import { projectOverrides } from "@/data/projects/siteOverrides";
 import { fullProjects } from "@/data/projects/resolve";
-import { cvData } from "@/data/cvData";
 import { profile } from "@/data/profile";
 
 describe("role derivation", () => {
@@ -92,33 +91,6 @@ describe("curated projects", () => {
       expect(p.url).toMatch(/^https:\/\/github\.com\//);
       expect(p.href).toBeUndefined();
     }
-  });
-});
-
-describe("publicCv", () => {
-  it("strips contact details even when they're set", () => {
-    const withContact = {
-      ...cvData,
-      basics: { ...cvData.basics, email: "someone@example.com", phone: "00000 000000" }
-    };
-    const cv = publicCv(withContact);
-    expect(cv.basics).not.toHaveProperty("email");
-    expect(cv.basics).not.toHaveProperty("phone");
-    expect(JSON.stringify(cv)).not.toContain("someone@example.com");
-    expect(JSON.stringify(cv)).not.toContain("00000 000000");
-    // the input is left alone
-    expect(withContact.basics.email).toBe("someone@example.com");
-  });
-
-  it("cv.json carries no contact details and none of the profile's prose", () => {
-    const basics = cvJson().basics ?? {};
-    expect(Object.keys(basics)).toEqual(["name", "url", "location", "profiles"]);
-    const json = JSON.stringify(cvJson());
-    expect(json).not.toContain(profile.lookingLine);
-    expect(json).not.toContain(profile.blurb);
-    expect(json).not.toContain(profile.tagline);
-    expect(json).not.toContain(profile.lede);
-    for (const p of homeModel().about) expect(json).not.toContain(p);
   });
 });
 

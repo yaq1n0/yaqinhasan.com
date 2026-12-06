@@ -31,4 +31,4 @@ export {
   type RoleModel
 } from "./pages";
 export { experienceFolderModel, folderDescription, postsFolderModel, projectsFolderModel, type ExperienceFolderItem, type FolderModel } from "./folders";
-export { cvJson, cvJsonText, publicCv } from "./cv";
+export { cvJson, cvJsonText, cvPageModel, publicCv, type CvContactItem, type CvPageModel } from "./cv";

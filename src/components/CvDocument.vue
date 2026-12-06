@@ -2,18 +2,18 @@
   <div class="cv-container">
     <!-- Header -->
     <header class="cv-header">
-      <h1 class="name">{{ cv.basics?.name }}</h1>
-      <p v-if="cv.basics?.label" class="tagline">{{ cv.basics?.label }}</p>
-      <p v-if="cv.basics?.summary" class="objective">{{ cv.basics?.summary }}</p>
+      <h1 class="name">{{ model.cv.basics?.name }}</h1>
+      <p v-if="model.cv.basics?.label" class="tagline">{{ model.cv.basics?.label }}</p>
+      <p v-if="model.cv.basics?.summary" class="objective">{{ model.cv.basics?.summary }}</p>
       <div class="contact-details">
-        <div v-if="contactLinks.length">
-          <template v-for="(item, idx) in contactLinks" :key="idx"
+        <div v-if="model.links.length">
+          <template v-for="(item, idx) in model.links" :key="idx"
             ><span v-if="idx > 0" class="sep"> · </span><a v-if="item.href" :href="item.href">{{ item.text }}</a
             ><span v-else>{{ item.text }}</span>
           </template>
         </div>
-        <div v-if="contactDetails.length">
-          <template v-for="(item, idx) in contactDetails" :key="idx"
+        <div v-if="model.details.length">
+          <template v-for="(item, idx) in model.details" :key="idx"
             ><span v-if="idx > 0" class="sep"> · </span><a v-if="item.href" :href="item.href">{{ item.text }}</a
             ><span v-else>{{ item.text }}</span>
           </template>
@@ -22,9 +22,9 @@
     </header>
 
     <!-- Experience Section -->
-    <section v-if="cv.work?.length" class="cv-section">
+    <section v-if="model.cv.work?.length" class="cv-section">
       <h2 class="section-title">Experience</h2>
-      <div v-for="job in cv.work" :key="job.name" class="experience-item">
+      <div v-for="job in model.cv.work" :key="job.name" class="experience-item">
         <div class="item-header">
           <h3 class="company">{{ job.name }} ({{ job.startDate }} - {{ job.endDate || "Present" }})</h3>
           <p v-if="job.position" class="role">{{ job.position }}</p>
@@ -36,9 +36,9 @@
     </section>
 
     <!-- Education Section -->
-    <section v-if="cv.education?.length" class="cv-section">
+    <section v-if="model.cv.education?.length" class="cv-section">
       <h2 class="section-title">Education</h2>
-      <div v-for="edu in cv.education" :key="edu.institution + edu.startDate" class="education-item">
+      <div v-for="edu in model.cv.education" :key="edu.institution + edu.startDate" class="education-item">
         <div class="item-header">
           <h3 class="institution">{{ edu.institution }} ({{ edu.startDate }} - {{ edu.endDate }})</h3>
           <p v-if="edu.studyType" class="degree">{{ edu.studyType }}</p>
@@ -51,9 +51,9 @@
     </section>
 
     <!-- Projects Section -->
-    <section v-if="cv.projects?.length" class="cv-section">
+    <section v-if="model.cv.projects?.length" class="cv-section">
       <h2 class="section-title">Personal Projects</h2>
-      <div v-for="project in cv.projects" :key="project.name" class="project-item">
+      <div v-for="project in model.cv.projects" :key="project.name" class="project-item">
         <h3 class="project-name">
           <span class="project-title">{{ project.name }}</span>
           <br v-if="project.description" />
@@ -66,10 +66,10 @@
     </section>
 
     <!-- Skills Section -->
-    <section v-if="cv.skills?.length" class="cv-section">
+    <section v-if="model.cv.skills?.length" class="cv-section">
       <h2 class="section-title">Skills</h2>
       <ul class="skills-list">
-        <li v-for="skill in cv.skills" :key="skill.name" class="skill-row">
+        <li v-for="skill in model.cv.skills" :key="skill.name" class="skill-row">
           <span class="category-name">{{ skill.name }}:</span>
           {{ skill.keywords?.join(", ") }}
         </li>
@@ -79,46 +79,10 @@
 </template>
 
 <script setup lang="ts">
-import type { CV } from "@/data/types/CV";
-import { computed } from "vue";
-import { looking } from "@/data/featureFlags";
+import type { CvPageModel } from "@/site/models";
 
-const props = defineProps<{
-  cv: CV;
-}>();
-
-/** remove https:// from valid links and make them pretty for display */
-const simplifyLink = (url?: string) => {
-  if (!url) return "";
-  return url.replace(/^https?:\/\//, "");
-};
-
-type ContactItem = {
-  text: string;
-  href?: string;
-};
-
-const contactLinks = computed(() => {
-  const items: ContactItem[] = [];
-  const basics = props.cv.basics;
-  if (basics?.url) items.push({ text: simplifyLink(basics.url), href: basics.url });
-  for (const p of basics?.profiles ?? []) items.push({ text: simplifyLink(p.url), href: p.url });
-  return items;
-});
-
-const contactDetails = computed(() => {
-  const items: ContactItem[] = [];
-  if (!looking) return items; // contact details only while looking (featureFlags)
-  const basics = props.cv.basics;
-  if (basics?.email) items.push({ text: basics.email, href: `mailto:${basics.email}` });
-  if (basics?.phone) items.push({ text: basics.phone });
-  if (basics?.location) {
-    const location = basics.location;
-    const locationText = [location.city, location.countryCode].filter((x) => !!x).join(", ");
-    if (locationText) items.push({ text: locationText });
-  }
-  return items;
-});
+/** The CV page's model: the public CV, and its contact lines (contact details only while looking; see cvPageModel) */
+defineProps<{ model: CvPageModel }>();
 
 const buildCoursesLine = (courses: string[]) => {
   if (courses.length === 0) return undefined;
