@@ -44,7 +44,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
 import { useHead } from "@unhead/vue";
 import { useDevMode } from "@/composables/useDevMode";
 import { personJsonLd, type HomeModel } from "@/site/models";
@@ -67,11 +66,8 @@ const experience = section("experience");
 const projects = section("projects");
 const writing = section("writing");
 
-// Dev mode is client-only (sessionStorage): show the joke projects after mount, so hydration matches.
-const { isDevMode } = useDevMode();
-const mounted = ref(false);
-onMounted(() => (mounted.value = true));
-const showJokes = computed(() => mounted.value && isDevMode.value);
+// Dev mode's joke projects: shown after mount only (useDevMode), so hydration matches.
+const { shown: showJokes } = useDevMode();
 </script>
 
 <style scoped>

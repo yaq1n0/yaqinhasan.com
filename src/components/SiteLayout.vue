@@ -105,13 +105,10 @@ const onKey = (e: KeyboardEvent) => {
 onMounted(() => document.addEventListener("keydown", onKey));
 onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 
-// Dev mode lives in sessionStorage, so it's known only on the client: show its joke after mount,
-// so the hydrated page matches the prerendered HTML.
-const { isDevMode } = useDevMode();
-const mounted = ref(false);
-onMounted(() => (mounted.value = true));
+// Dev mode's joke: shown after mount only (useDevMode), so the hydrated page matches the prerendered HTML.
+const { shown: devModeShown } = useDevMode();
 const picked = randomJoke();
-const joke = computed(() => (mounted.value && isDevMode.value ? picked : null));
+const joke = computed(() => (devModeShown.value ? picked : null));
 </script>
 
 <style scoped>
