@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ref } from "vue";
-import { completeLine, completePath, completeWord } from "./complete";
+import { completeFirstArg, completeLine, completePath, completeWord } from "./complete";
 import type { Command } from "@/terminal/commands/command";
 import { createFileCommands } from "@/terminal/commands/files";
 import { experienceIds, projectIds } from "@/site/models";
@@ -83,5 +83,16 @@ describe("completion", () => {
 
   it("offers only folders to cd", () => {
     expect(completePath("/", "", "dir").matches).toEqual(["experience/", "projects/", "blog/"]);
+  });
+});
+
+describe("completeFirstArg", () => {
+  it("completes the first argument from the options", () => {
+    expect(completeFirstArg(["--e"], ["--enable", "--disable"])).toEqual({ word: "--enable ", matches: [] });
+    expect(completeFirstArg(["--"], ["--enable", "--disable"])).toEqual({ word: "--", matches: ["--enable", "--disable"] });
+  });
+
+  it("leaves later arguments as they are", () => {
+    expect(completeFirstArg(["--enable", "--d"], ["--enable", "--disable"])).toEqual({ word: "--d", matches: [] });
   });
 });

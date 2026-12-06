@@ -35,6 +35,13 @@ export const completeWord = (word: string, candidates: readonly string[], suffix
 };
 
 /**
+ * Completes a command's first argument from `options`; later arguments are left as they are. For
+ * commands that take one word (`dev --enable`, `view agent`).
+ */
+export const completeFirstArg = (args: readonly string[], options: readonly string[]): Completion =>
+  args.length === 1 ? completeWord(args[0], options) : { word: args.at(-1) ?? "", matches: [] };
+
+/**
  * Completes a path relative to `cwd`: the part up to the last "/" picks the folder, the rest is
  * matched against its entries. `only: "dir"` offers folders alone (for `cd`).
  */

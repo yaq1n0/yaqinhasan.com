@@ -1,5 +1,5 @@
 import type { Ref } from "vue";
-import { completeWord } from "@/terminal/complete";
+import { completeFirstArg } from "@/terminal/complete";
 import type { Command, AddOutputFn } from "./command";
 
 const USAGE = "usage: dev --enable | --disable | --status";
@@ -12,7 +12,7 @@ export function createDevCommands(addOutput: AddOutputFn, isDevMode: Ref<boolean
     {
       name: "dev",
       description: "Developer mode (--enable, --disable, --status)",
-      complete: (args) => (args.length === 1 ? completeWord(args[0], ["--enable", "--disable", "--status"]) : { word: args.at(-1) ?? "", matches: [] }),
+      complete: (args) => completeFirstArg(args, ["--enable", "--disable", "--status"]),
       execute: (args) => {
         const flag = args[0]?.toLowerCase();
         if (flag === "--enable" || flag === "-e") {

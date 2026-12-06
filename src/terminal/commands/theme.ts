@@ -1,7 +1,7 @@
 import type { useTheme } from "@/theme/useTheme";
 import { THEME_CONFIG } from "@/theme/ThemeConfig";
 import { NEUTRAL_WHEEL } from "@/theme/wheel";
-import { completeWord } from "@/terminal/complete";
+import { completeFirstArg, completeWord } from "@/terminal/complete";
 import type { Command, AddOutputFn } from "./command";
 
 type ThemeComposable = ReturnType<typeof useTheme>;
@@ -42,11 +42,11 @@ export function createThemeCommands(addOutput: AddOutputFn, theme: ThemeComposab
     {
       name: "theme",
       description: "Themes: list, <name>, light|dark|auto",
+      // Subcommands and names are lowercase, so what's typed is lowercased to match them
       complete: (args) => {
-        const words = args.map((a) => a.toLowerCase());
-        if (words.length === 1) return completeWord(words[0], ["list", "mode", ...THEME_CONFIG.modes, ...themeNames(theme).map((t) => t.slug)]);
-        if (words.length === 2 && words[0] === "mode") return completeWord(words[1], THEME_CONFIG.modes);
-        return { word: args.at(-1) ?? "", matches: [] };
+        const [first, ...rest] = args;
+        if (rest.length === 1 && first.toLowerCase() === "mode") return completeWord(rest[0].toLowerCase(), THEME_CONFIG.modes);
+        return completeFirstArg([first.toLowerCase(), ...rest], ["list", "mode", ...THEME_CONFIG.modes, ...themeNames(theme).map((t) => t.slug)]);
       },
       execute: (args) => {
         const [subcommand, value] = args.map((a) => a.toLowerCase());
