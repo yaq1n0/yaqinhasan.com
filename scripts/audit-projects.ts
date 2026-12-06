@@ -5,6 +5,7 @@
  * Run via: npm run audit:projects
  */
 
+import { stripVTControlCharacters } from "util";
 import { githubProjects } from "../src/data/projects/githubProjects";
 import { projectOverrides } from "../src/data/projects/siteOverrides";
 import { curated } from "../src/data/projects/curated";
@@ -50,7 +51,7 @@ const catWidth = 12;
 
 const pad = (s: string, w: number) => s.padEnd(w);
 const center = (s: string, w: number) => {
-  const raw = s.replace(/\x1b\[[0-9;]*m/g, ""); // strip ANSI for length calc
+  const raw = stripVTControlCharacters(s); // strip ANSI for length calc
   const pad = Math.max(0, w - raw.length);
   const left = Math.floor(pad / 2);
   const right = pad - left;
