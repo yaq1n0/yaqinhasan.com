@@ -97,6 +97,14 @@ function groundAndInk(sorted: readonly string[], mode: ColorMode, m: number): { 
  * them, the ground steps back toward white or `DARK_GROUND` until every floor holds.
  */
 export function deriveBold(palette: Palette, mode: ColorMode): TokenSet {
+  const ground = boldGround(palette, mode);
+  if (!ground) return deriveTokens(palette, mode);
+  // Outside the ground's search, so a joke colour can never move the ground (and the site's look with it).
+  return { ...ground, "--joke": deriveJoke(ground["--accent"], ground["--bg"], ground["--surface"], mode) };
+}
+
+/** Bold's tokens but `--joke`, for the first ground that meets every floor; none if no ground does. */
+function boldGround(palette: Palette, mode: ColorMode): Omit<TokenSet, "--joke"> | undefined {
   const sorted = byLuminance(palette);
   // `m += step` (not `start + i * step`): the float steps are part of the output tokens.test.ts pins.
   for (let m: number = mode === "light" ? BOLD.bgLight : BOLD.bgDark; m <= 1; m += BOLD.bgStep) {
@@ -116,13 +124,12 @@ export function deriveBold(palette: Palette, mode: ColorMode): TokenSet {
         (hex) => contrast(hex, bg) >= BOLD.rule,
         "rule"
       );
-      const joke = deriveJoke(accent, bg, surface, mode);
-      return { "--bg": bg, "--surface": surface, "--ink": ink, "--mute": mute, "--rule": rule, "--accent": accent, "--joke": joke };
+      return { "--bg": bg, "--surface": surface, "--ink": ink, "--mute": mute, "--rule": rule, "--accent": accent };
     } catch {
       // This ground is too strong for one of the floors: step back toward plain.
     }
   }
-  return deriveTokens(palette, mode);
+  return undefined;
 }
 
 /** The plainer derivation: `deriveBold()`'s fallback. */

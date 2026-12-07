@@ -1,8 +1,8 @@
-/** Dev mode's joke banner atop the home page: its tag, its name for screen readers, and the rimshot after the joke */
+/** Dev mode's copy: the joke banner's tag (also its name for screen readers) and rimshot, and the joke projects' list name */
 export const jokeCopy = {
   tag: "Joke · dev mode",
-  label: "A joke, shown in dev mode",
-  rimshot: "ba-dum-tss"
+  rimshot: "ba-dum-tss",
+  projects: "Joke projects (dev mode)"
 } as const;
 
 /** One-liners for dev mode's joke banner (HomePage.vue shows one, picked each time the page is set up). */

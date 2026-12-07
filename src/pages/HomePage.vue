@@ -1,8 +1,8 @@
 <template>
   <div class="home">
     <!-- Dev mode only: a joke, marked as one, centred over the hero -->
-    <aside v-if="joke" class="joke-card" :aria-label="jokeCopy.label">
-      <p class="joke-tag"><icon-jester class="jester" />{{ jokeCopy.tag }}</p>
+    <aside v-if="joke" class="joke-card" aria-labelledby="joke-tag">
+      <p id="joke-tag" class="joke-tag"><icon-jester class="jester" />{{ jokeCopy.tag }}</p>
       <p class="joke-line">{{ joke }}</p>
       <p class="joke-rim" aria-hidden="true">{{ jokeCopy.rimshot }}</p>
     </aside>

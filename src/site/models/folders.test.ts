@@ -69,6 +69,17 @@ describe("folder models", () => {
     expect(model.items).toEqual([...home.projects.featured, ...home.projects.more]);
   });
 
+  it("/projects: dev mode's joke projects are home's, kept apart from the list and the description", () => {
+    const model = folder(dirs.projects);
+    if (model.kind !== "projects") throw new Error("not projects");
+    expect(model.joke).toEqual(home.projects.joke);
+    expect(model.joke.length).toBeGreaterThan(0);
+    for (const joke of model.joke) {
+      expect(model.items.map((i) => i.name)).not.toContain(joke.name);
+      expect(model.description).not.toContain(joke.name);
+    }
+  });
+
   it("/blog: every post with its date and summary", () => {
     const model = folder(dirs.blog);
     if (model.kind !== "posts") throw new Error("not posts");
