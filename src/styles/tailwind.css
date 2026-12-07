@@ -368,3 +368,13 @@
     }
   }
 }
+
+/* index.html's <noscript> note: the stylesheet loads without JavaScript, so this styles it */
+.noscript {
+  margin: 0;
+  padding: 8px 16px;
+  font: 12px/1.5 var(--font-mono);
+  text-align: center;
+  color: var(--mute);
+  border-bottom: 1px solid var(--rule);
+}
