@@ -1,236 +1,82 @@
 #!/usr/bin/env tsx
 /**
- * WCAG Contrast Validation Script
- * Validates color contrast ratios for accessibility compliance
+ * WCAG contrast validation of what the site ships: the neutral theme (parsed from tailwind.css) and
+ * every palette theme as `paletteVars()` sets it on <html> (`deriveBold()`), in both modes.
+ * Every theme must pass the pairs in THEME_CONFIG.contrastPairs at AA for normal text (dev mode's --joke among them); palette themes
+ * must also meet Bold's own floors: ink ≥ INK_MIN_CONTRAST and rules ≥ BOLD.rule against bg.
+ * Exits non-zero on any failure.
  * Run via: npm run validate:contrast
  */
 
-import { readFileSync, existsSync } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
-import { getLuminance } from "polished";
-import { THEME_REGISTRY } from "../src/composables/theme/ThemeRegistry";
-import { THEME_CONFIG } from "../src/composables/theme/ThemeConfig";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { THEME_CONFIG, type ColorMode, type TokenSet } from "../src/theme/themeConfig";
+import { PALETTES, type Palette } from "../src/theme/palettes";
+import { BOLD, INK_MIN_CONTRAST, paletteVars } from "../src/theme/tokens";
+import { parseNeutralTokens } from "../src/theme/neutral";
+import { checkContrast } from "../src/theme/contrast";
+import { contrast } from "../src/theme/color";
+import { ROOT } from "./lib/paths";
 
-// Get project root directory
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const PROJECT_ROOT = join(__dirname, "..");
+const MODES: readonly ColorMode[] = ["light", "dark"];
 
-interface ContrastCheck {
-  theme: string;
-  context: string;
-  foreground: string;
-  foregroundColor: string;
-  background: string;
-  backgroundColor: string;
-  ratio: number;
-  passes: {
-    aa: boolean;
-    aaLarge: boolean;
-    aaa: boolean;
-    aaaLarge: boolean;
-  };
-}
-
-/**
- * Calculate contrast ratio between two colors
- * Based on WCAG 2.1 formula: https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio
- */
-function calculateContrastRatio(fg: string, bg: string): number {
-  try {
-    const fgLum = getLuminance(fg);
-    const bgLum = getLuminance(bg);
-    const lighter = Math.max(fgLum, bgLum);
-    const darker = Math.min(fgLum, bgLum);
-    return (lighter + 0.05) / (darker + 0.05);
-  } catch (error) {
-    console.error(`Failed to calculate contrast for ${fg} / ${bg}:`, error);
-    return 0;
+/** The shipped values: each `light-dark(<light>, <dark>)` from paletteVars(), split by mode. */
+function shipped(palette: Palette): Record<ColorMode, TokenSet> {
+  const vars = paletteVars(palette);
+  const light: Partial<TokenSet> = {};
+  const dark: Partial<TokenSet> = {};
+  for (const token of THEME_CONFIG.tokens) {
+    const match = /^light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)$/i.exec(vars[token]);
+    if (!match) throw new Error(`${palette.slug}: ${token} is not light-dark(<hex>, <hex>): ${vars[token]}`);
+    light[token] = match[1];
+    dark[token] = match[2];
   }
+  return { light: light as TokenSet, dark: dark as TokenSet };
 }
 
-/**
- * Parse color value from CSS (supports hex, rgb, rgba)
- */
-function parseColor(value: string): string {
-  // Remove whitespace and semicolons
-  let cleaned = value.trim().replace(/;$/, "");
+type Floor = { context: string; ratio: number; min: number };
 
-  // Handle rgba with transparency - convert to solid color approximation
-  if (cleaned.startsWith("rgba(")) {
-    const match = cleaned.match(/rgba\(([^)]+)\)/);
-    if (match) {
-      const parts = match[1].split(",").map((p) => p.trim());
-      if (parts.length === 4) {
-        // Convert to rgb, ignoring alpha for contrast calculation
-        cleaned = `rgb(${parts[0]}, ${parts[1]}, ${parts[2]})`;
-      }
-    }
-  }
-
-  return cleaned;
+/** Bold's floors beyond AA, for palette themes. */
+function boldFloors(tokens: TokenSet): Floor[] {
+  return [
+    { context: "Ink on background (Bold floor)", ratio: contrast(tokens["--ink"], tokens["--bg"]), min: INK_MIN_CONTRAST },
+    { context: "Rules on background (Bold floor)", ratio: contrast(tokens["--rule"], tokens["--bg"]), min: BOLD.rule }
+  ];
 }
 
-/**
- * Extract CSS variable values from tailwind.css content for a given theme
- */
-function extractColors(cssContent: string, themeId: string): Map<string, string> {
-  const colors = new Map<string, string>();
-
-  // Find the theme block
-  const themeBlockRegex = new RegExp(`\\[data-theme="${themeId}"\\]\\s*\\{([^}]+)\\}`, "s");
-  const match = cssContent.match(themeBlockRegex);
-
-  if (!match) {
-    console.warn(`⚠️  Could not find theme block for: ${themeId}`);
-    return colors;
-  }
-
-  const themeBlock = match[1];
-
-  // Match CSS variable definitions: --var-name: value;
-  const varRegex = /--(color-[a-z-]+):\s*([^;]+);/g;
-  let varMatch;
-
-  while ((varMatch = varRegex.exec(themeBlock)) !== null) {
-    const [, varName, value] = varMatch;
-    colors.set(varName, parseColor(value));
-  }
-
-  return colors;
-}
-
-/**
- * Validate contrast ratios for a single theme
- */
-function validateThemeContrast(themeId: string, colors: Map<string, string>): ContrastCheck[] {
-  const results: ContrastCheck[] = [];
-
-  // Use contrast pairs from centralized config
-  THEME_CONFIG.contrastPairs.forEach(({ foreground, background, context }) => {
-    const fgColor = colors.get(foreground);
-    const bgColor = colors.get(background);
-
-    if (!fgColor || !bgColor) {
-      console.warn(`⚠️  ${themeId}: Missing colors for ${context} (${foreground}/${background})`);
-      return;
-    }
-
-    const ratio = calculateContrastRatio(fgColor, bgColor);
-
-    results.push({
-      theme: themeId,
-      context,
-      foreground,
-      foregroundColor: fgColor,
-      background,
-      backgroundColor: bgColor,
-      ratio: Math.round(ratio * 100) / 100,
-      passes: {
-        aa: ratio >= THEME_CONFIG.wcag.aa.normal,
-        aaLarge: ratio >= THEME_CONFIG.wcag.aa.large,
-        aaa: ratio >= THEME_CONFIG.wcag.aaa.normal,
-        aaaLarge: ratio >= THEME_CONFIG.wcag.aaa.large
-      }
-    });
-  });
-
-  return results;
-}
-
-/**
- * Format contrast check result as a string
- */
-function formatCheckResult(check: ContrastCheck): string {
-  const status = check.passes.aa ? "✅" : "❌";
-  const level = check.passes.aaa ? "AAA" : check.passes.aa ? "AA" : "FAIL";
-  return `   ${status} ${check.ratio.toFixed(2)}:1 [${level}] - ${check.context}`;
-}
-
-/**
- * Main validation function
- */
 function main() {
-  console.log("🎨 WCAG Contrast Ratio Validation\n");
-  console.log("=".repeat(50) + "\n");
+  const neutral = parseNeutralTokens(readFileSync(join(ROOT, "src/styles/tailwind.css"), "utf-8"));
+  const themes: { name: string; tokens: Record<ColorMode, TokenSet>; floors: (t: TokenSet) => Floor[] }[] = [
+    { name: THEME_CONFIG.neutral, tokens: neutral, floors: () => [] },
+    ...PALETTES.map((palette) => ({ name: palette.slug, tokens: shipped(palette), floors: boldFloors }))
+  ];
 
-  const tailwindCssPath = join(PROJECT_ROOT, "src/styles/tailwind.css");
-
-  if (!existsSync(tailwindCssPath)) {
-    console.error(`❌ tailwind.css not found: ${tailwindCssPath}`);
-    process.exit(1);
-  }
-
-  const cssContent = readFileSync(tailwindCssPath, "utf-8");
-
-  let totalChecks = 0;
-  let failedChecks = 0;
+  let total = 0;
+  let aaa = 0;
   const failures: string[] = [];
-  const allResults: ContrastCheck[] = [];
 
-  // Process each registered theme
-  THEME_REGISTRY.forEach((theme) => {
-    console.log(`📋 ${theme.name} (${theme.id}):`);
-
-    const colors = extractColors(cssContent, theme.id);
-
-    if (colors.size === 0) {
-      console.log(`   ⚠️  No colors extracted - check CSS format\n`);
-      return;
+  for (const theme of themes) {
+    for (const mode of MODES) {
+      const tokens = theme.tokens[mode];
+      const pairs = checkContrast(tokens);
+      aaa += pairs.filter((c) => c.aaa).length;
+      const checks: Floor[] = [...pairs.map((c) => ({ context: c.context, ratio: c.ratio, min: THEME_CONFIG.wcag.aa.normal })), ...theme.floors(tokens)];
+      const failed = checks.filter((c) => c.ratio < c.min);
+      total += checks.length;
+      const worst = Math.min(...pairs.map((c) => c.ratio));
+      console.log(`${failed.length === 0 ? "✅" : "❌"} ${`${theme.name} (${mode})`.padEnd(24)} lowest AA pair ${worst.toFixed(2)}:1`);
+      for (const c of failed) failures.push(`${theme.name} (${mode}): ${c.context} ${c.ratio.toFixed(2)}:1, needs ${c.min}:1`);
     }
+  }
 
-    const results = validateThemeContrast(theme.id, colors);
+  console.log(`\n${total} checks over ${themes.length} themes × ${MODES.length} modes; AA pairs also at AAA: ${aaa}`);
 
-    results.forEach((check) => {
-      totalChecks++;
-      console.log(formatCheckResult(check));
-      allResults.push(check);
-
-      if (!check.passes.aa) {
-        failedChecks++;
-        failures.push(`${theme.name}: ${check.context} (${check.ratio.toFixed(2)}:1, needs ${THEME_CONFIG.wcag.aa.normal}:1)`);
-      }
-    });
-
-    console.log("");
-  });
-
-  console.log("=".repeat(50) + "\n");
-
-  // Summary statistics
-  const aaPassCount = allResults.filter((r) => r.passes.aa).length;
-  const aaaPassCount = allResults.filter((r) => r.passes.aaa).length;
-
-  console.log(`📊 Summary:`);
-  console.log(`   Total checks: ${totalChecks}`);
-  console.log(`   AA compliance: ${aaPassCount}/${totalChecks} (${Math.round((aaPassCount / totalChecks) * 100)}%)`);
-  console.log(`   AAA compliance: ${aaaPassCount}/${totalChecks} (${Math.round((aaaPassCount / totalChecks) * 100)}%)`);
-  console.log("");
-
-  // Report failures
-  if (failedChecks > 0) {
-    console.log("❌ WCAG AA Contrast Failures:\n");
+  if (failures.length > 0) {
+    console.log("\n❌ Contrast failures:");
     failures.forEach((f) => console.log(`   ${f}`));
-    console.log("");
-    console.log(`💡 Tip: Normal text needs ${THEME_CONFIG.wcag.aa.normal}:1 contrast ratio`);
-    console.log(`   Large text needs ${THEME_CONFIG.wcag.aa.large}:1 contrast ratio`);
-    console.log(`   Learn more: https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html`);
-    console.log("");
     process.exit(1);
   }
-
-  // Success
-  console.log("✅ All themes pass WCAG AA contrast requirements!\n");
-
-  if (aaaPassCount === totalChecks) {
-    console.log("🏆 Bonus: All themes also pass AAA (enhanced) requirements!\n");
-  }
-
-  process.exit(0);
+  console.log("✅ Every theme passes WCAG AA and its floors in both modes");
 }
 
-// Run if called directly
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main();
-}
+main();

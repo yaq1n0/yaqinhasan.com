@@ -1,0 +1,5 @@
+# Cloudflare static asset headers: serve the agent files as UTF-8 (no charset makes browsers fall back to windows-1252)
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

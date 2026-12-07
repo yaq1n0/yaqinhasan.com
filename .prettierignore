@@ -1,4 +1,8 @@
 # ignore generated files
-/src/data/models/CV.ts
+/src/data/types/CV.ts
 /src/data/projects/githubProjects.ts
 /src/data/blog/blogPosts.ts
+
+# git-excluded local planning files
+/.plan/
+/PLAN.md

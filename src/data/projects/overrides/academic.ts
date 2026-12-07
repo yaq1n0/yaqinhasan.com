@@ -2,7 +2,7 @@ import { withCategory } from "./withCategory";
 
 export const academicOverrides = withCategory("Academic", {
   ThymPi: {
-    description: "Proof-of-concept robotics platform using sensor data to augment visual navigation systems for autonomously navigating robots.",
+    description: "Proof-of-concept robotics platform using sensor data to augment visual navigation for autonomous robots.",
     status: "Complete",
     keywords: ["Python", "OpenCV", "Machine Vision", "Robotics", "Autonomous Navigation", "Final year project"],
     order: 1

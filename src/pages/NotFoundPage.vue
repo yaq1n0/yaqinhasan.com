@@ -1,14 +1,30 @@
 <template>
-  <div class="flex justify-center items-center min-h-[70vh] text-center p-8">
-    <div class="max-w-[600px]">
-      <h1 class="text-[8rem] md:text-[6rem] sm:text-[4rem] font-bold text-accent m-0 leading-none">404</h1>
-      <h2 class="text-3xl md:text-2xl mb-6 text-text-primary">Page Not Found</h2>
-      <p class="text-lg mb-8 text-text-secondary">The page you're looking for doesn't exist or has been moved.</p>
-      <g-button label="Return to Home" to="/" icon="home" icon-prefix="fas" />
-    </div>
-  </div>
+  <article>
+    <p class="page-crumbs">{{ notFoundPath }}</p>
+    <h1 class="page-h1">{{ notFoundCopy.heading }}</h1>
+    <p class="back">
+      <router-link :to="routes.home">{{ notFoundCopy.backHome }}</router-link>
+    </p>
+  </article>
 </template>
 
 <script setup lang="ts">
-import GButton from "@/components/GButton.vue";
+import { computed } from "vue";
+import { useRoute } from "vue-router";
+import { useHead } from "@unhead/vue";
+import { notFoundCopy } from "@/data/copy/notFound";
+import { displayPath, routes } from "@/site/paths";
+
+const route = useRoute();
+
+/** The missing path, shown the way file pages show theirs: "/nope" → "~/nope" */
+const notFoundPath = computed(() => displayPath(route.path));
+
+useHead({ title: "404", meta: [{ name: "robots", content: "noindex" }] });
 </script>
+
+<style scoped>
+.back {
+  margin-top: 12px;
+}
+</style>

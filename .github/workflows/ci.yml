@@ -31,9 +31,6 @@ jobs:
       - name: Test
         run: npm run test
 
-      - name: Validate theme registry
-        run: npm run validate:themes
-
       - name: Validate WCAG contrast
         run: npm run validate:contrast
 
@@ -42,3 +39,14 @@ jobs:
 
       - name: Check Formatting
         run: npm run prettier
+
+      - name: Build
+        run: npm run build
+
+      # The build regenerates committed files (prebuild: gen:blog); they must match what's committed,
+      # and it must leave no untracked files (everything it writes elsewhere is gitignored).
+      - name: Check generated files are committed
+        run: |
+          git diff --exit-code
+          git status --porcelain
+          test -z "$(git status --porcelain)"

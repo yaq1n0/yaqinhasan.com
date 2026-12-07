@@ -1,9 +1,10 @@
 import { jsonSchemaToZod } from "json-schema-to-zod";
 import { writeFileSync } from "fs";
 import { resolve } from "path";
+import { ROOT } from "./lib/paths";
 
 const SCHEMA_URL = "https://raw.githubusercontent.com/jsonresume/resume-schema/master/schema.json";
-const OUTPUT_PATH = resolve(__dirname, "../src/data/models/CV.ts");
+const OUTPUT_PATH = resolve(ROOT, "src/data/types/CV.ts");
 
 async function main() {
   console.log("Fetching JSON Resume schema...");

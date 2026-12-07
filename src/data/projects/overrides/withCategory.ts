@@ -1,4 +1,4 @@
-import type { FullProject, FullProjectCategory } from "@/data/models/Project";
+import type { FullProject, FullProjectCategory } from "@/data/types/Project";
 
 export type ProjectOverride = Omit<Partial<FullProject>, "category"> & { category: FullProjectCategory };
 
