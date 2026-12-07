@@ -63,6 +63,7 @@ describe("Markdown outputs", () => {
 const EXCLUDED: { path: RegExp; why: string }[] = [
   { path: /^looking$/, why: "the looking line is a site-only aside" },
   { path: /^projects\.joke\./, why: "Joke projects are dev mode only" },
+  { path: /^taglineParts\./, why: "the sidebar's split of the tagline (checked whole as tagline); its links are a site-only flourish" },
   { path: /^links\./, why: "site-internal links (llmsTxt writes its own absolute Links section)" }
 ];
 

@@ -28,6 +28,8 @@ export type Profile = {
   blurb: string;
   /** A quieter line under the blurb. */
   tagline: string;
+  /** Phrases in the tagline that link somewhere in the sidebar (each must occur in it once) */
+  taglineLinks: { phrase: string; url: string }[];
   /** The home page's opening line(s), with facts interpolated. */
   about: (facts: ProfileFacts) => string[];
   /** Under About on the home page: what I do, in one sentence. */
@@ -36,16 +38,19 @@ export type Profile = {
   lookingLine: string;
 };
 
+const github = { network: "GitHub", username: "yaq1n0", url: "https://github.com/yaq1n0" };
+
 export const profile: Profile = {
   name: "Yaqin Hasan",
   url: "https://yaqinhasan.com",
   location: { city: "London", countryCode: "UK" },
-  profiles: [
-    { network: "LinkedIn", username: "yaqinhasan", url: "https://linkedin.com/in/yaqinhasan" },
-    { network: "GitHub", username: "yaq1n0", url: "https://github.com/yaq1n0" }
-  ],
+  profiles: [{ network: "LinkedIn", username: "yaqinhasan", url: "https://linkedin.com/in/yaqinhasan" }, github],
   blurb: "Deliver value, delight users, ship fast and iterate.",
   tagline: "Pull requests on weekdays, personal records on weekends.",
+  taglineLinks: [
+    { phrase: "Pull requests", url: github.url },
+    { phrase: "personal records", url: "https://www.openpowerlifting.org/u/yaqinhasan" }
+  ],
   about: ({ title, city }) => [`I'm ${article(title)} ${title} in ${city}.`],
   lede: "I build AI agents that people can trust, with guardrails that keep actions safe, analytics that drive product decisions and evals that prove improvement.",
   lookingLine: "Searching for my next role"

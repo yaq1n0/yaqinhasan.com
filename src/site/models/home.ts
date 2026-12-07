@@ -44,6 +44,27 @@ export type HomePostItem = {
 
 export type HomeLink = { label: string; href: string };
 
+/** A run of text, linked when it has an href */
+export type TextPart = { text: string; href?: string };
+
+/** Splits text into runs, linking each phrase where it first occurs; a phrase not found is skipped */
+export function linkPhrases(text: string, links: { phrase: string; url: string }[]): TextPart[] {
+  const found = links
+    .map((link) => ({ ...link, at: text.indexOf(link.phrase) }))
+    .filter((link) => link.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  const parts: TextPart[] = [];
+  let from = 0;
+  for (const { phrase, url, at } of found) {
+    if (at < from) continue;
+    if (at > from) parts.push({ text: text.slice(from, at) });
+    parts.push({ text: phrase, href: url });
+    from = at + phrase.length;
+  }
+  if (from < text.length) parts.push({ text: text.slice(from) });
+  return parts;
+}
+
 export type HomeModel = {
   name: string;
   /** The current job title, "Product Engineer" (the sidebar adds the city) */
@@ -59,6 +80,8 @@ export type HomeModel = {
   profiles: ProfileLink[];
   blurb: string;
   tagline: string;
+  /** The tagline in runs, some linked (profile.taglineLinks), for the sidebar */
+  taglineParts: TextPart[];
   about: string[];
   /** Under About: what I do, in one sentence */
   lede: string;
@@ -146,6 +169,7 @@ export const homeModel = (): HomeModel => {
     profiles: profile.profiles,
     blurb: profile.blurb,
     tagline: profile.tagline,
+    taglineParts: linkPhrases(profile.tagline, profile.taglineLinks),
     about: profile.about({ title, city }),
     lede: profile.lede,
     looking: looking ? profile.lookingLine : null,

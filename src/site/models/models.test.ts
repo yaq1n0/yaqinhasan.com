@@ -142,3 +142,19 @@ describe("home model copy", () => {
     for (const key of ['"id"', '"order"', '"status"', '"category"']) expect(text).not.toContain(key);
   });
 });
+
+describe("linkPhrases", () => {
+  it("links each phrase where it occurs and keeps the text between", async () => {
+    const { linkPhrases } = await import("./home");
+    expect(
+      linkPhrases("PRs on weekdays, PBs on weekends.", [
+        { phrase: "PBs", url: "b" },
+        { phrase: "PRs", url: "a" }
+      ])
+    ).toEqual([{ text: "PRs", href: "a" }, { text: " on weekdays, " }, { text: "PBs", href: "b" }, { text: " on weekends." }]);
+  });
+  it("skips a phrase that isn't in the text", async () => {
+    const { linkPhrases } = await import("./home");
+    expect(linkPhrases("plain", [{ phrase: "missing", url: "x" }])).toEqual([{ text: "plain" }]);
+  });
+});

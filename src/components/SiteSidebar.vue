@@ -25,7 +25,12 @@
       </div>
 
       <p class="blurb">{{ home.blurb }}</p>
-      <p v-if="home.tagline" class="tagline">{{ home.tagline }}</p>
+      <p v-if="home.tagline" class="tagline">
+        <template v-for="(part, i) in home.taglineParts" :key="i">
+          <a v-if="part.href" :href="part.href">{{ part.text }}</a>
+          <template v-else>{{ part.text }}</template>
+        </template>
+      </p>
 
       <!-- Pages, not sections of home; CV carries its PDF download like a letter after the word -->
       <nav v-if="view === 'human'" class="toc" aria-label="Site">
