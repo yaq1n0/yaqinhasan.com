@@ -29,4 +29,15 @@ describe("CvDocument", () => {
     const link = render(false).find('a[href="https://github.com/yaq1n0"]');
     expect(link.text()).toBe("github.com/yaq1n0");
   });
+
+  it("on screen: the site's dates and the skills on their own line; print keeps the CV's own text", () => {
+    const wrapper = render(false);
+    const job = cvData.work![0];
+    const screen = wrapper.findAll(".experience-item")[0];
+    expect(screen.find(".company .screen-only .when").text()).toMatch(/^[A-Z][a-z]{2} \d{4} – (now|[A-Z][a-z]{2} \d{4})$/);
+    expect(screen.find(".role.screen-only:not(.skills)").text()).toBe(job.position!.split(" • ")[0]);
+    expect(screen.find(".skills.screen-only").text()).toBe(job.position!.split(" • ").slice(1).join(" • "));
+    expect(screen.find(".company .print-only").text()).toBe(`${job.name} (${job.startDate} - ${job.endDate || "Present"})`);
+    expect(screen.find(".role.print-only").text()).toBe(job.position);
+  });
 });

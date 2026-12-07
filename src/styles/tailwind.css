@@ -307,10 +307,12 @@
     margin-top: 4px;
   }
 
-  /* Dash bullets */
+  /* Dash bullets, a touch larger and looser than the body for long lines */
   .page-bullets li {
     position: relative;
     padding-left: 16px;
+    font-size: 15px;
+    line-height: 1.6;
   }
   .page-bullets li + li {
     margin-top: 6px;

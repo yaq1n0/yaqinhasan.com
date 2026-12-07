@@ -47,6 +47,15 @@ declare const __BUILD_TIME__: number | undefined;
  */
 export const buildTime = (): number => (typeof __BUILD_TIME__ === "number" ? __BUILD_TIME__ : Date.now());
 
+/**
+ * A CV position split for the screen: the role, then the skills on their own line.
+ * "Product Engineer | Burp AT & Burp Suite • AI Agents, Evals • AWS" → { role: "Product Engineer | Burp AT & Burp Suite", skills: "AI Agents, Evals • AWS" }
+ */
+export const splitPosition = (position: string): { role: string; skills?: string } => {
+  const [role, ...skills] = position.split(" • ");
+  return { role, skills: skills.length ? skills.join(" • ") : undefined };
+};
+
 /** A post's date in words: "2026-03-30" → "30 March 2026", the same on the server and in every time zone */
 export const longDate = (iso: string): string =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

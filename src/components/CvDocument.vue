@@ -24,10 +24,18 @@
     <!-- Experience Section -->
     <section v-if="model.cv.work?.length" class="cv-section">
       <h2 class="section-title">Experience</h2>
-      <div v-for="job in model.cv.work" :key="job.name" class="experience-item">
+      <div v-for="(job, j) in model.cv.work" :key="job.name" class="experience-item">
+        <!-- Print keeps the CV's own text (cv.pdf); the screen reads it in the site's dates, the skills on their own line -->
         <div class="item-header">
-          <h3 class="company">{{ job.name }} ({{ job.startDate }} - {{ job.endDate || "Present" }})</h3>
-          <p v-if="job.position" class="role">{{ job.position }}</p>
+          <h3 class="company">
+            <span class="print-only">{{ job.name }} ({{ job.startDate }} - {{ job.endDate || "Present" }})</span
+            ><span class="screen-only head-row"
+              >{{ job.name }}<span class="when">{{ nowOr(model.work[j].period) }}</span></span
+            >
+          </h3>
+          <p v-if="job.position" class="role print-only">{{ job.position }}</p>
+          <p v-if="model.work[j].role" class="role screen-only">{{ model.work[j].role }}</p>
+          <p v-if="model.work[j].skills" class="role skills screen-only">{{ model.work[j].skills }}</p>
         </div>
         <ul v-if="job.highlights?.length" class="bullets">
           <li v-for="(highlight, idx) in job.highlights" :key="idx">{{ highlight }}</li>
@@ -38,9 +46,14 @@
     <!-- Education Section -->
     <section v-if="model.cv.education?.length" class="cv-section">
       <h2 class="section-title">Education</h2>
-      <div v-for="edu in model.cv.education" :key="edu.institution + edu.startDate" class="education-item">
+      <div v-for="(edu, j) in model.cv.education" :key="edu.institution + edu.startDate" class="education-item">
         <div class="item-header">
-          <h3 class="institution">{{ edu.institution }} ({{ edu.startDate }} - {{ edu.endDate }})</h3>
+          <h3 class="institution">
+            <span class="print-only">{{ edu.institution }} ({{ edu.startDate }} - {{ edu.endDate }})</span
+            ><span class="screen-only head-row"
+              >{{ edu.institution }}<span class="when">{{ model.educationPeriods[j] }}</span></span
+            >
+          </h3>
           <p v-if="edu.studyType" class="degree">{{ edu.studyType }}</p>
         </div>
         <div v-if="edu.courses?.length" class="degree-subtitle">
@@ -79,10 +92,13 @@
 </template>
 
 <script setup lang="ts">
+import { useNowOr } from "@/composables/useNowOr";
 import type { CvPageModel } from "@/site/models";
 
 /** The CV page's model: the public CV, and its contact lines (contact details only while looking; see cvPageModel) */
 defineProps<{ model: CvPageModel }>();
+
+const nowOr = useNowOr();
 
 const buildCoursesLine = (courses: string[]) => {
   if (courses.length === 0) return undefined;
@@ -94,8 +110,8 @@ const buildCoursesLine = (courses: string[]) => {
 /*
  * Two looks. On screen, the CV sits in the site's main column in the site's type and tokens.
  * In print (render:cv prints /cv to public/cv.pdf), it is the classic serif CV, black on white:
- * the @media print block below restates every property the screen styles set, so the PDF does
- * not depend on them. Change the print block only on purpose, and re-check cv.pdf against the
+ * the @media print block below restates every property the screen styles set on the parts it shows,
+ * so the PDF does not depend on them (screen-only parts, and line heights kept in @media screen, never print). Change the print block only on purpose, and re-check cv.pdf against the
  * previous one (page count and text).
  */
 
@@ -108,8 +124,8 @@ const buildCoursesLine = (courses: string[]) => {
   margin-bottom: 40px;
 }
 .name {
-  font-size: 14.5px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 600;
 }
 .tagline,
 .objective {
@@ -138,16 +154,34 @@ const buildCoursesLine = (courses: string[]) => {
 .education-item + .education-item {
   margin-top: 28px;
 }
+/* The company (or institution) with its dates on the right, as the site's lists set them; stacked on phones */
 .company,
 .institution {
-  font-size: 14.5px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
+}
+.head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.when {
+  color: var(--mute);
+  font-weight: 400;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .role,
 .degree,
 .degree-subtitle,
 .grade {
+  font-size: 14px;
   color: var(--mute);
+}
+.role {
+  margin-top: 2px;
 }
 .degree-subtitle,
 .grade {
@@ -160,6 +194,7 @@ const buildCoursesLine = (courses: string[]) => {
 .bullets li {
   position: relative;
   padding-left: 16px;
+  font-size: 15px;
 }
 .bullets li + li {
   margin-top: 6px;
@@ -196,6 +231,20 @@ const buildCoursesLine = (courses: string[]) => {
 .category-name {
   color: var(--ink);
   font-weight: 500;
+}
+
+/* Each screen-only part has a print-only twin holding the CV's own text: print shows only that.
+   Line heights the print block doesn't restate stay screen-only, so they can't reach cv.pdf. */
+@media screen {
+  .print-only {
+    display: none;
+  }
+  .name {
+    line-height: 1.3;
+  }
+  .bullets li {
+    line-height: 1.6;
+  }
 }
 
 /* ─── Print: the CV as cv.pdf has always looked ─── */
@@ -351,6 +400,9 @@ const buildCoursesLine = (courses: string[]) => {
   .category-name {
     font-weight: bold;
     color: #000;
+  }
+  .screen-only {
+    display: none;
   }
 }
 </style>
