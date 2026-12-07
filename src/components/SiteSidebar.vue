@@ -3,7 +3,7 @@
        into view can scroll the page by way of the sidebar). Below 900px its children join the page's single column as
        the header: in full on home; elsewhere one row (the name, the view toggle) over the sticky nav. -->
   <aside class="side" :class="{ inner: !isHome }">
-    <div class="pin rv">
+    <div class="pin">
       <div class="who">
         <component :is="isHome ? 'h1' : 'p'" class="name">
           <button
@@ -256,44 +256,6 @@ defineExpose({ focusTerminalIcon: () => terminalIcon.value?.focus() });
 .icons a :deep(svg) {
   width: 17px;
   height: 17px;
-}
-
-/* One purposeful motion: the sidebar rises in on first load */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.rv > * {
-  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.rv > :nth-child(2) {
-  animation-delay: 0.06s;
-}
-.rv > :nth-child(3) {
-  animation-delay: 0.12s;
-}
-.rv > :nth-child(4) {
-  animation-delay: 0.18s;
-}
-.rv > :nth-child(5) {
-  animation-delay: 0.24s;
-}
-.rv > :nth-child(6) {
-  animation-delay: 0.3s;
-}
-.rv > :nth-child(n + 7) {
-  animation-delay: 0.36s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .rv > * {
-    animation: none;
-  }
 }
 
 /* Below 900px the sidebar is the page header: its children join the page's single column, so the nav can
