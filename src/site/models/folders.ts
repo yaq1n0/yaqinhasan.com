@@ -8,6 +8,7 @@ import { dirs, dirTitle } from "@/site/paths";
 import {
   curatedProjects,
   educationItem,
+  jokeProjects,
   experienceItem,
   postItem,
   projectItem,
@@ -33,7 +34,7 @@ export type ExperienceFolderItem = HomeExperienceItem & {
 
 export type FolderModel = { /** The page's meta description, from the folder's title and its entries' names */ description: string } & (
   | { kind: "experience"; items: ExperienceFolderItem[] }
-  | { kind: "projects"; items: HomeProjectItem[] }
+  | { kind: "projects"; items: HomeProjectItem[]; /** Dev mode only, listed first */ joke: HomeProjectItem[] }
   | { kind: "posts"; items: HomePostItem[] }
 );
 
@@ -78,12 +79,13 @@ export const experienceFolderModel = (): FolderModel => {
   };
 };
 
-/** /projects: every curated project, featured then more, with no disclosure */
+/** /projects: every curated project, featured then more, with no disclosure; dev mode adds the joke projects first */
 export const projectsFolderModel = (): FolderModel => {
   const items = curatedProjects(projectIds()).map((p) => projectItem(p, true));
   return {
     kind: "projects",
     items,
+    joke: jokeProjects(),
     description: folderDescription(
       dirs.projects,
       items.map((i) => i.name)

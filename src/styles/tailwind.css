@@ -14,6 +14,7 @@
   --color-mute: var(--mute);
   --color-rule: var(--rule);
   --color-accent: var(--accent);
+  --color-joke: var(--joke);
 
   /* Typography: Inter for the page, IBM Plex Mono for paths, code and the terminal (self-hosted via @fontsource, imported in main.ts) */
   --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
@@ -26,6 +27,7 @@
    * Neutral theme, the default: the design's greys. This block is its single source; validate:contrast
    * and tokens.test.ts parse it. Light --mute is #6f6f6f rather than the design's #787878, which fails AA.
    * --surface is --bg moved 3% toward --ink, the same rule palettes follow (SURFACE_MIX in src/theme/tokens.ts).
+   * --joke (dev mode only) is deriveJoke() of the accent, as palettes get it (src/theme/tokens.ts).
    * light-dark() follows color-scheme, which src/theme/state.ts sets from the chosen mode.
    */
   :root {
@@ -36,6 +38,7 @@
     --mute: light-dark(#6f6f6f, #8e8e8e);
     --rule: light-dark(#e6e6e6, #2a2a2a);
     --accent: light-dark(#0057ff, #7aa7ff);
+    --joke: light-dark(#007c83, #00d0dd);
   }
 
   html,

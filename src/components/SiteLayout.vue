@@ -18,7 +18,6 @@
     <main id="main" ref="main" class="main" :class="{ agentmain: agentShown, inner: !isHome }">
       <!-- The sidebar holds the home page's h1 (the name); while TUI mode hides it, this stands in for screen readers -->
       <h1 v-if="terminalMounted && isHome" class="tui-h1">{{ home.name }}</h1>
-      <p v-if="joke" class="joke">{{ joke }}</p>
       <!-- The agent view swaps the page for its file; the page stays mounted underneath, so switching back keeps it as it was. -->
       <agent-view v-if="agentShown && agentNode" :node="agentNode" />
       <div v-show="!agentShown">
@@ -37,9 +36,7 @@ import PaneDivider from "@/components/PaneDivider.vue";
 import SiteSidebar from "@/components/SiteSidebar.vue";
 import IconTerminal from "@/components/icons/IconTerminal.vue";
 import { useTui } from "@/terminal/useTui";
-import { useDevMode } from "@/composables/useDevMode";
 import { hasAgentView, useView } from "@/composables/useView";
-import { randomJoke } from "@/data/jokes";
 import { homeModel } from "@/site/models";
 import { routes } from "@/site/paths";
 
@@ -104,11 +101,6 @@ const onKey = (e: KeyboardEvent) => {
 };
 onMounted(() => document.addEventListener("keydown", onKey));
 onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
-
-// Dev mode's joke: shown after mount only (useDevMode), so the hydrated page matches the prerendered HTML.
-const { shown: devModeShown } = useDevMode();
-const picked = randomJoke();
-const joke = computed(() => (devModeShown.value ? picked : null));
 </script>
 
 <style scoped>
@@ -133,11 +125,6 @@ const joke = computed(() => (devModeShown.value ? picked : null));
 /* The agent view's column is a little wider, for 80-ish mono characters */
 .main.agentmain {
   max-width: 680px;
-}
-
-.joke {
-  color: var(--mute);
-  margin-bottom: 48px;
 }
 
 /* One column: the header and the page share one centred column, as wide as the page's text */
@@ -286,8 +273,7 @@ const joke = computed(() => (devModeShown.value ? picked : null));
   }
   .tpane,
   .divider,
-  .back,
-  .joke {
+  .back {
     display: none !important;
   }
 }

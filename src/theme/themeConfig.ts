@@ -7,8 +7,8 @@
  */
 
 export const THEME_CONFIG = {
-  /** The theme tokens, as CSS custom properties. Every theme defines exactly these. */
-  tokens: ["--bg", "--surface", "--ink", "--mute", "--rule", "--accent"] as const,
+  /** The theme tokens, as CSS custom properties. Every theme defines exactly these. `--joke` is dev mode's colour. */
+  tokens: ["--bg", "--surface", "--ink", "--mute", "--rule", "--accent", "--joke"] as const,
 
   /** `auto` follows the system `prefers-color-scheme`. */
   modes: ["auto", "light", "dark"] as const,
@@ -26,6 +26,8 @@ export const THEME_CONFIG = {
    * The format of the cached `theme-vars`: `{ v, palette, vars }`. Bump it whenever the derivation
    * changes (as it did for Bold), and in the inline script in `index.html`, so a stale cache is never
    * painted. A visitor with a stale cache sees neutral for the first paint, then their palette.
+   * Adding `--joke` needed no bump: the colours a v2 cache paints are unchanged, and `--joke` is used only after
+   * mount (dev mode), by which time `useTheme()` has applied the full set.
    */
   varsVersion: 2,
 
@@ -35,7 +37,9 @@ export const THEME_CONFIG = {
     { foreground: "--mute", background: "--bg", context: "Secondary text on background" },
     { foreground: "--accent", background: "--bg", context: "Links and focus on background" },
     { foreground: "--ink", background: "--surface", context: "Text on terminal and code" },
-    { foreground: "--mute", background: "--surface", context: "Secondary text on terminal and code" }
+    { foreground: "--mute", background: "--surface", context: "Secondary text on terminal and code" },
+    { foreground: "--joke", background: "--bg", context: "Dev mode's joke projects on background" },
+    { foreground: "--joke", background: "--surface", context: "Dev mode's joke banner label on its card" }
   ] as const,
 
   /** WCAG contrast ratio requirements. */

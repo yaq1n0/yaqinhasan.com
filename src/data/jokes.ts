@@ -1,58 +1,65 @@
-/** One-liners for dev mode's joke banner (SiteLayout.vue shows one, picked once per page load). */
+/** Dev mode's joke banner atop the home page: its tag, its name for screen readers, and the rimshot after the joke */
+export const jokeCopy = {
+  tag: "Joke · dev mode",
+  label: "A joke, shown in dev mode",
+  rimshot: "ba-dum-tss"
+} as const;
+
+/** One-liners for dev mode's joke banner (HomePage.vue shows one, picked each time the page is set up). */
 export const jokes: string[] = [
-  `"All programming languages are just elaborate coping mechanisms for not writing assembly."`,
+  `“All programming languages are just elaborate coping mechanisms for not writing assembly.”`,
 
-  `"Users are just unpaid QA engineers with better creativity."`,
+  `“Users are just unpaid QA engineers with better creativity.”`,
 
-  `"There are no bugs, only undocumented concurrency features."`,
+  `“There are no bugs, only undocumented concurrency features.”`,
 
-  `"Testing is just writing code to prove you don't trust yourself."`,
+  `“Testing is just writing code to prove you don't trust yourself.”`,
 
-  `"If it compiles, ship it. If it doesn't, add one more generic."`,
+  `“If it compiles, ship it. If it doesn't, add one more generic.”`,
 
-  `"Debugging is just printf-driven therapy."`,
+  `“Debugging is just printf-driven therapy.”`,
 
-  `"OOP was a mistake, but now it's legacy infrastructure."`,
+  `“OOP was a mistake, but now it's legacy infrastructure.”`,
 
-  `"VS Code is a Chromium instance that convinced the world it's an IDE."`,
+  `“VS Code is a Chromium instance that convinced the world it's an IDE.”`,
 
-  `"LINQ: because writing loops manually was too predictable."`,
+  `“LINQ: because writing loops manually was too predictable.”`,
 
-  `"REST is just RPC pretending to be stateless."`,
+  `“REST is just RPC pretending to be stateless.”`,
 
-  `"Every API is a contract until someone deploys on Friday."`,
+  `“Every API is a contract until someone deploys on Friday.”`,
 
-  `"Backend is 90% JSON serialization and 10% asking why the dates shifted timezones."`,
+  `“Backend is 90% JSON serialization and 10% asking why the dates shifted timezones.”`,
 
-  `"'any' is TypeScript's 'trust me bro'."`,
+  `“'any' is TypeScript's 'trust me bro'.”`,
 
-  `"Strong typing is great until you meet production data."`,
+  `“Strong typing is great until you meet production data.”`,
 
-  `"There are only two hard problems in CS: cache invalidation, naming things, and off-by-one errors."`,
+  `“There are only two hard problems in CS: cache invalidation, naming things, and off-by-one errors.”`,
 
-  `"Microservices: because debugging one process was too easy."`,
+  `“Microservices: because debugging one process was too easy.”`,
 
-  `"Docker works on my machine. That's the problem."`,
+  `“Docker works on my machine. That's the problem.”`,
 
-  `"The cloud is just someone else's Linux box with a monthly subscription."`,
+  `“The cloud is just someone else's Linux box with a monthly subscription.”`,
 
-  `"Async/await: turning race conditions into poetry."`,
+  `“Async/await: turning race conditions into poetry.”`,
 
-  `"Premature optimization is the root of all evil, but so is not benchmarking."`,
+  `“Premature optimization is the root of all evil, but so is not benchmarking.”`,
 
-  `"Regex is write-only code."`,
+  `“Regex is write-only code.”`,
 
-  `"CI/CD stands for 'Commit Immediately, Cry During deploy'."`,
+  `“CI/CD stands for 'Commit Immediately, Cry During deploy'.”`,
 
-  `"Git isn't version control, it's a distributed blame assignment system."`,
+  `“Git isn't version control, it's a distributed blame assignment system.”`,
 
-  `"Memory leaks are just objects achieving immortality."`,
+  `“Memory leaks are just objects achieving immortality.”`,
 
-  `"Undefined is a feature. Null is a lifestyle choice."`,
+  `“Undefined is a feature. Null is a lifestyle choice.”`,
 
-  `"TypeScript errors aren't bugs — they're future-you saying 'I warned you'."`,
+  `“TypeScript errors aren't bugs — they're future-you saying 'I warned you'.”`,
 
-  `"In theory, there's no difference between theory and practice. In practice, there's Kubernetes."`
+  `“In theory, there's no difference between theory and practice. In practice, there's Kubernetes.”`
 ];
 
 /** A joke at random */

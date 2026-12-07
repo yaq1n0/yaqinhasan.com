@@ -3,7 +3,7 @@ import { join } from "path";
 import { describe, it, expect } from "vitest";
 import { THEME_CONFIG, type ColorMode } from "./themeConfig";
 import { PALETTES, findPalette, type Palette } from "./palettes";
-import { BG_MIX, BOLD, DARK_GROUND, INK_MIN_CONTRAST, RULE_CONTRAST, SURFACE_MIX, deriveBold, deriveTokens, paletteVars } from "./tokens";
+import { BG_MIX, BOLD, DARK_GROUND, INK_MIN_CONTRAST, JOKE, RULE_CONTRAST, SURFACE_MIX, deriveBold, deriveJoke, deriveTokens, paletteVars } from "./tokens";
 import { contrast, hexToOklch, isHex, luminance, mix } from "./color";
 import { parseNeutralTokens } from "./neutral";
 import { checkContrast } from "./contrast";
@@ -51,7 +51,8 @@ describe("deriveTokens (Bold's fallback)", () => {
       "--ink": "#0b1634",
       "--mute": "#676b7b",
       "--rule": "#e2dcdb",
-      "--accent": "#bc4e00"
+      "--accent": "#bc4e00",
+      "--joke": "#af4486"
     });
     // Already AA on the dark ground, so the most chromatic stop is used as is.
     expect(deriveTokens(palette("kyoto-dusk"), "dark")["--accent"]).toBe("#e76c28");
@@ -115,7 +116,8 @@ describe("deriveBold (what the site ships)", () => {
       "--ink": "#0b1634",
       "--mute": "#7e5542",
       "--rule": "#e0b18f",
-      "--accent": "#aa4600"
+      "--accent": "#aa4600",
+      "--joke": "#9b3976"
     });
     expect(deriveBold(palette("kyoto-dusk"), "dark")).toEqual({
       "--bg": "#0d121f",
@@ -123,7 +125,8 @@ describe("deriveBold (what the site ships)", () => {
       "--ink": "#f1c8a8",
       "--mute": "#b17655",
       "--rule": "#4c2c22",
-      "--accent": "#e76c28"
+      "--accent": "#e76c28",
+      "--joke": "#ff89ce"
     });
   });
 
@@ -147,6 +150,8 @@ describe("deriveBold (what the site ships)", () => {
         expect(contrast(t["--mute"], t["--bg"])).toBeGreaterThanOrEqual(AA);
         expect(contrast(t["--mute"], t["--surface"])).toBeGreaterThanOrEqual(AA);
         expect(contrast(t["--accent"], t["--bg"])).toBeGreaterThanOrEqual(AA);
+        expect(contrast(t["--joke"], t["--bg"])).toBeGreaterThanOrEqual(AA);
+        expect(contrast(t["--joke"], t["--surface"])).toBeGreaterThanOrEqual(AA);
         expect(contrast(t["--rule"], t["--bg"])).toBeGreaterThanOrEqual(BOLD.rule);
         expect(t["--surface"]).toBe(mix(t["--bg"], t["--accent"], BOLD.surface));
         if (mode === "light") expect(luminance(t["--bg"])).toBeGreaterThan(luminance(t["--ink"]));
@@ -155,6 +160,29 @@ describe("deriveBold (what the site ships)", () => {
       });
     }
   }
+});
+
+/** The smaller of the two angles between two hues, in degrees */
+const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+
+describe("deriveJoke (dev mode's --joke)", () => {
+  it("turns the accent's hue by JOKE.hueShift, so it reads apart from the links, in every palette and mode", () => {
+    for (const p of PALETTES) {
+      for (const mode of MODES) {
+        const t = deriveBold(p, mode);
+        const joke = hexToOklch(t["--joke"]);
+        const target = (hexToOklch(t["--accent"]).h + JOKE.hueShift + 360) % 360;
+        // Gamut clipping and 8-bit rounding move the hue a little; it stays well clear of the accent.
+        expect(hueGap(joke.h, target), `${p.slug} ${mode}`).toBeLessThan(15);
+        expect(hueGap(joke.h, hexToOklch(t["--accent"]).h), `${p.slug} ${mode}`).toBeGreaterThan(40);
+      }
+    }
+  });
+
+  it("reaches AA on bg and surface, starting from black or white grounds alike", () => {
+    expect(contrast(deriveJoke("#888888", "#ffffff", "#ffffff", "light"), "#ffffff")).toBeGreaterThanOrEqual(AA);
+    expect(contrast(deriveJoke("#888888", "#000000", "#000000", "dark"), "#000000")).toBeGreaterThanOrEqual(AA);
+  });
 });
 
 describe("paletteVars", () => {
@@ -184,5 +212,12 @@ describe("neutral theme (tailwind.css)", () => {
 
   it("passes AA in both modes", () => {
     for (const mode of MODES) expect(checkContrast(neutral[mode]).filter((c) => !c.aa)).toEqual([]);
+  });
+
+  it("derives --joke from its accent, as palettes do", () => {
+    for (const mode of MODES) {
+      const t = neutral[mode];
+      expect(t["--joke"]).toBe(deriveJoke(t["--accent"], t["--bg"], t["--surface"], mode));
+    }
   });
 });

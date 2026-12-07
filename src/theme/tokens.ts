@@ -5,7 +5,7 @@
  * `deriveBold()` is what the site ships: a ground that keeps more of the palette, with surface,
  * mute and rules leaning toward the accent. `deriveTokens()` is the plainer derivation (a lightly
  * tinted ground, grey mute and rules); Bold steps back toward it, and falls back to it outright if
- * no Bold ground passes.
+ * no Bold ground passes. Both add dev mode's `--joke` (`deriveJoke()`).
  */
 
 import { THEME_CONFIG, type ColorMode, type ThemeToken, type TokenSet } from "./themeConfig";
@@ -31,6 +31,13 @@ export const RULE_CONTRAST = 1.25;
  */
 export const BOLD = { bgLight: 0.6, bgDark: 0.55, bgStep: 0.04, surface: 0.08, muteTint: 0.5, rule: 1.5 } as const;
 
+/**
+ * Dev mode's joke colour (`--joke`): the accent's OKLCH hue turned `hueShift` degrees, at least `minChroma` so
+ * even a grey palette gets a colour, starting at lightness `light` (light mode) or `dark` (dark mode) and moved
+ * away from the ground until it reaches AA on both bg and surface. Distinct from the accent, but of the palette.
+ */
+export const JOKE = { hueShift: -60, minChroma: 0.13, light: 0.62, dark: 0.78 } as const;
+
 const AA = THEME_CONFIG.wcag.aa.normal;
 const STEPS = 100;
 
@@ -53,6 +60,18 @@ function deriveAccent(sorted: readonly string[], bg: string, mode: ColorMode): s
     (t) => (t === 0 ? base : oklchToHex({ ...lch, l: Math.min(1, Math.max(0, lch.l + direction * t)) })),
     (hex) => contrast(hex, bg) >= AA,
     "accent"
+  );
+}
+
+/** The joke colour for an accent on bg and surface (see `JOKE`); also how the neutral theme's `--joke` was chosen. */
+export function deriveJoke(accent: string, bg: string, surface: string, mode: ColorMode): string {
+  const { c, h } = hexToOklch(accent);
+  const hue = (h + JOKE.hueShift + 360) % 360;
+  const chroma = Math.max(c, JOKE.minChroma);
+  return firstAlong(
+    (t) => oklchToHex({ l: mode === "light" ? JOKE.light * (1 - t) : JOKE.dark + t * (1 - JOKE.dark), c: chroma, h: hue }),
+    (hex) => contrast(hex, bg) >= AA && contrast(hex, surface) >= AA,
+    "joke"
   );
 }
 
@@ -97,7 +116,8 @@ export function deriveBold(palette: Palette, mode: ColorMode): TokenSet {
         (hex) => contrast(hex, bg) >= BOLD.rule,
         "rule"
       );
-      return { "--bg": bg, "--surface": surface, "--ink": ink, "--mute": mute, "--rule": rule, "--accent": accent };
+      const joke = deriveJoke(accent, bg, surface, mode);
+      return { "--bg": bg, "--surface": surface, "--ink": ink, "--mute": mute, "--rule": rule, "--accent": accent, "--joke": joke };
     } catch {
       // This ground is too strong for one of the floors: step back toward plain.
     }
@@ -122,8 +142,9 @@ export function deriveTokens(palette: Palette, mode: ColorMode): TokenSet {
     "rule"
   );
   const accent = deriveAccent(sorted, bg, mode);
+  const joke = deriveJoke(accent, bg, surface, mode);
 
-  return { "--bg": bg, "--surface": surface, "--ink": ink, "--mute": mute, "--rule": rule, "--accent": accent };
+  return { "--bg": bg, "--surface": surface, "--ink": ink, "--mute": mute, "--rule": rule, "--accent": accent, "--joke": joke };
 }
 
 /**

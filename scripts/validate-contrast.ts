@@ -2,7 +2,7 @@
 /**
  * WCAG contrast validation of what the site ships: the neutral theme (parsed from tailwind.css) and
  * every palette theme as `paletteVars()` sets it on <html> (`deriveBold()`), in both modes.
- * Every theme must pass the pairs in THEME_CONFIG.contrastPairs at AA for normal text; palette themes
+ * Every theme must pass the pairs in THEME_CONFIG.contrastPairs at AA for normal text (dev mode's --joke among them); palette themes
  * must also meet Bold's own floors: ink ≥ INK_MIN_CONTRAST and rules ≥ BOLD.rule against bg.
  * Exits non-zero on any failure.
  * Run via: npm run validate:contrast

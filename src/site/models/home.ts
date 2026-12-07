@@ -91,6 +91,13 @@ export const curatedProjects = (ids: readonly string[]): FullProject[] =>
     return p;
   });
 
+/** Dev mode's joke projects (category "Joke"), in their order; they link to GitHub, with no page of their own */
+export const jokeProjects = (): HomeProjectItem[] =>
+  fullProjects
+    .filter((p) => p.category === "Joke")
+    .sort((a, b) => a.order - b.order)
+    .map((p) => projectItem(p, false));
+
 export const experienceItem = (e: FullExperience): HomeExperienceItem => ({
   company: e.company,
   role: roleTitle(e.title),
@@ -146,10 +153,7 @@ export const homeModel = (): HomeModel => {
     projects: {
       featured: curatedProjects(curated.featured).map((p) => projectItem(p, true)),
       more: curatedProjects(curated.more).map((p) => projectItem(p, true)),
-      joke: fullProjects
-        .filter((p) => p.category === "Joke")
-        .sort((a, b) => a.order - b.order)
-        .map((p) => projectItem(p, false))
+      joke: jokeProjects()
     },
     posts: blogPosts.map(postItem),
     links: [

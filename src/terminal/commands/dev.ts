@@ -4,7 +4,7 @@ import type { Command, AddOutputFn } from "./command";
 
 const USAGE = "usage: dev --enable | --disable | --status";
 
-/** Dev mode: a joke line atop the main column and the Joke projects; the prompt's user becomes `dev`. */
+/** Dev mode: a joke atop the home page and the Joke projects first in the project lists; the prompt's user becomes `dev`. */
 export function createDevCommands(addOutput: AddOutputFn, isDevMode: Ref<boolean>): Command[] {
   const status = () => addOutput("output", `dev mode ${isDevMode.value ? "on" : "off"}`);
 

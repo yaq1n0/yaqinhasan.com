@@ -61,7 +61,7 @@ describe("storage contract", () => {
     expect(Object.keys(cached)).toEqual(["v", "palette", "vars"]);
     expect(cached.v).toBe(2);
     expect(cached.palette).toBe("shrine-gate");
-    expect(Object.keys(cached.vars).sort()).toEqual(["--accent", "--bg", "--ink", "--mute", "--rule", "--surface"]);
+    expect(Object.keys(cached.vars).sort()).toEqual(["--accent", "--bg", "--ink", "--joke", "--mute", "--rule", "--surface"]);
 
     theme.setPalette("neutral");
     await nextTick();

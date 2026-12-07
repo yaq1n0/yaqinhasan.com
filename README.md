@@ -157,14 +157,15 @@ for the full gating table and caveats.
   current folder is always the shown page's folder (`~` for home and `/cv`), so Back, Forward and links move it too;
   `cd projects` shows the folder's page, `/projects` (`cd ~` goes home, `cd ..` at `~` stays there); like `open`, it
   drops full screen to split
-- Power-users can switch themes (`theme …`) and dev mode (`dev --enable`: a joke line and the joke projects)
+- Power-users can switch themes (`theme …`) and dev mode (`dev --enable`: a joke atop the home page and the joke projects first on home and `/projects`, in the `--joke` colour)
 - Is quite fun (supposedly)
 
 ### Theme System
 
 - The default theme is neutral (greys); its values live in `src/styles/tailwind.css` (`:root`)
 - 20 palette themes are data in `src/theme/palettes.ts`; `deriveBold()` in `src/theme/tokens.ts` turns each into the
-  same six tokens (`--bg`, `--surface`, `--ink`, `--mute`, `--rule`, `--accent`) for light and dark mode: a ground
+  same seven tokens (`--bg`, `--surface`, `--ink`, `--mute`, `--rule`, `--accent`, and dev mode's `--joke`: the accent's
+  hue turned 60°, by `deriveJoke()`) for light and dark mode: a ground
   that keeps the palette's colour, with surface, mute and rules leaning toward the accent. Where a palette's ground is
   too strong for the contrast floors it steps back toward plain, and falls back to `deriveTokens()` (the plainer
   derivation) if none passes
