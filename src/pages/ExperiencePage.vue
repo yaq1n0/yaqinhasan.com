@@ -9,6 +9,7 @@
           <span class="page-when">{{ nowOr(model.dates) }}</span>
         </div>
         <p v-if="model.summary" class="page-desc">{{ model.summary }}</p>
+        <role-facets :focus="model.focus" :stack="model.stack" />
       </header>
       <ul class="page-bullets body">
         <li v-for="(bullet, i) in model.bullets" :key="i">{{ bullet }}</li>
@@ -23,7 +24,7 @@
         </div>
       </header>
       <section v-if="model.courses.length" class="body">
-        <h2 class="page-h2">Courses</h2>
+        <h2 class="page-h2">{{ copy.coursesHeading }}</h2>
         <ul class="page-bullets">
           <li v-for="course in model.courses" :key="course">{{ course }}</li>
         </ul>
@@ -37,7 +38,9 @@ import { computed } from "vue";
 import { useHead } from "@unhead/vue";
 import FileBreadcrumb from "@/components/FileBreadcrumb.vue";
 import ExperienceMeta from "@/components/lists/ExperienceMeta.vue";
+import RoleFacets from "@/components/lists/RoleFacets.vue";
 import { useNowOr } from "@/composables/useNowOr";
+import { experienceCopy as copy } from "@/data/copy/experience";
 import type { ExperienceModel } from "@/site/models";
 
 /** A role or education entry; the router passes its model and its file's path (siteTree) */

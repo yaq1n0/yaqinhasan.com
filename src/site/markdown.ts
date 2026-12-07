@@ -41,13 +41,23 @@ const readmeUrl = (url: string | undefined): string | undefined => (url && /^htt
 
 // --- File pages ----------------------------------------------------------------------------
 
-/** /experience/<id>.md: front matter, then the full CV bullets (roles) or the courses (education) */
+/** /experience/<id>.md: front matter, then (roles) the summary, focus, stack and full CV bullets, or (education) the courses */
 export const experienceMd = (model: ExperienceModel): string =>
   model.kind === "role"
     ? doc(
-        frontMatter({ company: model.company, role: model.role, product: model.product, dates: model.dates, summary: model.summary }),
+        frontMatter({
+          company: model.company,
+          role: model.role,
+          product: model.product,
+          dates: model.dates,
+          summary: model.summary,
+          focus: model.focus.length ? model.focus : undefined,
+          stack: model.stack.length ? model.stack : undefined
+        }),
         `# ${model.role}, ${model.company}`,
         model.summary,
+        model.focus.length ? `Focus: ${model.focus.join(", ")}` : undefined,
+        model.stack.length ? `Stack: ${model.stack.join(", ")}` : undefined,
         list(model.bullets)
       )
     : doc(

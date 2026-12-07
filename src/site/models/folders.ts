@@ -15,11 +15,21 @@ import {
   type HomePostItem,
   type HomeProjectItem
 } from "./home";
-import { education, roleBullets } from "./entries";
+import { education, roleBullets, roleStack } from "./entries";
+import { experienceCopy } from "@/data/copy/experience";
 import { projectIds } from "./pages";
 
-/** A role or education entry as the home page lists it, plus a role's full CV bullets (none for education) */
-export type ExperienceFolderItem = HomeExperienceItem & { bullets: string[] };
+/**
+ * A role or education entry as the home page lists it, plus an overview of its page: a role's focus, stack and
+ * standout result (none for education), and the link to the page, counting what it lists ("5 highlights").
+ */
+export type ExperienceFolderItem = HomeExperienceItem & {
+  focus: string[];
+  stack: string[];
+  headline?: string;
+  /** "5 highlights", "4 highlight courses"; none when the page lists nothing */
+  more?: string;
+};
 
 export type FolderModel = { /** The page's meta description, from the folder's title and its entries' names */ description: string } & (
   | { kind: "experience"; items: ExperienceFolderItem[] }
@@ -41,11 +51,22 @@ export const folderDescription = (dir: string, names: string[]): string => {
   return text;
 };
 
-/** /experience: every role with its full CV bullets, then education */
+/** /experience: an overview of every role, then education; the full bullets are on each one's page */
 export const experienceFolderModel = (): FolderModel => {
-  const items = [
-    ...fullExperiences.map((e) => ({ ...experienceItem(e), bullets: roleBullets(e) })),
-    ...education().map((e) => ({ ...educationItem(e), bullets: [] }))
+  const items: ExperienceFolderItem[] = [
+    ...fullExperiences.map((e) => ({
+      ...experienceItem(e),
+      focus: e.focus ?? [],
+      stack: roleStack(e),
+      headline: e.headline,
+      more: roleBullets(e).length ? experienceCopy.more(roleBullets(e).length, "role") : undefined
+    })),
+    ...education().map((e) => ({
+      ...educationItem(e),
+      focus: [],
+      stack: [],
+      more: e.courses?.length ? experienceCopy.more(e.courses.length, "education") : undefined
+    }))
   ];
   return {
     kind: "experience",

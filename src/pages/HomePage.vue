@@ -15,7 +15,7 @@
         <span>{{ experience.label }}</span
         ><router-link :to="dirRoute(experience.dir)" class="page-path">{{ displayPath(experience.dir) }}</router-link>
       </h2>
-      <experience-list :items="home.experience" :level="3" />
+      <experience-list :items="home.experience" />
     </section>
 
     <section :id="projects.id" class="sec">

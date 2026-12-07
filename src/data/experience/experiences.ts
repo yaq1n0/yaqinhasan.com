@@ -6,7 +6,10 @@ import type { BaseExperience } from "@/data/types/Experience";
  */
 export const currentRoleEnds: string | undefined = "Dec 2026";
 
-/** Source-of-truth experience data. Highlights carry tags, kept as data: the site doesn't show them. */
+/**
+ * Source-of-truth experience data. Highlights carry tags, kept as data: the site doesn't show them (too coarse to
+ * read as a role's focus, so `focus` lists it). `headline` is the role's standout result on /experience.
+ */
 export const experiences: BaseExperience[] = [
   {
     id: "portswigger",
@@ -17,6 +20,8 @@ export const experiences: BaseExperience[] = [
     startDate: "June 2026",
     endDate: "Present",
     summary: "Building safe agentic AI for pentesting and AppSec that people can trust.",
+    focus: ["AI agents", "guardrails", "evals", "telemetry"],
+    headline: "Launched Smart approvals in Burp AT at Black Hat USA, cutting approval fatigue without compromising safety.",
     highlights: [
       {
         text: "Reduced user approval friction without compromising safety by driving evals-led, end-to-end delivery of an LLM action classifier that auto-approves safe agent actions.",
@@ -45,6 +50,8 @@ export const experiences: BaseExperience[] = [
     startDate: "May 2024",
     endDate: "January 2026",
     summary: "Streamline repeated tasks and onboarding, unify fragmented data with custom integrations.",
+    focus: ["LLM features", "data sync", "integrations", "billing"],
+    headline: "Cut MongoDB Atlas costs in half by profiling queries and moving search to dedicated Atlas Search nodes.",
     highlights: [
       {
         text: "Reduced customer onboarding configuration from hours to seconds by leading end-to-end delivery of LLM-powered workflow automation, owning requirements scoping, system architecture and team coordination.",

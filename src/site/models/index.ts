@@ -24,7 +24,7 @@ export {
   type PostModel,
   type ProjectModel
 } from "./pages";
-export { experienceFolderModel, postsFolderModel, projectsFolderModel, type FolderModel } from "./folders";
+export { experienceFolderModel, postsFolderModel, projectsFolderModel, type ExperienceFolderItem, type FolderModel } from "./folders";
 export { cvJsonText, cvPageModel, type CvPageModel } from "./cv";
 
 /** The model behind any file's page: what the router passes the page component */

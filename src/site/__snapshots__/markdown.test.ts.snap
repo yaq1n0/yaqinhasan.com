@@ -23,11 +23,17 @@ role: "Product Engineer"
 product: "Burp AT & Burp Suite"
 dates: "June 2026 – now"
 summary: "Building safe agentic AI for pentesting and AppSec that people can trust."
+focus: ["AI agents","guardrails","evals","telemetry"]
+stack: ["Python (Strands Agents)","LiteLLM","Java (Quarkus)","AWS","Kubernetes","PostgreSQL"]
 ---
 
 # Product Engineer, PortSwigger
 
 Building safe agentic AI for pentesting and AppSec that people can trust.
+
+Focus: AI agents, guardrails, evals, telemetry
+
+Stack: Python (Strands Agents), LiteLLM, Java (Quarkus), AWS, Kubernetes, PostgreSQL
 
 - Reduced approval fatigue without compromising safety for users of Burp AT, the AI pentesting agent in Burp Suite, by owning Smart approvals. Scoped from customer feedback alongside PortSwigger Research, built as a launch feature for Black Hat USA and led further continuous iteration.
 - Improved accuracy of Smart approvals while cutting cost and latency by designing and implementing a tiered classifier (architecture, prompts, model choice, risk policy) that weighs action risk, user intent and approval precedent, tuned against custom evals of false allows vs false escalations.

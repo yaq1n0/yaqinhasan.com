@@ -6,7 +6,7 @@
 import { fullExperiences } from "@/data/experience/resolve";
 import { curated } from "@/data/projects/curated";
 import { blogPosts, blogPostsBySlug } from "@/data/blog/blogPosts";
-import { education, educationId, fullProjectsById, roleBullets } from "./entries";
+import { education, educationId, fullProjectsById, roleBullets, roleStack } from "./entries";
 import { buildTime, fullPeriod, monthPeriod, nowOr, roleTitle, yearPeriod } from "./format";
 
 // --- Experience ----------------------------------------------------------------------------
@@ -22,6 +22,10 @@ export type RoleModel = {
   /** "June 2026 – now" */
   dates: string;
   summary?: string;
+  /** What the role centres on: "AI agents", "evals" … */
+  focus: string[];
+  /** Its tech stack, from the CV: "Python (Strands Agents)", "AWS" … */
+  stack: string[];
   /** The full CV bullets */
   bullets: string[];
 };
@@ -51,6 +55,8 @@ export const experienceModel = (id: string): ExperienceModel | undefined => {
       period: nowOr(monthPeriod(role.startDate, role.endDate), buildTime()),
       dates: nowOr(fullPeriod(role.startDate, role.endDate), buildTime()),
       summary: role.summary,
+      focus: role.focus ?? [],
+      stack: roleStack(role),
       bullets: roleBullets(role)
     };
   }

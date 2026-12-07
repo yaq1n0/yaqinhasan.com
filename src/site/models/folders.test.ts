@@ -43,15 +43,24 @@ describe("folder models", () => {
   const home = homeModel();
   const folder = (path: string) => siteFolders().find((d) => d.path === path)!.model!();
 
-  it("/experience: home's entries, each role with its full CV bullets (as its own page shows)", () => {
+  it("/experience: home's entries, each with an overview of its page (focus, stack, a headline and a count of its bullets)", () => {
     const model = folder(dirs.experience);
     if (model.kind !== "experience") throw new Error("not experience");
-    expect(model.items.map((item) => ({ ...item, bullets: undefined }))).toEqual(home.experience.map((item) => ({ ...item, bullets: undefined })));
+    const homeFields = (item: object) => Object.fromEntries(Object.entries(item).filter(([k]) => !["focus", "stack", "headline", "more"].includes(k)));
+    expect(model.items.map(homeFields)).toEqual(home.experience.map(homeFields));
     for (const item of model.items) {
       const page = experienceModel(item.href.slice(dirs.experience.length))!;
-      expect(item.bullets).toEqual(page.kind === "role" ? page.bullets : []);
+      if (page.kind === "role") {
+        expect(item.focus).toEqual(page.focus);
+        expect(item.stack).toEqual(page.stack);
+        expect(item.headline).toBeTruthy();
+        expect(item.more).toBe(`${page.bullets.length} highlights`);
+      } else {
+        expect([item.focus, item.stack, item.headline]).toEqual([[], [], undefined]);
+        expect(item.more).toBe(`${page.courses.length} highlight courses`);
+      }
     }
-    expect(model.items.some((i) => i.bullets.length > 0)).toBe(true);
+    expect(model.items.every((i) => i.focus.length <= 4)).toBe(true);
   });
 
   it("/projects: featured then more, together", () => {

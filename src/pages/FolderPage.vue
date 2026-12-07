@@ -4,8 +4,8 @@
 
     <h1 class="page-h1 title">{{ title }}</h1>
 
-    <!-- Home's section for this folder, expanded: every file, each linking to its page -->
-    <experience-list v-if="model.kind === 'experience'" :items="model.items" :level="2" />
+    <!-- Home's section for this folder, expanded: every file, each linking to its page (experience: with an overview of it) -->
+    <experience-overview v-if="model.kind === 'experience'" :items="model.items" />
     <project-list v-else-if="model.kind === 'projects'" :items="model.items" />
     <post-list v-else :items="model.items" expanded />
   </article>
@@ -15,7 +15,7 @@
 import { computed } from "vue";
 import { useHead } from "@unhead/vue";
 import FileBreadcrumb from "@/components/FileBreadcrumb.vue";
-import ExperienceList from "@/components/lists/ExperienceList.vue";
+import ExperienceOverview from "@/components/lists/ExperienceOverview.vue";
 import ProjectList from "@/components/lists/ProjectList.vue";
 import PostList from "@/components/lists/PostList.vue";
 import type { FolderModel } from "@/site/models";

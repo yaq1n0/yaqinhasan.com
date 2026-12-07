@@ -1,4 +1,7 @@
-import type { CVExperience } from "@/data/types/Experience";
+import type { ExperienceCvOverride } from "@/data/types/Experience";
+
+/** One of the role's tech stack: the CV lists it among the skills, and the site shows it as the role's stack line */
+const stack = (...names: string[]) => names.map((name) => ({ stack: name }));
 
 /**
  * CV-specific overrides per experience ID.
@@ -7,13 +10,17 @@ import type { CVExperience } from "@/data/types/Experience";
  *
  * Overrides are merged on top of the auto-generated CV shape
  * (which flattens highlights and recombines title + techStack into position).
+ * `role` and `skills` build the position: "<role> • <skills group> • …"; `stack(…)` marks the role's tech stack.
  */
-export const experienceCvOverrides: Record<string, Partial<CVExperience>> = {
+export const experienceCvOverrides: Record<string, ExperienceCvOverride> = {
   portswigger: {
     // Disclosure-checked 2026-12-05: Burp AT, Smart approvals, Plan mode and the Black Hat USA launch are public; no figures
     // (contract cl. 14) and no internal design beyond generic terms ("tiered classifier"). Qualitative outcomes only.
-    position:
-      "Product Engineer | Burp AT & Burp Suite • AI Agents, Guardrails, Evals, LLM, MCP, AG-UI • Python (Strands Agents), LiteLLM, Java (Quarkus), AWS, Kubernetes, PostgreSQL",
+    role: "Product Engineer | Burp AT & Burp Suite",
+    skills: [
+      ["AI Agents", "Guardrails", "Evals", "LLM", "MCP", "AG-UI"],
+      stack("Python (Strands Agents)", "LiteLLM", "Java (Quarkus)", "AWS", "Kubernetes", "PostgreSQL")
+    ],
     highlights: [
       "Reduced approval fatigue without compromising safety for users of Burp AT, the AI pentesting agent in Burp Suite, by owning Smart approvals. Scoped from customer feedback alongside PortSwigger Research, built as a launch feature for Black Hat USA and led further continuous iteration.",
       "Improved accuracy of Smart approvals while cutting cost and latency by designing and implementing a tiered classifier (architecture, prompts, model choice, risk policy) that weighs action risk, user intent and approval precedent, tuned against custom evals of false allows vs false escalations.",
@@ -23,7 +30,8 @@ export const experienceCvOverrides: Record<string, Partial<CVExperience>> = {
     ]
   },
   "cambridge-kinetics": {
-    position: "Software Engineer (Full Stack) | Kinabase • LLM Features, TypeScript, Vue, C#/.NET, Azure, MongoDB, Integrations, Billing",
+    role: "Software Engineer (Full Stack) | Kinabase",
+    skills: [["LLM Features", ...stack("TypeScript", "Vue", "C#/.NET", "Azure", "MongoDB"), "Integrations", "Billing"]],
     // Condensed for the CV; the website keeps the full tagged list.
     highlights: [
       "Cut onboarding configuration from hours to seconds and streamlined common user flows by leading end-to-end delivery of LLM features in Kinabase: semantic search, natural language filters and schema generation.",

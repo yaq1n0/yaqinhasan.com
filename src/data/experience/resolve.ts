@@ -1,7 +1,7 @@
 import { experiences } from "./experiences";
 import { experienceSiteOverrides } from "./siteOverrides";
 import { experienceCvOverrides } from "./cvOverrides";
-import type { FullExperience, CVExperience, TaggedHighlight } from "@/data/types/Experience";
+import type { CvSkill, FullExperience, CVExperience, TaggedHighlight } from "@/data/types/Experience";
 
 /** Resolve a base experience + website overrides → FullExperience */
 const resolveFullExperience = (id: string): FullExperience | undefined => {
@@ -28,6 +28,8 @@ const resolveFullExperience = (id: string): FullExperience | undefined => {
     startDate: override.startDate ?? base.startDate,
     endDate: override.endDate ?? base.endDate,
     summary: override.summary ?? base.summary,
+    focus: override.focus ?? base.focus,
+    headline: override.headline ?? base.headline,
     highlights
   };
 };
@@ -40,17 +42,21 @@ const resolveCVExperience = (id: string): CVExperience | undefined => {
     return undefined;
   }
 
-  const override = experienceCvOverrides[id] ?? {};
+  // `role` and `skills` build the position; they aren't JSON Resume fields, so they stay out of the entry.
+  const { role, skills, ...override } = experienceCvOverrides[id] ?? {};
+  const built = role && skills ? [role, ...skills.map((group) => group.map(skillName).join(", "))].join(" • ") : undefined;
 
   return {
     name: override.name ?? base.company,
-    position: override.position ?? `${base.title} • ${base.techStack.join(", ")}`,
+    position: override.position ?? built ?? `${base.title} • ${base.techStack.join(", ")}`,
     startDate: override.startDate ?? base.startDate,
     endDate: override.endDate ?? base.endDate,
     highlights: override.highlights ?? base.highlights.map((h) => h.text),
     ...override
   };
 };
+
+const skillName = (skill: CvSkill): string => (typeof skill === "string" ? skill : skill.stack);
 
 /** Every role on the site (the keys of siteOverrides, in order), with its website overrides applied */
 export const fullExperiences: FullExperience[] = Object.keys(experienceSiteOverrides)
@@ -62,6 +68,14 @@ export const cvExperiencesById: Record<string, CVExperience> = Object.fromEntrie
   Object.keys(experienceCvOverrides).flatMap((id) => {
     const cv = resolveCVExperience(id);
     return cv ? [[id, cv]] : [];
+  })
+);
+
+/** Each CV role's tech stack (its skills marked `stack(…)` in cvOverrides), keyed by experience ID; none for a role without */
+export const cvStackById: Record<string, string[]> = Object.fromEntries(
+  Object.entries(experienceCvOverrides).flatMap(([id, o]) => {
+    const names = (o.skills ?? []).flat().flatMap((s) => (typeof s === "string" ? [] : [s.stack]));
+    return names.length ? [[id, names]] : [];
   })
 );
 
